@@ -1,0 +1,41 @@
+.search-drawer { --site-drawer-pad: clamp(16px, 3vw, 28px); }
+.search-form {
+  padding: 16px var(--site-drawer-pad); border-bottom: 1px solid var(--line);
+  display: grid; gap: 7px;
+}
+.search-form label { font-size: 13px; font-weight: 700; }
+.search-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.search-form :is(input, select) {
+  width: 100%; min-height: 44px; min-width: 0; padding: 7px 10px;
+  border: 1px solid #888; border-radius: 8px; background-color: var(--paper); color: var(--ink);
+  font: 500 16px/1.35 var(--font);
+}
+.search-form select { padding-inline-end: 29px; font-size: 13px; }
+.search-field button { padding-inline: 15px; cursor: pointer; }
+.search-scope { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 4px; }
+.search-drawer :is(h3, p, ol) { margin: 0; }
+.search-content > :is(#search-status, #search-empty) { overflow-wrap: anywhere; }
+.search-content #search-status { font-size: 14px; font-weight: 700; }
+.search-content #search-status:focus { outline: none; }
+.search-content #search-results { list-style: none; padding: 0; margin-top: 10px; }
+#search-results li { border-top: 1px solid var(--line); padding-block: 11px 14px; }
+#search-results li:last-child { border-bottom: 1px solid var(--line); }
+.search-drawer :is(#search-results h3, #search-suggestions h3) { font-size: 16px; font-weight: 700; }
+#search-results a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #a8a8a8;
+}
+#search-results a:hover { color: var(--brand-red); text-decoration-color: currentColor; }
+#search-results p, #search-empty p { font-size: 13px; line-height: 1.45; color: var(--muted); }
+#search-empty p { margin-block: 8px 12px; }
+#search-empty button { cursor: pointer; }
+#search-suggestions > div { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+#search-suggestions button {
+  min-height: 44px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); color: var(--ink); font: 600 13px/1.35 var(--font); cursor: pointer;
+}
+#search-suggestions button:hover { background: var(--av-hover); border-color: #a8a8a8; }
+@media (max-width: 600px) {
+  .search-form { padding-block: 12px; }
+  .search-form select { font-size: 16px; }
+}

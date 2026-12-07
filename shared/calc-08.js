@@ -1,0 +1,872 @@
+function initLeasingCalculator(root) {
+  const program = root.dataset.program;
+  const firstDeal = program === 'first';
+  const leaseback = program === 'leaseback';
+  const client = ['personal_car', 'home', 'house', 'model'].includes(program) ? 'physical' : 'legal';
+  const compactResult = root.querySelector('[data-compact-result]');
+  const residential = compactResult && ['home', 'house'].includes(program);
+  const programPrice = root.hasAttribute('data-price-min')
+    ? [Number(root.dataset.priceMin), Number(root.dataset.priceMax), 1000] : null;
+  const usedCarExample = ['Автомобиль с пробегом', 60000, 30, 48];
+  const scenarios = {
+    personal_car: [['Легковой автомобиль', 87000, 25, 36], usedCarExample],
+    home: [['Однокомнатная квартира', 180000, 20, 60], ['Двухкомнатная квартира', 240000, 25, 72], ['Частный дом', 320000, 30, 84]],
+    special_vehicle: [['Типовой расчёт', 305000, 25, 60], ['Проект на 72 месяца', 305000, 25, 72]],
+    first: [['Старт без аванса', 10000, 0, 12], ['Точка продаж', 25000, 20, 12], ['Оснащение офиса', 18000, 15, 12]],
+    leaseback: [['Недвижимость', 100000, 30, 60]],
+    general: [['Автомобиль', 87000, 25, 36], ['Оборудование', 250000, 25, 60], ['Квартира', 180000, 20, 60]],
+    equipment: [['Оборудование', 150000, 25, 60], ['Проект на 72 месяца', 200000, 30, 72]],
+    model: [['Пример на 36 месяцев', 87000, 25, 36], ['Пример на 60 месяцев', 87000, 25, 60]],
+    house: [['Дом на 60 месяцев', 250000, 25, 60], ['Дом на 84 месяца', 320000, 30, 84]],
+    commercial_realty: [['Помещение на 60 месяцев', 250000, 25, 60], ['Помещение на 84 месяца', 400000, 30, 84]],
+  }[program];
+  if (compactResult && program === 'personal_car') scenarios.push(
+    ['Электромобиль', 120000, 30, 48], ['Легковой автомобиль на 60 месяцев', 87000, 25, 60]
+  );
+  if (compactResult && program === 'general') scenarios.push(usedCarExample);
+  if (compactResult && program === 'model') scenarios.push(['Пример на 24 месяца', 87000, 25, 24]);
+  const rates = {
+    physical: [24, 29],
+    BYN: [28.8, 34.8],
+    USD: [15.6, 20.4],
+    EUR: [15.6, 20.4],
+    RUB: [28.8, 32.4],
+  };
+  const leasebackRates = {
+    physical: [26.2, 29.2],
+    BYN: [26, 29],
+    USD: [15.2, 17.2],
+    EUR: [15.2, 17.2],
+    RUB: [26, 29],
+  };
+  const inputs = {};
+  for (const name of ['price', 'advance', 'term']) {
+    inputs[name] = {
+      number: root.querySelector('#lc-' + name),
+      range: root.querySelector('[data-range="' + name + '"]'),
+      unit: root.querySelector('[data-unit="' + name + '"]'),
+      limits: root.querySelector('[data-limits="' + name + '"]'),
+      feedback: root.querySelector('[data-feedback="' + name + '"]'),
+    };
+  }
+  const extendedTerm = root.querySelector('#lc-long');
+  const fixedProgramLimits = root.hasAttribute('data-program-limits') && {
+    advance: [Number(inputs.advance.number.min), Number(inputs.advance.number.max), 1],
+    term: [Number(inputs.term.number.min), Number(inputs.term.number.max), 1],
+  };
+  const asset = root.querySelector('#lc-asset');
+  const currencies = root.querySelector('#lc-currencies');
+  const currencySelect = currencies?.matches('select') ? currencies : null;
+  const resultMode = compactResult?.querySelector('[data-result-mode]');
+  const comparison = compactResult?.querySelector('#lc-comparison');
+  const compareToggle = compactResult?.querySelector('[data-compare-toggle]');
+  const amountBlock = compactResult?.querySelector('.calc81-amount');
+  const targetPanel = compactResult?.querySelector('#lc-target-payment');
+  const targetOpen = compactResult?.querySelector('[data-target-open]');
+  const readonlyPayment = compactResult?.querySelector('[data-result-readonly]');
+  const targetField = targetPanel?.querySelector('#lc-target-value');
+  const targetMessage = targetPanel?.querySelector('#lc-target-message');
+  const targetFeedback = compactResult?.querySelector('[data-target-feedback]');
+  const priceUnlock = root.querySelector('[data-price-unlock]');
+  const priceConfirm = root.querySelector('#lc-price-confirm');
+  const formattedPrice = root.querySelector('[data-formatted-price]');
+  const individualInfo = compactResult?.querySelector('[data-individual-info]');
+  const requestButton = programPrice && root.querySelector('[data-application] [data-apply]');
+  const dialog = root.querySelector('#lc-dialog');
+  const compactSchedule = dialog.classList.contains('lc81-schedule');
+  const scheduleMode = root.querySelector('#lc-schedule-mode');
+  const scheduleScroll = root.querySelector('.lc-table-scroll');
+  const paymentList = root.querySelector('.lc-payment-list');
+  const number = new Intl.NumberFormat('ru-BY', {maximumFractionDigits: 0});
+  const decimal = new Intl.NumberFormat('ru-BY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const dateFormat = new Intl.DateTimeFormat('ru-BY', {day: '2-digit', month: '2-digit', year: 'numeric'});
+  const state = {client, currency: 'BYN'};
+  let result;
+  let confirmedTarget;
+  let targetDraft;
+  let priceLocked = false;
+  let opener;
+  let applyFromSchedule = false;
+  const subjects = {general: 'Общий расчёт', home: 'Жильё', personal_car: 'Легковой автомобиль',
+    model: 'Легковой автомобиль', first: 'Первая сделка', leaseback: 'Возвратный лизинг',
+    special_vehicle: 'Спецтехника', equipment: 'Оборудование', house: 'Частный дом',
+    commercial_realty: 'Коммерческая недвижимость'};
+  const generalAssets = ['auto', 'equipment', 'realty', 'auto'];
+  const exampleProfiles = root.dataset.examples ? JSON.parse(root.dataset.examples) : null;
+  const examplesForClient = () => exampleProfiles?.[state.client] || scenarios;
+  if (asset && program === 'general') asset.value = 'auto';
+  const scheduleNames = {annuity: 'Равные', diff: 'Убывающие'};
+  const application = initApplication(root.querySelector('[data-application]'), selection => {
+    const details = {
+      'Программа': root.dataset.subject || subjects[program],
+      ...(asset ? {'Имущество': asset.selectedOptions[0].textContent}
+        : state.example ? {'Имущество': state.example.label} : {}),
+      'Клиент': state.client === 'physical' ? 'Физическое лицо' : 'Юридическое лицо или ИП',
+      'Валюта': state.currency, 'Стоимость': money(state.price), 'Срок': state.term + ' мес.',
+      'Источник': applicationSourcePage()
+    };
+    if (!result) {
+      details['Программа'] += ' · индивидуальные условия';
+      return details;
+    }
+    const modeLabels = {annuity: 'Аннуитетный', diff: 'Дифференцированный', both: 'Аннуитетный и дифференцированный'};
+    const planModes = selection === 'both' ? ['annuity', 'diff'] : [selection];
+    const target = planModes.includes('annuity') ? confirmedTarget : undefined;
+    const amount = (getAmount) => planModes.map(mode => {
+      const value = money(getAmount(result.plans[mode]), 2);
+      return selection === 'both' ? scheduleNames[mode] + ' — ' + value : value;
+    }).join(' · ');
+    const total = compactResult && (amount(plan => plan.total[0])
+      + ' · НДС в вознаграждении ' + amount(plan => plan.vat));
+    return {
+      ...details, 'Аванс': state.advance + '% · ' + money(result.deposit, 2),
+      ...(leaseback && compactResult ? {'Сумма финансирования': money(result.base, 2)} : {}),
+      'График': modeLabels[selection],
+      ...(target !== undefined ? {'Желаемый платёж': money(target, 2)} : {}),
+      'Первый платёж': amount(plan => plan.first), 'Последний платёж': amount(plan => plan.last),
+      ...(compactResult ? {'Всего с авансом и выкупом': total} : {}),
+      'Выкуп': money(result.buyout, 2)
+    };
+  }, () => {
+    if (targetDraft) {
+      closeTargetEditor(true);
+      render();
+    }
+    return true;
+  }, compactResult && renderRequestReview);
+
+  function renderRequestReview(form, selection, details) {
+    const individual = !result;
+    const subject = form.querySelector('[data-request-subject]');
+    subject.textContent = details['Имущество'] || details['Программа'];
+    subject.hidden = subject.textContent === subjects.general;
+    form.querySelector('#lc-request-review').textContent = individual ? 'Запрос по автомобилю' : 'Расчёт в заявке';
+    form.querySelector('[data-edit]').textContent = individual ? 'К параметрам' : 'К расчёту';
+    form.querySelector('.av-request-brief').textContent = details['Стоимость'] + (individual ? '' : ' · ' + details['Срок']);
+    form.querySelector('.calc81-request-caption').parentElement.hidden = individual;
+    form.querySelector('.calc81-request-table').hidden = individual;
+    form.querySelector('.calc81-request-details summary').textContent = individual ? 'Подробнее о заявке' : 'Подробнее о расчёте';
+    for (const row of form.querySelectorAll('[data-request-plan]')) {
+      const mode = row.dataset.requestPlan;
+      row.hidden = individual || (selection !== 'both' && selection !== mode);
+      if (!row.hidden) row.querySelector('dd').textContent = money(result.plans[mode].first, 2);
+    }
+    for (const row of form.querySelectorAll('[data-request-field]')) {
+      const value = details[row.dataset.requestField];
+      row.hidden = !value;
+      row.querySelector('dd').textContent = value || '';
+    }
+    form.querySelector('[data-request-currency]').textContent = state.currency;
+    form.querySelector('[data-vat-breakdown]').hidden = !result;
+    for (const cell of form.querySelectorAll('[data-detail-plan]')) {
+      const mode = cell.dataset.detailPlan;
+      cell.hidden = individual || (selection !== 'both' && selection !== mode);
+      const key = cell.dataset.detailValue;
+      if (!cell.hidden && key) cell.textContent = decimal.format(paymentMetric(result.plans[mode], key));
+    }
+  }
+
+  function paymentMetric(plan, key) {
+    return key === 'total' ? plan.total[0] : plan[key];
+  }
+
+  function money(value, precision = 0, currency = state.currency) {
+    return (precision ? decimal : number).format(value) + ' ' + currency;
+  }
+
+  function inputLimits() {
+    return {
+      price: programPrice || (firstDeal ? [500, 35000, 1] : [10000, 1000000, 1000]),
+      advance: fixedProgramLimits?.advance || (firstDeal ? [0, 40, 1] : leaseback ? [30, 30, 1] : [20, 80, 5]),
+      term: fixedProgramLimits?.term || (firstDeal ? [12, 12, 1] : [12, extendedTerm?.checked ? 120 : 60, 6]),
+    };
+  }
+
+  function syncInputs() {
+    const limits = inputLimits();
+    const choosingTarget = Boolean(targetDraft);
+    const units = {price: state.currency, advance: '%', term: 'мес.'};
+    for (const [name, field] of Object.entries(inputs)) {
+      const [min, max, step] = limits[name];
+      const lockedPrice = priceLocked && name === 'price';
+      const acceptsIndividualPrice = programPrice && name === 'price';
+      const requested = state[name];
+      state[name] = Math.max(min, acceptsIndividualPrice ? requested : Math.min(max, requested));
+      field.number.min = min;
+      if (!acceptsIndividualPrice) field.number.max = max;
+      field.number.readOnly = min === max || lockedPrice;
+      field.number.value = state[name];
+      const sliderStep = compactResult && name !== 'price' ? 1 : step;
+      const sliderValue = Math.min(max, state[name]);
+      Object.assign(field.range, {min, max, step: sliderStep, value: sliderValue, hidden: field.number.readOnly});
+      field.range.style.setProperty('--filled', (min === max ? 0 : (sliderValue - min) / (max - min) * 100) + '%');
+      field.unit.textContent = units[name];
+      field.limits.textContent = lockedPrice ? 'Стоимость зафиксирована' : min === max ? 'Фиксированное значение программы'
+        : number.format(min) + ' — ' + number.format(max) + ' ' + units[name];
+      field.feedback.textContent = requested === state[name] ? '' :
+        (requested < min ? 'Значение ниже минимума. ' : 'Значение выше максимума. ') +
+        'Для расчёта использовано ' + number.format(state[name]) + ' ' + units[name] + '.';
+    }
+    if (targetPanel) {
+      if (currencySelect) currencySelect.disabled = priceLocked;
+      root.querySelectorAll('input[name="client"]').forEach(input => { input.disabled = choosingTarget; });
+    }
+    if (priceUnlock) {
+      priceUnlock.hidden = !priceLocked;
+      if (!priceLocked) showPriceConfirmation(false);
+    }
+  }
+
+  function cents(value) {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+  }
+
+  function calculate(parameters = state, firstPaymentMode) {
+    const {price, advance, term, client, currency} = parameters;
+    const deposit = cents(price * advance / 100);
+    const buyout = firstDeal ? 1.2 : cents(price / 100);
+    const base = cents(price - deposit - buyout);
+    const housing = residential || (program === 'general' &&
+      ['home-flat', 'home-house', 'corp-housing'].includes(parameters.example?.category));
+    const vatRate = client === 'legal' && !housing ? 0.2 : 0;
+    const rateKey = client === 'physical' ? client : currency;
+    const [shortRate, longRate] = leasebackRates[rateKey];
+    const annualRate = leaseback
+      ? shortRate + (longRate - shortRate) * (Math.min(term, 60) - 12) / 48
+      : rates[rateKey][term <= 12 ? 0 : 1];
+    const rate = annualRate * (1 + vatRate) / 1200;
+    const residual = leaseback ? buyout : 0;
+    const factor = Math.pow(1 + rate, term);
+    const equalPayment = firstDeal ? base / term + 1.2 : base * rate * factor / (factor - 1) + residual * rate;
+
+    function installment(remaining, month, mode) {
+      const reward = firstDeal ? 1.2 : cents((remaining + residual) * rate);
+      const scheduledPrincipal = mode === 'annuity'
+        ? cents(equalPayment - reward)
+        : cents(base * month / term) - cents(base * (month - 1) / term);
+      const principal = month === term ? remaining : Math.min(remaining, cents(scheduledPrincipal));
+      return {reward, principal};
+    }
+
+    if (firstPaymentMode) {
+      const {reward, principal} = installment(base, 1, firstPaymentMode);
+      return cents(principal + reward);
+    }
+
+    const plans = {};
+    for (const mode of firstDeal ? ['annuity'] : ['annuity', 'diff']) {
+      let remaining = base;
+      const months = [];
+      for (let month = 1; month <= term; month++) {
+        const {reward, principal} = installment(remaining, month, mode);
+        const vat = cents(reward * vatRate / (1 + vatRate));
+        months.push({name: 'Платёж № ' + month, offset: month + 1, items: [
+          cents(principal + reward), vat, principal, 0, cents(reward - vat), vat,
+        ]});
+        remaining = cents(remaining - principal);
+      }
+      const rows = [
+        {name: 'Задаток (аванс)', offset: 1, items: [deposit, 0, 0, 0, 0, 0], type: 'extra'},
+        ...months,
+        {name: 'Выкуп', offset: term + 2, items: [buyout, 0, buyout, 0, 0, 0], type: 'extra'},
+      ];
+      const total = rows.reduce((sum, row) => sum.map((value, index) => cents(value + row.items[index])), [0, 0, 0, 0, 0, 0]);
+      plans[mode] = {first: months[0].items[0], last: months.at(-1).items[0], rows, total, vat: total[1]};
+    }
+    return {plans, buyout, base: base + residual, deposit, includesVat: vatRate > 0, housing};
+  }
+
+  function selectedResultMode() {
+    return resultMode?.querySelector('input:checked')?.value || 'annuity';
+  }
+
+  function requestMode(viewedMode) {
+    return comparison?.hidden === false ? 'both' : viewedMode;
+  }
+
+  function canEditTarget() {
+    return Boolean(result) && selectedResultMode() === 'annuity' && comparison?.hidden !== false;
+  }
+
+  function chooseParameters(amount) {
+    const {advance: [minAdvance, maxAdvance], term: [minTerm, maxTerm]} = inputLimits();
+    const parameters = {...state};
+    let best;
+    let minimum;
+    for (let advance = minAdvance; advance <= maxAdvance; advance++) {
+      parameters.advance = advance;
+      for (let term = minTerm; term <= maxTerm; term++) {
+        parameters.term = term;
+        const payment = calculate(parameters, 'annuity');
+        if (!minimum || payment < minimum.payment) minimum = {advance, term, payment};
+        const movement = Math.abs(advance - state.advance) + Math.abs(term - state.term);
+        if (payment <= amount && (!best || payment > best.payment || (payment === best.payment && movement < best.movement))) {
+          best = {advance, term, payment, movement};
+        }
+      }
+    }
+    return best || minimum;
+  }
+
+  function readTargetAmount() {
+    const value = targetField.value.replace(/\s/g, '').replace(',', '.');
+    return /^\d{1,9}(?:\.\d{1,2})?$/.test(value) && Number(value) > 0 ? Number(value) : undefined;
+  }
+
+  function showPriceConfirmation(open) {
+    if (!priceConfirm) return;
+    priceConfirm.hidden = !open;
+    priceUnlock.setAttribute('aria-expanded', String(open));
+  }
+
+  function closeTargetEditor(restore) {
+    if (restore) {
+      state.advance = targetDraft.advance;
+      state.term = targetDraft.term;
+      if (extendedTerm) extendedTerm.checked = targetDraft.longTerm;
+      priceLocked = targetDraft.priceLocked;
+    }
+    targetDraft = undefined;
+    targetPanel.hidden = true;
+    targetField.removeAttribute('aria-invalid');
+    showPriceConfirmation(false);
+  }
+
+  function finishTarget(restore) {
+    closeTargetEditor(restore);
+    render();
+    targetOpen.focus({preventScroll: true});
+  }
+
+  function describeTargetDifference(difference) {
+    if (difference === 0) return 'Платёж совпадает с целью.';
+    return 'Платёж ' + (difference > 0 ? 'выше' : 'ниже') + ' цели на ' + money(Math.abs(difference), 2) + '.';
+  }
+
+  function paymentDate(offset) {
+    const now = new Date();
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0).getDate();
+    return dateFormat.format(new Date(now.getFullYear(), now.getMonth() + offset, Math.min(now.getDate(), lastDay)));
+  }
+
+  function renderCompactResult() {
+    if (!compactResult || !result) return;
+    const mode = selectedResultMode();
+    const plan = result.plans[mode];
+    const caption = mode === 'diff' ? 'Первый платёж' : 'Ежемесячный платёж';
+    const payment = money(plan.first, 2);
+    root.querySelectorAll('[data-result-payment]').forEach(field => { field.textContent = decimal.format(plan.first); });
+    root.querySelectorAll('[data-result-unit]').forEach(field => { field.textContent = state.currency; });
+    root.querySelectorAll('[data-result-caption]').forEach(field => { field.textContent = caption; });
+    const liveResult = compactResult.querySelector('[data-result-live]');
+    const announcement = caption + ' ' + payment;
+    if (liveResult && liveResult.textContent !== announcement) liveResult.textContent = announcement;
+    const finalPayment = compactResult.querySelector('[data-result-last]');
+    finalPayment.hidden = mode !== 'diff';
+    finalPayment.querySelector('dd').textContent = money(plan.last, 2);
+    compactResult.querySelector('[data-result-deposit]').textContent = money(result.deposit, 2);
+    compactResult.querySelector('[data-result-total]').textContent = money(plan.total[0], 2);
+    const vatRow = compactResult.querySelector('.calc81-summary [data-vat-breakdown]');
+    vatRow.hidden = false;
+    vatRow.querySelector('dd').textContent = money(plan.vat, 2);
+    const vatHelp = compactResult.querySelector('[data-vat-explanation]');
+    if (vatHelp) {
+      if (result.includesVat) {
+        vatHelp.textContent = 'НДС на вознаграждение уже включён в платежи. Организация с правом на вычет может уменьшить НДС к уплате при наличии подтверждающих документов. ИП в Беларуси относит входной НДС на стоимость покупки. НДС в цене имущества смотрите в документах продавца.';
+      } else if (result.housing) {
+        vatHelp.textContent = 'Для жилого фонда в этой программе НДС на вознаграждение не начисляется. Стоимость жилья берётся из предложения продавца.';
+      } else {
+        vatHelp.textContent = 'Расчёт учитывает льготу по НДС на вознаграждение при лизинге с выкупом для граждан Беларуси и лиц с видом на жительство в Беларуси. Цена имущества может включать НДС продавца.';
+      }
+    }
+    compactResult.querySelector('[data-schedule]').dataset.schedule = mode;
+    application.selectSchedule(requestMode(mode));
+    const choosingTarget = Boolean(targetDraft);
+    const comparing = comparison?.hidden === false;
+    const editable = canEditTarget();
+    const savedAmount = editable ? confirmedTarget : undefined;
+    const differenceToSaved = savedAmount === undefined ? 0 : cents(plan.first - savedAmount);
+    targetOpen.hidden = choosingTarget || !editable;
+    targetOpen.setAttribute('aria-expanded', String(choosingTarget));
+    readonlyPayment.hidden = choosingTarget || editable || comparing;
+    amountBlock.hidden = comparing;
+    const heading = compactResult.querySelector('#lc-payment-results');
+    const headingText = comparing ? 'Сравнение платежей' : 'Платежи по лизингу';
+    if (heading.textContent !== headingText) heading.textContent = headingText;
+    targetFeedback.textContent = !choosingTarget && differenceToSaved
+      ? 'Цель ' + money(savedAmount, 2) + '. ' + describeTargetDifference(differenceToSaved)
+      : '';
+    if (choosingTarget) {
+      targetPanel.querySelector('[data-target-result]').textContent = payment;
+      if (!targetDraft.edited) targetField.value = decimal.format(savedAmount ?? plan.first);
+      if (targetField.getAttribute('aria-invalid') !== 'true') {
+        const draftAmount = targetDraft.edited ? readTargetAmount() : savedAmount;
+        targetMessage.textContent = draftAmount === undefined ? 'Аванс и срок можно изменить вручную.'
+          : describeTargetDifference(cents(plan.first - draftAmount));
+      }
+    }
+    if (comparing) {
+      comparison.querySelector('[data-vat-breakdown]').hidden = false;
+      comparison.querySelector('[data-compare-currency]').textContent = state.currency;
+      for (const cell of comparison.querySelectorAll('[data-compare-plan]')) {
+        cell.textContent = decimal.format(paymentMetric(result.plans[cell.dataset.comparePlan], cell.dataset.compareValue));
+      }
+      const difference = cents(result.plans.diff.first - result.plans.annuity.first);
+      comparison.querySelector('[data-compare-difference]').textContent = difference === 0 ? 'Первый платёж одинаковый.'
+        : 'Первый платёж больше на ' + money(Math.abs(difference), 2) +
+          (difference > 0 ? ' при убывающих платежах.' : ' при равных платежах.');
+    }
+  }
+
+  function renderSchedule() {
+    const mode = scheduleMode.querySelector('input:checked').value;
+    application.selectSchedule(requestMode(mode));
+    const plan = result.plans[mode];
+    const summary = dialog.querySelector('#lc-schedule-summary');
+    if (compactSchedule) {
+      summary.textContent = state.term + ' мес. · Суммы в ' + state.currency;
+      dialog.querySelector('[data-apply-schedule]').textContent = requestMode(mode) === 'both'
+        ? 'Оставить заявку с двумя графиками' : 'Оставить заявку с графиком';
+      const metrics = {
+        deposit: result.deposit, buyout: result.buyout, total: plan.total[0],
+        price: state.price, first: plan.first, last: plan.last,
+      };
+      for (const [name, value] of Object.entries(metrics)) {
+        const field = dialog.querySelector(`[data-schedule-${name}]`);
+        if (field) field.textContent = decimal.format(value);
+      }
+    } else {
+      const title = mode === 'annuity' ? 'Аннуитетный график платежей' : 'Дифференцированный график платежей';
+      dialog.querySelector('#lc-schedule-title').textContent = firstDeal ? 'График платежей первой сделки' : title;
+      summary.textContent = state.term + ' мес. · Аванс ' + money(result.deposit) + ' · Выкуп ' + money(result.buyout, firstDeal ? 2 : 0)
+        + ' · Всего ' + money(plan.total[0], 2);
+    }
+    const amountCells = amounts => amounts.map(amount =>
+      `<td>${decimal.format(amount)} <span class="lc-table-unit">${state.currency}</span></td>`
+    ).join('');
+    scheduleScroll.querySelector('tbody').innerHTML = plan.rows.map(row =>
+      `<tr class="${row.type || ''}"><th scope="row">${row.name}</th><td>${paymentDate(row.offset)}</td>${amountCells(row.items)}</tr>`
+    ).join('');
+    scheduleScroll.querySelector('tfoot').innerHTML = `<tr><th scope="row" colspan="2">Итого</th>${amountCells(plan.total)}</tr>`;
+    scheduleScroll.scrollTop = 0;
+    const breakdown = ['В том числе НДС', 'Стоимость имущества без НДС', 'НДС со стоимости имущества',
+      'Вознаграждение без НДС', 'НДС с вознаграждения'];
+    const list = paymentList.querySelector('ul');
+    if (compactSchedule) list.setAttribute('aria-label', 'Платежи в ' + state.currency);
+    list.innerHTML = [...plan.rows, {name: 'Итого', items: plan.total, type: 'total'}].map(row => {
+      const date = row.offset ? paymentDate(row.offset) : '';
+      const heading = compactSchedule
+        ? `<span class="lc81-row-name">${row.name}</span><span class="lc81-row-date">${date}</span>`
+          + `<strong class="lc81-row-amount">${decimal.format(row.items[0])}</strong>`
+        : '<span>' + row.name + (date ? '<time>' + date + '</time>' : '') + '</span><strong>' + money(row.items[0], 2) + '</strong>';
+      const details = row.items.slice(1).map((amount, index) => '<div><dt>' + breakdown[index] + '</dt><dd>' +
+        money(amount, 2) + '</dd></div>').join('');
+      return `<li data-payment-kind="${row.type || 'monthly'}"><details><summary>${heading}</summary><dl>${details}</dl></details></li>`;
+    }).join('');
+    paymentList.scrollTop = 0;
+  }
+
+  function render() {
+    if (priceLocked && !canEditTarget()) {
+      if (targetDraft) closeTargetEditor(true);
+      priceLocked = false;
+    }
+    syncInputs();
+    if (formattedPrice) formattedPrice.textContent = number.format(state.price);
+    const individual = Boolean(programPrice && state.price > programPrice[1]);
+    if (programPrice) {
+      root.toggleAttribute('data-individual-price', individual);
+      individualInfo.hidden = !individual;
+      const label = individual ? 'Запросить условия' : 'Оставить заявку';
+      if (requestButton.textContent !== label) requestButton.textContent = label;
+      if (individual) {
+        const heading = compactResult.querySelector('#lc-payment-results');
+        if (heading.textContent !== 'Индивидуальные условия') heading.textContent = 'Индивидуальные условия';
+      }
+    }
+    result = individual ? null : calculate();
+    if (result) {
+      for (const [mode, plan] of Object.entries(result.plans)) {
+        const field = root.querySelector('[data-payment="' + mode + '"]');
+        if (field) field.textContent = money(plan.first, firstDeal ? 2 : 0);
+        const first = root.querySelector('[data-first="' + mode + '"]');
+        if (first) {
+          first.textContent = money(plan.first);
+          root.querySelector('[data-last="' + mode + '"]').textContent = money(plan.last);
+        }
+      }
+      const financed = root.querySelector('#lc-financed');
+      if (financed) financed.textContent = money(result.base, firstDeal ? 2 : 0);
+      const financingEstimate = root.querySelector('[data-financing-estimate]');
+      if (financingEstimate) financingEstimate.textContent = financed.textContent;
+      root.querySelector('#lc-buyout').textContent = money(result.buyout, compactResult || firstDeal ? 2 : 0);
+      renderCompactResult();
+    }
+    markExamples();
+    if (dialog.open && result) renderSchedule();
+    application.refresh();
+  }
+
+  function markExamples() {
+    const list = examplesForClient();
+    for (const button of root.querySelectorAll('[data-scenario]')) {
+      const [, price, advance, term, mode, category] = list[Number(button.dataset.scenario)];
+      const scenarioAsset = asset && program === 'general' ? generalAssets[Number(button.dataset.scenario)] : null;
+      button.disabled = priceLocked || (scenarioAsset === 'equipment' && state.client === 'physical');
+      const categoryMatches = !category || program !== 'general' || category === state.example?.category;
+      const selected = categoryMatches && (!scenarioAsset || asset.value === scenarioAsset) && (!mode || mode === selectedResultMode())
+        && price === state.price && advance === state.advance && term === state.term && state.currency === 'BYN';
+      button.setAttribute('aria-pressed', selected);
+    }
+  }
+
+  function setFields(price, advance, term) {
+    confirmedTarget = undefined;
+    Object.assign(state, {price, advance, term});
+    if (extendedTerm) extendedTerm.checked = term > 60;
+    render();
+  }
+
+  function resetCurrency() {
+    state.currency = 'BYN';
+    if (currencySelect) currencySelect.value = 'BYN';
+    const byn = root.querySelector('input[name="currency"][value="BYN"]');
+    if (byn) byn.checked = true;
+  }
+
+  function selectClient() {
+    if (currencies) {
+      currencies.hidden = state.client === 'physical';
+      if (currencies.hidden) resetCurrency();
+    }
+    if (!asset) return;
+    for (const option of asset.querySelectorAll('[data-business]')) {
+      option.disabled = state.client === 'physical';
+      if (option.disabled && option.selected) asset.value = 'realty';
+    }
+  }
+
+  function setInput(name, value) {
+    if (!targetDraft && value !== state[name]) confirmedTarget = undefined;
+    state[name] = value;
+    render();
+  }
+
+  for (const [name, field] of Object.entries(inputs)) {
+    field.range.addEventListener('input', () => setInput(name, field.range.valueAsNumber));
+    if (compactResult) field.number.addEventListener('input', () => {
+      const value = field.number.valueAsNumber;
+      if (field.number.readOnly || !Number.isSafeInteger(value) || !field.number.validity.valid) return;
+      setInput(name, value);
+    });
+    function commitNumber() {
+      if (field.number.readOnly) return;
+      const value = field.number.valueAsNumber;
+      const rounded = Math.round(value);
+      if (Number.isSafeInteger(rounded)) setInput(name, rounded);
+      else render();
+      if (!Number.isSafeInteger(rounded)) {
+        field.feedback.textContent = 'Введите число. Для расчёта сохранено ' +
+          number.format(state[name]) + ' ' + field.unit.textContent + '.';
+      } else if (value !== state[name] && !field.feedback.textContent) {
+        field.feedback.textContent = 'Значение округлено до ' +
+          number.format(state[name]) + ' ' + field.unit.textContent + '.';
+      }
+    }
+    field.number.addEventListener('change', commitNumber);
+    field.number.addEventListener('blur', () => {
+      if (field.number.valueAsNumber !== state[name]) commitNumber();
+    });
+  }
+  extendedTerm?.addEventListener('change', () => {
+    if (!targetDraft && !extendedTerm.checked && state.term > 60) confirmedTarget = undefined;
+    render();
+  });
+  asset?.addEventListener('change', render);
+  for (const checkbox of root.querySelectorAll('input[name="client"],input[name="currency"]')) {
+    checkbox.checked = state[checkbox.name] === checkbox.value;
+    checkbox.addEventListener('change', () => {
+      if (targetDraft) closeTargetEditor(true);
+      confirmedTarget = undefined;
+      state[checkbox.name] = checkbox.value;
+      selectClient();
+      if (checkbox.name === 'client' && exampleProfiles) renderExamples();
+      render();
+    });
+  }
+  currencySelect?.addEventListener('change', () => {
+    confirmedTarget = undefined;
+    state.currency = currencySelect.value;
+    render();
+  });
+  function refreshResultMode() {
+    if (priceLocked && !canEditTarget()) {
+      render();
+      return;
+    }
+    renderCompactResult();
+    markExamples();
+    application.refresh();
+  }
+
+  function setComparison(expanded) {
+    const label = expanded ? 'Свернуть сравнение' : 'Сравнить расчёты';
+    comparison.hidden = !expanded;
+    compareToggle.setAttribute('aria-expanded', String(expanded));
+    compareToggle.setAttribute('aria-label', label);
+    compareToggle.title = label;
+    refreshResultMode();
+  }
+  resultMode?.addEventListener('change', () => {
+    if (comparison && !comparison.hidden) setComparison(false);
+    else refreshResultMode();
+  });
+  resultMode?.addEventListener('click', event => {
+    if (event.target.matches('input:checked') && comparison && !comparison.hidden) setComparison(false);
+  });
+  compareToggle?.addEventListener('click', () => setComparison(comparison.hidden));
+  if (targetPanel) {
+    targetOpen.addEventListener('click', () => {
+      if (!canEditTarget()) return;
+      targetDraft = {
+        advance: state.advance, term: state.term, longTerm: extendedTerm?.checked, priceLocked, edited: false,
+      };
+      priceLocked = true;
+      targetPanel.hidden = false;
+      render();
+      targetField.focus();
+      targetField.select();
+    });
+    targetField.addEventListener('input', () => {
+      if (!targetDraft) return;
+      targetDraft.edited = true;
+      targetField.removeAttribute('aria-invalid');
+      renderCompactResult();
+    });
+    targetPanel.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!targetDraft || !canEditTarget()) return;
+      if (targetDraft.edited) {
+        const amount = readTargetAmount();
+        if (amount === undefined) {
+          targetField.setAttribute('aria-invalid', 'true');
+          targetMessage.textContent = 'Введите сумму больше нуля, например 4 000,00.';
+          targetField.focus();
+          return;
+        }
+        const {advance, term} = chooseParameters(amount);
+        Object.assign(state, {advance, term});
+        confirmedTarget = amount;
+      }
+      finishTarget(false);
+    });
+    targetPanel.querySelector('[data-target-cancel]').addEventListener('click', () => finishTarget(true));
+    targetPanel.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      finishTarget(true);
+    });
+    if (priceConfirm) {
+      const price = inputs.price.number;
+      const keepPrice = priceConfirm.querySelector('[data-price-keep]');
+      const hideConfirmation = () => {
+        showPriceConfirmation(false);
+        priceUnlock.focus();
+      };
+      price.closest('.lc-value').addEventListener('click', () => {
+        if (!priceLocked) return;
+        showPriceConfirmation(true);
+        keepPrice.focus();
+      });
+      keepPrice.addEventListener('click', hideConfirmation);
+      priceConfirm.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        hideConfirmation();
+      });
+      priceConfirm.querySelector('[data-price-confirm]').addEventListener('click', () => {
+        if (targetDraft) closeTargetEditor(true);
+        priceLocked = false;
+        render();
+        price.focus();
+      });
+    }
+  }
+  if (currencies) selectClient();
+
+  const scenarioList = root.querySelector('#lc-scenarios');
+  const shortExamples = compactResult && {
+    general: ['Авто', 'Оборудование', 'Квартира', 'Авто с пробегом'], home: ['1 комната', '2 комнаты', 'Дом'],
+    personal_car: ['Легковое авто', 'С пробегом', 'Электромобиль', 'На 60 месяцев'],
+    model: ['36 месяцев', '60 месяцев', '24 месяца'],
+  }[program];
+  function renderExamples() {
+    if (!scenarioList) return;
+    scenarioList.replaceChildren();
+    for (const [index, [label, price, advance, term, mode, category]] of examplesForClient().entries()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.scenario = index;
+      const details = document.createElement('span');
+      const priceLabel = money(price, 0, 'BYN');
+      const terms = `${advance}% · ${term}\u00a0мес.`;
+      details.textContent = compactResult ? `${priceLabel}\nАванс ${terms}` : `${priceLabel} · ${terms}`;
+      button.append(exampleProfiles ? label : shortExamples?.[index] || label, details);
+      if (compactResult) button.setAttribute('aria-label', `${label}. ${priceLabel}. Аванс ${terms}` + (mode ? ' ' + scheduleNames[mode] + ' платежи' : ''));
+      button.addEventListener('click', () => {
+        if (asset && program === 'general') asset.value = generalAssets[index];
+        if (category) state.example = {category, label};
+        if (mode && resultMode) resultMode.querySelector(`input[value="${mode}"]`).checked = true;
+        resetCurrency();
+        setFields(price, advance, term);
+      });
+      scenarioList.append(button);
+    }
+  }
+  renderExamples();
+
+  for (const button of root.querySelectorAll('[data-schedule]')) {
+    button.addEventListener('click', () => {
+      if (!result) return;
+      if (targetDraft) {
+        closeTargetEditor(true);
+        render();
+      }
+      opener = button;
+      scheduleMode.querySelector(`input[value="${button.dataset.schedule}"]`).checked = true;
+      renderSchedule();
+      dialog.showModal();
+      if (compactSchedule) {
+        scheduleScroll.scrollTop = 0;
+        paymentList.scrollTop = 0;
+        dialog.querySelector('#lc-schedule-title').focus({preventScroll: true});
+      }
+    });
+  }
+  dialog.querySelector('[data-apply-schedule]').addEventListener('click', () => {
+    applyFromSchedule = true;
+    dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (applyFromSchedule) {
+      applyFromSchedule = false;
+      application.open(requestMode(scheduleMode.querySelector('input:checked').value));
+    } else opener?.focus();
+  });
+  scheduleMode.addEventListener('change', () => {
+    if (resultMode) {
+      const mode = scheduleMode.querySelector('input:checked').value;
+      resultMode.querySelector(`input[value="${mode}"]`).checked = true;
+    }
+    render();
+  });
+  setFields(...scenarios[0].slice(1));
+  return application;
+}
+
+(() => {
+  const inlineCalculator = document.querySelector('.embedded-calc');
+  const inlineApplication = inlineCalculator && initLeasingCalculator(inlineCalculator);
+  const programmeRequest = document.querySelector('[data-programme-request]');
+  if (programmeRequest && inlineApplication) {
+    programmeRequest.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      inlineCalculator.setAttribute('data-mobile-result', '');
+      inlineApplication.open();
+    });
+  }
+
+  const drawer = document.querySelector('#leasing-calculator-panel');
+  if (!drawer || typeof drawer.showModal !== 'function') return;
+
+  const content = drawer.querySelector('.calc-drawer-content');
+  const title = drawer.querySelector('#calc-drawer-title');
+  const close = drawer.querySelector('button');
+  const templates = new Map([...document.querySelectorAll('template[data-calculator-template]')]
+    .map(template => [template.dataset.calculatorTemplate, template]));
+  const mounted = new Map();
+  let session;
+
+  function calculatorFor(trigger) {
+    const program = trigger.dataset.calculatorOpen;
+    if (inlineCalculator?.dataset.program === program) {
+      return {calculator: inlineCalculator, application: inlineApplication};
+    }
+
+    const template = templates.get(program);
+    if (!template) return;
+    const subject = trigger.dataset.calcSubject;
+    const slot = subject ? program + ':' + trigger.dataset.calcSource : program;
+    if (!mounted.has(slot)) {
+      const calculator = template.content.firstElementChild.cloneNode(true);
+      calculator.removeAttribute('id');
+      if (subject) {
+        calculator.dataset.subject = subject;
+        if (!calculator.classList.contains('calc81')) {
+          calculator.querySelector('#lc-heading').textContent = 'Расчёт платежей · ' + subject;
+        }
+        calculator.querySelector('.lc-live').href = trigger.dataset.calcSource;
+      }
+      mounted.set(slot, {calculator, application: initLeasingCalculator(calculator)});
+    }
+    return mounted.get(slot);
+  }
+
+  for (const trigger of document.querySelectorAll('[data-calculator-open]')) {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', drawer.id);
+    trigger.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || session) return;
+      const entry = calculatorFor(trigger);
+      if (!entry) return;
+      const {calculator, application} = entry;
+      event.preventDefault();
+      const preferred = trigger.dataset.calculatorClient;
+      if (preferred === 'physical' || preferred === 'legal') {
+        const client = calculator.querySelector(`input[name="client"][value="${preferred}"]`);
+        if (client && !client.checked) {
+          client.checked = true;
+          client.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+      }
+
+      session = {trigger, calculator, application, x: window.scrollX, y: window.scrollY};
+      if (inlineCalculator) {
+        const placeholder = document.createElement('div');
+        placeholder.setAttribute('aria-hidden', 'true');
+        placeholder.style.height = inlineCalculator.getBoundingClientRect().height + 'px';
+        placeholder.style.marginTop = getComputedStyle(inlineCalculator).marginTop;
+        inlineCalculator.replaceWith(placeholder);
+        session.placeholder = placeholder;
+      }
+      title.textContent = calculator.querySelector('#lc-heading').textContent;
+      content.append(calculator);
+      drawer.showModal();
+      content.scrollTop = 0;
+      close.focus({preventScroll: true});
+    });
+  }
+
+  content.addEventListener('click', event => {
+    if (!event.target.closest('.lc-jump-results')) return;
+    event.preventDefault();
+    const heading = content.querySelector('#lc-payment-results');
+    heading.focus({preventScroll: true});
+    heading.scrollIntoView({block: 'start'});
+  });
+
+  drawer.addEventListener('close', () => {
+    if (!session) return;
+    const {trigger, calculator, application, placeholder, x, y} = session;
+    if (calculator.classList.contains('calc81')) application.close();
+    calculator.remove();
+    if (placeholder) placeholder.replaceWith(inlineCalculator);
+    session = undefined;
+    const closedMenu = trigger.closest('.site-disclosure:not([open])');
+    const focusTarget = closedMenu ? closedMenu.querySelector('summary') : trigger;
+    focusTarget.focus({preventScroll: true});
+    window.scrollTo({left: x, top: y, behavior: 'instant'});
+  });
+})();
