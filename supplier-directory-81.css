@@ -1,0 +1,104 @@
+.v81 .sd81 h1 {
+  margin: 0; font-size: clamp(2.2rem, 4.6vw, 4rem);
+  line-height: 1.05; font-weight: var(--av-weight-title); letter-spacing: -.045em;
+}
+.v81 .sd81-head { margin: 18px 0 28px; }
+.v81 .sd81-head p, .v81 .sd81-directory-note {
+  max-width: 60ch; color: var(--muted); margin: 14px 0 0; line-height: 1.55;
+}
+.v81 .sd81 ul, .v81 .sd81 ol { padding: 0; }
+.v81 .sd81-categories, .v81 .sd81-dealers, .v81 .sd81-terms ol {
+  list-style: none; display: grid; gap: 0 24px; margin: 0;
+}
+.v81 .sd81-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v81 .sd81-dealers, .v81 .sd81-terms ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v81 .sd81-categories li, .v81 .sd81-dealers li {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  padding: 14px 8px; border-top: var(--av-rule); min-width: 0;
+}
+.v81 .sd81-categories li { min-height: 106px; align-items: flex-start; padding-block: 20px; }
+.v81 .sd81-categories li::after, .v81 .sd81-dealers li::after {
+  content: ''; flex: none; margin: 0 5px 0 auto; align-self: center;
+  width: 8px; height: 8px; border: solid currentColor; border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg); pointer-events: none;
+}
+.v81 .sd81-categories a, .v81 .sd81-dealers a { font-weight: 600; line-height: 1.3; }
+.v81 .sd81-categories a::after, .v81 .sd81-dealers a::after { content: ''; position: absolute; inset: 0; }
+.v81 .sd81-categories li:is(:hover,:focus-within), .v81 .sd81-dealers li:is(:hover,:focus-within) { background: var(--v81-panel); }
+.v81 .sd81 li:focus-within a::after { outline: 2px solid currentColor; outline-offset: -2px; }
+.v81 .sd81-categories p, .v81 .sd81-dealers small { display: block; color: var(--muted); font-size: .875rem; line-height: 1.45; margin: 5px 0 0; }
+.v81 .sd81-note, .v81 .sd81-profile { background: var(--v81-panel); padding: clamp(20px, 3vw, 40px); border-radius: var(--v81-media-radius); }
+.v81 .sd81-note { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin: 36px 0 0; }
+.v81 .sd81-note h2, .v81 .sd81-contact h2 { font-size: clamp(1.15rem, 1.8vw, 1.55rem); }
+.v81 .sd81-note p, .v81 .sd81-terms p { margin: 7px 0; }
+.v81 .sd81-note > div:last-child a { display: block; padding-block: 6px; }
+.v81 .sd81-filter { display: grid; max-width: 34rem; gap: 6px; margin-bottom: 20px; }
+.v81 .sd81-filter input { font: inherit; padding: 10px 12px; border: 1px solid var(--muted); border-radius: 6px; width: 100%; }
+.v81 .sd81-filter span { font-size: .875rem; color: var(--muted); }
+.v81 .sd81-directory-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 18px; }
+.v81 .sd81-directory-tools .sd81-filter { width: 100%; margin: 0; }
+.v81 .sd81-filter-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v81 .sd81-filter-meta .sd81-reset { flex-shrink: 0; }
+.v81 .sd81-own-offer p { margin: 0 0 5px; }
+.v81 .sd81-own-offer a { display: inline-flex; min-height: 44px; align-items: center; }
+.v81 .sd81-dealer-tools { align-items: start; scroll-margin-top: 78px; }
+.v81 .sd81-dealer-tools .sd81-filter-meta { flex-wrap: wrap; min-height: 32px; }
+.v81 .sd81-dealer-offer { align-self: start; padding: 0 18px; border-radius: 8px; background: var(--v81-panel); }
+.v81 .sd81-dealer-offer summary, .v81 .sd81-legal summary {
+  width: fit-content; min-height: 44px; padding-block: 10px; font-weight: var(--av-weight-label); cursor: pointer;
+}
+.v81 .sd81-dealer-offer div { display: flex; flex-wrap: wrap; gap: 0 16px; padding-bottom: 8px; }
+.v81 .sd81-directory-note { margin: 18px 0 0; font-size: .875rem; }
+.v81 .sd81-topics, .v81 .sd81-car-links, .v81 .sd81-programs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+}
+.v81 .sd81-topics { margin: 6px 0; gap: 6px; }
+.v81 .sd81-topics button {
+  font: inherit; font-size: .875rem; min-height: 44px; border-radius: 6px;
+  border: var(--av-rule); background: white; padding: 6px 12px; cursor: pointer;
+}
+.v81 .sd81-topics button[aria-pressed="true"] { color: white; background: #20201f; }
+.v81 .sd81-topics button:hover { border-color: currentColor; }
+.v81 .sd81-reset {
+  justify-self: start; min-height: 44px; padding: 0; border: 0;
+  background: transparent; font: inherit; font-size: .875rem;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.v81 .sd81-car-links { margin-top: 20px; gap: 0 18px; }
+.v81 .sd81-car-links h2 { flex-basis: 100%; font-size: 1.125rem; margin: 0; }
+.v81 .sd81-car-links a, .v81 .sd81-contact a { display: inline-flex; align-items: center; min-height: 44px; }
+.v81 .sd81-calc-link { margin-top: 12px; }
+.v81 .sd81-legal p { max-width: 34ch; padding-bottom: 10px; }
+.v81 .sd81-programs { padding: 16px 0; font-size: .9rem; }
+.v81 .sd81 [hidden] { display: none; }
+.v81 .sd81-profile { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 70px); }
+.v81 .sd81-contact { display: grid; justify-items: start; gap: 8px; padding-left: clamp(20px, 3vw, 44px); border-left: var(--av-rule); }
+.v81 .sd81-contact img { margin-bottom: 5px; }
+.v81 .sd81-contact p { margin: 0; }
+.v81 .sd81-terms { margin-block: clamp(28px, 4vw, 54px) 24px; }
+.v81 .sd81-terms ol { margin-top: 18px; }
+.v81 .sd81-terms li { border-top: var(--av-rule); padding: 14px 0; }
+.v81 .sd81-archive { border-block: var(--av-rule); }
+.v81 .sd81-archive summary { cursor: pointer; padding: 14px 0; }
+.v81 .sd81-archive > div { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 18px; }
+.v81 .sd81-archive ul { padding-left: 1.1rem; }
+.v81 .sd81-archive a { text-decoration: underline; }
+.v81 .sd81 .lp81-inquiry { margin-top: 36px; }
+@media (max-width: 900px) {
+  .v81 .sd81-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .v81 .sd81-directory-tools { grid-template-columns: 1fr; gap: 0; margin-bottom: 6px; }
+  .v81 .sd81-own-offer p { display: none; }
+  .v81 .sd81-dealers + .sd81-own-offer { margin-top: 10px; }
+  .v81 .sd81-categories, .v81 .sd81-dealers, .v81 .sd81-terms ol, .v81 .sd81-profile { grid-template-columns: 1fr; }
+  .v81 .sd81-categories li { min-height: 0; padding: 14px 0; }
+  .v81 .sd81-note, .v81 .sd81-archive > div { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .v81 .sd81-dealer-tools { gap: 8px; margin-bottom: 16px; }
+  .v81 .sd81-dealer-offer { width: 100%; padding-inline: 12px; }
+  .v81 .sd81-profile { padding: 0; gap: 22px; background: transparent; }
+  .v81 .sd81-car-links { margin-top: 16px; }
+  .v81 .sd81-contact { padding: 16px; gap: 0; border: 0; background: var(--v81-panel); border-radius: 8px; }
+  .v81 .sd81-contact h2 { margin-bottom: 6px; }
+  .v81 .sd81-contact img { display: none; }
+}

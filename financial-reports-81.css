@@ -1,0 +1,96 @@
+.v81 .fr81 { --report-anchor: 84px; }
+.fr81 [tabindex="-1"], .fr81-archive { scroll-margin-top: var(--report-anchor); }
+.fr81-heading { margin: 0 0 clamp(1.1rem, 2.4vw, 2rem); }
+.v81 .fr81-heading h1 {
+  max-width: 23ch; margin: 0; hyphens: none; line-height: 1.08; font-size: clamp(1.65rem, 4.8vw, 3.6rem);
+}
+.fr81-heading p { margin: .65rem 0 0; color: var(--muted); font-size: clamp(.94rem, 1.7vw, 1.1rem); }
+.fr81 :is(.fr81-years, .fr81-archive ul, .fr81-pickers ul, .fr81-files, ol) {
+  margin: 0; padding: 0; list-style: none;
+}
+.fr81-years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+.fr81-years li {
+  display: flex; justify-content: space-between; align-items: center; gap: .65rem;
+  position: relative; min-height: 77px; padding: .65rem .9rem; background: var(--canvas); border-radius: 12px;
+}
+.fr81-years a { font-size: 1.35rem; font-weight: 650; line-height: 1.05; text-underline-offset: .16em; }
+.fr81-years a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.fr81-years li > span { font-size: 1.55rem; line-height: 1; }
+.fr81-years p { margin: .34rem 0 0; color: var(--muted); font-size: .85rem; }
+.fr81-years li:has(a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fr81-years a:focus-visible { outline: 0; color: var(--red); }
+@media (hover: hover) {
+  .fr81-years li:hover a, .fr81 a.av-file-link:hover { color: var(--red); }
+}
+.fr81-archive { width: min(100%, 54rem); margin: .65rem 0 0; }
+.fr81-archive summary { display: list-item; width: fit-content; min-height: 44px; padding: .65rem 0; cursor: pointer; font-weight: 600; }
+.fr81-archive ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr)); gap: .25rem; }
+.fr81-archive a, .fr81-fragments > a {
+  display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .16em;
+}
+.fr81-archive li a { padding-inline: .45rem; }
+.fr81-pickers { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.15rem; margin-bottom: 1.2rem; }
+.fr81-pickers ul { display: flex; flex-wrap: wrap; gap: .24rem; }
+.fr81-pickers :is(a, [aria-current]) {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: .15rem .65rem;
+  border-radius: 7px; border: 1px solid var(--line); text-decoration: none; font-size: .91rem; text-align: center;
+}
+.fr81-pickers [aria-current] { border-color: var(--ink); font-weight: 650; }
+.fr81-pickers .fr81-fragments a { background: var(--canvas); }
+.fr81-pickers a:focus-visible, .fr81-help a:focus-visible { outline-offset: 2px; }
+.fr81-docset { border-top: 1px solid var(--line); margin: 0 0 1.75rem; padding-top: 1rem; }
+.v81 .fr81-docset h2, .v81 .fr81-funding h2 { margin: 0 0 .35rem; font-size: clamp(1.26rem, 2.8vw, 2.05rem); hyphens: none; }
+.fr81-docset header p { margin: 0 0 .65rem; color: var(--muted); font-size: .86rem; }
+.fr81-docset .fr81-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 4vw, 3rem); }
+.fr81-files li { border-bottom: 1px solid var(--line); }
+.v81 main .fr81-files a.av-file-link {
+  display: grid; grid-template-columns: 1.1em minmax(0, 1fr) auto; align-items: center; gap: .55em;
+  min-height: 48px; padding: .55rem 0; box-sizing: border-box; font-size: .94rem; line-height: 1.4;
+}
+.v81 main .fr81-files a.av-file-link::before { margin: 0; }
+.fr81-files .av-file-format { justify-self: end; }
+.fr81-source, .fr81-help {
+  margin-top: 1.1rem; padding: .9rem 1rem;
+  border-radius: 12px; background: var(--canvas);
+}
+.v81 .fr81-source h3, .v81 .fr81-help h2 { margin: 0 0 .38rem; font-size: clamp(1rem, 2vw, 1.3rem); hyphens: none; }
+.fr81-source p { margin: 0; max-width: 64ch; }
+.fr81-source div { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.fr81-source a, .fr81-help a { display: inline-flex; align-items: center; min-height: 44px; }
+.fr81-help a { margin-inline-end: 1rem; }
+
+.fr81-funding { margin: clamp(1.65rem, 4vw, 3rem) 0; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+.fr81-funding header p { margin: 0 0 .95rem; color: var(--muted); max-width: 64ch; }
+.fr81-funding figure { margin: 0; }
+.fr81-funding figure ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.fr81-funding figure li { padding: .85rem .95rem; border-radius: 12px; background: var(--canvas); }
+.fr81-date { display: flex; align-items: baseline; justify-content: space-between; gap: .42rem; margin-bottom: .65rem; }
+.fr81-date time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.fr81-date strong { font-size: 1.28rem; font-variant-numeric: tabular-nums; }
+.fr81-bar { display: flex; height: .66rem; border-radius: 1rem; overflow: hidden; background: #e4e3df; }
+.fr81-tint-0 { background: #273c53; }
+.fr81-tint-1 { background: #a33b2e; }
+.fr81-tint-2 { background: #9a7000; }
+.fr81-funding dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .32rem; margin: .75rem 0 .1rem; }
+.fr81-funding dt {
+  display: flex; align-items: flex-start; gap: .25rem; min-height: 2.4em; font-size: .73rem; line-height: 1.16;
+}
+.fr81-funding dt i { flex: 0 0 .38rem; height: .38rem; margin-top: .24em; border-radius: 50%; }
+.fr81-funding dd { margin: .35rem 0 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.fr81-funding .text-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
+.fr81-funding figcaption { margin: .75rem 0 0; max-width: 72ch; font-size: .88rem; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .fr81-years, .fr81-docset .fr81-files, .fr81-funding figure ol { grid-template-columns: 1fr; gap: .42rem; }
+  .fr81-years li { min-height: 58px; }
+  .fr81-years a { font-size: 1.13rem; }
+  .fr81-years p { margin-top: .18rem; }
+  .fr81-pickers { gap: .38rem; }
+  .fr81-pickers nav { width: 100%; }
+  .fr81-pickers :is(a, [aria-current]) { font-size: .83rem; padding-inline: .55rem; }
+  .fr81-pickers .fr81-fragments ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .fr81-pickers .fr81-fragments a { min-width: 0; padding-inline: .16rem; white-space: nowrap; }
+  .fr81-funding figure li { padding: .69rem; }
+  .fr81-help, .fr81-source { padding: .8rem .85rem; }
+}
+

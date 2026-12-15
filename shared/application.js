@@ -15,7 +15,8 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
   launch?.setAttribute('aria-controls', form.id);
   // Keep receiver modes and technical identifiers internal. Public copy describes the user's action and its result.
   const testReceiver = document.querySelector('meta[name="av-local-receiver"]') !== null;
-  const offlineForm = testReceiver && location.protocol === 'file:';
+  const offlineForm = document.querySelector('meta[name="av-offline-root"]') !== null ||
+    (testReceiver && location.protocol === 'file:');
   const cms = !testReceiver && location.protocol === 'https:' &&
     document.querySelector('meta[name="av-form-channel"][content="cms"]') && window.AvLeadFormLibrary;
   let pending = false;
@@ -23,12 +24,18 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
   let previousAttachment;
   let requestId;
 
-  const emailChannel = !cms && !testReceiver;
+  const emailChannel = !cms && !testReceiver && !offlineForm;
   submit.textContent = emailChannel ? 'Открыть письмо с заявкой' : 'Отправить заявку';
   const channel = form.querySelector('.av-channel');
-  channel.textContent = offlineForm ? 'Отправка заявки недоступна. Свяжитесь с нами по телефону +375 17 371-00-00.'
-    : cms ? 'Специалист свяжется с вами по указанному телефону.'
+  if (offlineForm) {
+    const hotline = document.createElement('a');
+    hotline.href = 'tel:+375173710000';
+    hotline.textContent = '+375 17 371-00-00';
+    channel.replaceChildren('Для связи позвоните ', hotline, '.');
+  } else {
+    channel.textContent = cms ? 'Специалист свяжется с вами по указанному телефону.'
       : emailChannel ? 'Заявка откроется в почтовом приложении. Отправьте её на info@avangard.by.' : '';
+  }
   channel.hidden = !channel.textContent;
 
   function refresh() {
@@ -83,10 +90,15 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     if (restoreFocus && container.isConnected && !container.closest('dialog:not([open])')) launch.focus();
   }
 
+  function returnToCalculation() {
+    if (!launch || form.hidden || pending) return false;
+    collapse();
+    status.textContent = '';
+    return true;
+  }
+
   launch?.addEventListener('click', () => open());
-  form.querySelector('[data-edit]')?.addEventListener('click', () => {
-    if (!pending) { collapse(); status.textContent = ''; }
-  });
+  form.querySelector('[data-edit]')?.addEventListener('click', returnToCalculation);
   mode?.addEventListener('change', refresh);
   phone.addEventListener('input', () => {
     phone.setCustomValidity('');
@@ -210,7 +222,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
   }
   if (!launch) refresh();
   return {
-    open, refresh,
+    open, refresh, returnToCalculation,
     close() { if (!form.hidden) collapse(false); },
     selectSchedule(value) { if (mode) mode.value = value; }
   };

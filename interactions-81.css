@@ -1,0 +1,335 @@
+/* Общие состояния 8.1. Основное действие красное, выбранный вариант отмечен жёлтым. */
+.v81 {
+  --v81-selected-surface: #fff7dc;
+  --v81-action-ink: #922c1e;
+  --v81-fast: 130ms ease-out;
+}
+.v81 .v81-fact-years { white-space: nowrap; }
+.v81 .v81-stage-copy .v81-lead,
+.v81 .v81-stage-facts dt { text-wrap: pretty; }
+.v81 .v81-actions .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.v81 .v81-crumbs a { display: inline-flex; align-items: center; min-height: 28px; }
+.v81 .v81-footer-links a { display: inline-flex; align-items: center; min-height: 30px; }
+.v81 .v81-asset-grid :is(h2,h3) span[aria-hidden] { display: inline-block; }
+.v81 .v81-lease-types dl > div:has(a:focus-visible),
+.v81 .v81-investor-routes > div:has(a:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+.v81.av-brand :is(.v81-lease-types dt, .v81-investor-routes, .lp81-choice, .sd81-dealers, .sd81-categories) a:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+.v81.av-brand .v81-invest .v81-split-copy > a:focus-visible {
+  outline-color: var(--paper);
+  box-shadow: none;
+}
+.v81.av-brand :is(textarea, input:not([type]), input[type="text"], input[type="tel"], input[type="email"],
+  input[type="url"], input[type="search"], select):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.v81.av-brand .calc81 .lc-value:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.v81.av-brand .calc81 .lc-value select:focus-visible { outline-offset: -4px; box-shadow: none; }
+.v81.av-brand :is(.button-primary, .button-secondary):not(:disabled,[aria-disabled="true"]):active {
+  box-shadow: inset 0 2px 3px rgb(23 24 23 / 16%);
+  transition-duration: 0s;
+}
+.v81.av-brand :is(.button-primary, .button-secondary, .av-icon-action, .v81-carousel-controls button):is(:disabled,[aria-disabled="true"]) {
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+.v81.av-brand .button-primary:is(:disabled,[aria-disabled="true"]) {
+  background: var(--warm);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.v81.av-brand form[aria-busy="true"] [type="submit"] { cursor: progress; }
+.v81 .v81-asset-link:active :is(h2,h3),
+.v81 :is(.text-link, .v81-quick a, .v81-footer a, .v81-crumbs a):active { color: var(--v81-action-ink); }
+.v81 .v81-investor-routes > div:has(a:active),
+.v81 .v81-lease-types dl > div:has(a:active),
+.v81 :is(.sd81-categories li,.sd81-dealers li,.lp81-choice):has(a:active) { background-color: var(--av-pressed); }
+.v81 .v81-mobile-destinations a:active,
+.v81 .v81-mobile-first-deal:active { background-color: var(--v81-selected-surface); }
+.v81 .calc81 #lc-scenarios > button[data-scenario] {
+  align-items: start;
+  align-content: stretch;
+  border: 0;
+  border-radius: var(--av-radius-control);
+}
+.v81 .calc81 #lc-scenarios > button[data-scenario] span { color: var(--muted); }
+.v81 .calc81 #lc-scenarios > button[data-scenario][aria-pressed="true"] span { color: var(--ink); }
+.v81 .calc81 #lc-scenarios > button[data-scenario]:active { background-color: var(--av-pressed); }
+.v81 .calc81 .calc81-comparison .calc81-compare-difference td {
+  padding: 1px 0 9px;
+  font-weight: var(--av-weight-label);
+  line-height: 1.45;
+  color: var(--ink);
+}
+.v81 .calc81 .calc81-comparison [data-compare-value="total"] { font-weight: var(--av-weight-title); }
+.v81 .calc81 .calc81-schedule-toggle:has([aria-expanded="true"]) label { cursor: pointer; }
+.v81 .calc81 .calc81-segment :is(label,button):active { background-color: var(--av-pressed); }
+.v81 .calc81 .calc81-segment label:has(input:disabled) { background-color: var(--canvas); color: var(--muted); }
+.v81 .calc81 .calc81-segment label:has(input:focus-visible),
+.v81 .calc81 .calc81-segment button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* Одинаковое раскрытие у дополнительных полей, условий и предложения дилера. */
+.v81 :is(.sd81-dealer-offer, .sd81-legal, .fb81-layout .sv81-form details, .calc81-vat-info) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  list-style: none;
+  width: 100%;
+  cursor: pointer;
+  text-decoration: none;
+}
+.v81 :is(.sd81-dealer-offer, .sd81-legal, .fb81-layout .sv81-form details, .calc81-vat-info) > summary::-webkit-details-marker { display: none; }
+.v81 :is(.sd81-dealer-offer, .sd81-legal, .fb81-layout .sv81-form details, .calc81-vat-info) > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 .35rem .25rem 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.v81 :is(.sd81-dealer-offer, .sd81-legal, .fb81-layout .sv81-form details, .calc81-vat-info)[open] > summary::after {
+  transform: rotate(225deg);
+  margin-bottom: -.25rem;
+}
+.v81 .calc81 .calc81-vat-info summary { width: 100%; color: var(--ink); min-height: 36px; }
+.v81 .fb81-layout .sv81-form summary { font-weight: var(--av-weight-label); }
+.v81 .fb81-layout .sv81-form textarea { resize: vertical; }
+.v81 .fb81-layout .sv81-form :is(input,textarea)[aria-invalid="true"] { background-color: #fff9f8; }
+.v81 #general-feedback :is(input,textarea)[aria-invalid="true"]:focus-visible { outline-color: var(--av-error); }
+.v81 .v81-investor-routes > div { cursor: pointer; }
+.v81 .v81-investor-routes a { font-weight: var(--av-weight-title); text-decoration-thickness: 1px; }
+.v81 .v81-investor-routes a::after { z-index: 1; }
+
+@media (min-width: 761px) {
+  .v81 .v81-home .v81-stage-copy h1 { max-width: none; font-size: clamp(2rem,3.5vw,3.25rem); line-height: 1.09; }
+  .v81 .v81-home .v81-stage-copy .v81-actions { gap: 4px 20px; }
+  .v81 .v81-stage-copy .v81-actions .text-link { font-size: .875rem; }
+  .v81 .v81-stage-copy .button-primary { min-height: 48px; }
+  .v81 .v81-crumbs { padding-block: 16px 12px; }
+  .v81 .v81-lease-types dt a { font-size: 1rem; font-weight: var(--av-weight-title); }
+}
+@media (min-width: 761px) and (max-width: 822px) {
+  .v81 .lp81 .lp81-hero-copy h1 { font-size: clamp(2.125rem, 4.5vw, 2.3125rem); }
+}
+@media (min-width: 878px) and (max-width: 1020px) {
+  .v81 .v81-home .v81-stage-copy .v81-actions { column-gap: 12px; }
+  .v81 .v81-stage-copy .button-primary { padding-inline: 14px; }
+  .v81 .v81-stage-copy .v81-actions .text-link { font-size: .8125rem; }
+}
+@media (min-width: 1050px) {
+  .v81 .v81-desktop-nav .menu-calc > .nav-calculator::before {
+    content: ""; width: 20px; height: 20px; margin-inline-end: 7px; flex: none;
+    background: url("assets/pictograms/calculator.png") center / contain no-repeat;
+  }
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  .v81 .calc-drawer .calc81 .lc-grid.calc81-layout { --calc81-panel-padding: 16px; }
+  .v81 .calc-drawer .calc81 .calc81-controls > .lc-scenarios { margin-bottom: 16px; }
+  .v81 .calc-drawer .calc81 .calc81-comparison :is(td,th) { padding-block: 6px; }
+  .v81 .calc-drawer .calc81 .calc81-comparison .calc81-compare-difference td { padding-block-start: 0; }
+  .v81 .calc-drawer .calc81 .calc81-actions { margin-top: 8px; }
+  .v81 .calc-drawer .calc81 .lc-grid.calc81-layout .calc81-note { padding-block-start: 8px; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .v81 .calc81 .calc81-comparison th:first-child { width: 34%; }
+  .v81 .calc81 .calc81-comparison :is(th,td) { padding-inline-start: 2px; }
+}
+
+/* У отдельной ссылки есть площадка для нажатия. У ссылок внутри абзаца сохраняется набор строки. */
+.v81 :is(.ld81-source, .lo81-section, .inv81-example dt, .v81-article [id^="docs-content-"] div) > a:only-child,
+.v81 .lo81-section > a,
+.v81 .v81-article :is(div,article) > a[href$="#contact"]:last-child,
+.v81 .v81-article :is(.v81-wide-table, .v81-table-compact) p > a:has(+ br),
+.v81 .v81-article :is(.v81-wide-table, .v81-table-compact) p > br + a.av-file-link {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 28px;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+.v81 .v81-article :is(.v81-wide-table, .v81-table-compact) p > a:has(+ br) > span > br:first-child { display: none; }
+@media (max-width: 760px) {
+  .v81 :is(.ld81-source, .inv81-example dt, .v81-article [id^="docs-content-"] div) > a:only-child,
+  .v81 .v81-article :is(div,article) > a[href$="#contact"]:last-child,
+  .v81 .v81-article .v81-table-compact p > a:has(+ br),
+  .v81 .v81-article .v81-table-compact p > br + a.av-file-link {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+  .v81 .v81-crumbs { padding-block: 2px; }
+  .v81 .v81-crumbs a:last-of-type {
+    gap: 8px;
+    min-height: 44px;
+    padding-inline-start: 3px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .v81 .v81-crumbs a:last-of-type::before {
+    content: "";
+    width: 7px; height: 7px; flex: none;
+    border: solid currentColor; border-width: 0 0 1.5px 1.5px;
+    transform: rotate(45deg);
+  }
+  .v81 .v81-mobile-destinations a {
+    min-width: 0;
+    position: relative;
+    gap: 4px;
+    color: var(--muted);
+    font-size: clamp(.6875rem, 3.05vw, .8125rem);
+  }
+  .v81 .v81-mobile-destinations a[aria-current] {
+    color: var(--ink);
+    font-weight: 680;
+    background: transparent;
+    box-shadow: none;
+  }
+  .v81 .v81-mobile-destinations a[aria-current]::before {
+    position: absolute;
+    z-index: -1;
+    top: calc(50% - 22px);
+    width: 48px;
+    height: 26px;
+    border-radius: 15px;
+    content: "";
+    background: var(--brand-yellow);
+  }
+  .v81 .v81-mobile-destinations a:active { background-color: var(--v81-selected-surface); }
+  .v81 .v81-mobile-destinations a span { line-height: 1.25; }
+  .v81 .v81-mobile-destinations a img { --av-symbol-size: 21px; }
+  .v81 .v81-header .brand { min-height: 44px; }
+  .v81 .lo81-section > a,
+  .v81 .v81-article :is(a[href^="tel:"], a[href^="mailto:"], a[href*="maps.yandex"], a[href*="/maps/"], a[href*="yandex.by/maps"], a[href*="maps.app.goo.gl/"], a[href^="https://www.google.com/search?"], a:only-child:not(.button-primary, .button-secondary, .av-file-link):is(.news-prose div > a, .v81-article > p > a)) {
+    display: inline-flex; min-height: 44px; max-width: 100%; align-items: center; overflow-wrap: anywhere;
+  }
+  .v81 .v81-article a[href*="maps.app.goo.gl/"] { margin-inline-start: 8px; }
+  .v81 .v81-page-hero--compact h1 { hyphens: manual; text-wrap: balance; overflow-wrap: anywhere; }
+  .v81 .v81-footer :is(.v81-footer-groups,.v81-footer-links) a { min-height: 44px; }
+  .v81 .v81-footer-links { row-gap: 0; padding-block: 6px; }
+  .v81 .v81-footer-contacts > a { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
+  .v81 .v81-asset-grid .v81-asset-link:active .v81-media { opacity: .84; }
+  .v81 .v81-home .v81-asset-grid h3 { font-size: clamp(.875rem,4vw,1rem); gap: 4px; }
+  .v81 .v81-investor-routes > div { padding: clamp(10px,3.5vw,18px); }
+  .v81 .v81-investor-routes p { font-size: .8125rem; line-height: 1.45; }
+  .v81 .v81-investor-routes a { font-size: clamp(1rem,4.75vw,1.25rem); }
+  .v81 .v81-investor-index .v81-actions .button-primary,
+  .v81 .fb81-layout .sv81-form button[type="submit"] { width: 100%; min-height: 48px; }
+  .v81 .fb81-layout .sv81-form textarea { min-height: 4.25rem; field-sizing: content; height: auto; max-height: 11rem; }
+  @supports not (field-sizing: content) { .v81 .fb81-layout .sv81-form textarea { height: 4.25rem; } }
+  .v81 .fb81-layout .sv81-form { gap: .5rem; }
+  .v81 .fb81-layout .sv81-form details > summary { padding-block: 8px; font-size: .875rem; }
+  .v81 .calc81 .calc81-vat-info summary { min-height: 44px; }
+  .v81 .calc81 .calc81-mobile-payment a { font-size: .8125rem; font-weight: 620; }
+  .v81 .calc81 .calc81-mobile-payment { padding-block: 2px; }
+  .v81 .calc81 .calc81-mobile-payment [data-mobile-single] strong { font-size: 1.125rem; }
+  .v81 .calc81 .calc81-result-header { gap: 0 8px; }
+  .v81 .calc81 .calc81-result-header h3 { line-height: 1.15; }
+  .v81 .calc81 .calc81-mobile-edit { font-size: .8125rem; }
+  .v81 .calc81 .lc-input input[type="range"]:not([hidden]) { height: 34px; }
+  .v81 .calc81 .calc81-mobile-comparison-values { gap: 6px; }
+  .v81 .calc81 .calc81-mobile-comparison p { color: var(--ink); }
+  .v81 .calc81 .calc81-mobile-payment:has([data-mobile-comparison]:not([hidden])) a {
+    justify-self: stretch; justify-content: center;
+  }
+  .v81 .calc81 .calc81-segment :is(label,.calc81-compare-label) { padding-inline: 3px; }
+  .v81 .calc81 .calc81-vat-info summary, .v81 .calc81 .calc81-compare-label { font-size: .8125rem; }
+  .v81 .calc81 #lc-currencies { padding-inline-start: 3px; }
+  .v81.av-brand :is(main, dialog, .search-drawer) :is(select,textarea,input:not([type]),input:is([type="text"],[type="search"],[type="email"],[type="tel"],[type="url"])),
+  .v81.av-brand .calc81 #lc-currencies,
+  .v81.av-brand .sv81-form input[type="number"] { font-size: max(16px, 1rem); }
+}
+@media (max-width: 365px) {
+  .v81 .v81-mobile-destinations { grid-template-columns: .78fr 1fr 1.13fr 1.09fr; }
+  .v81 .v81-home .v81-asset-grid h3 { font-size: .875rem; }
+  .v81 .calc81 .calc81-segment :is(label,.calc81-compare-label) { font-size: .75rem; }
+  .v81 .calc81 .calc81-amount-value strong { line-height: 1.12; }
+  .v81 .calc81 .calc81-field:has(.calc81-edit-number) { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .v81 .calc81 .lc-value:has(.calc81-edit-number) { width: 100%; }
+}
+@media (max-height: 480px) and (max-width: 840px) {
+  .v81 .v81-header, .v81 .lp81 .lp81-jump, .v81 .calc81 .calc81-mobile-payment { position: static; }
+  .v81 .v81-stage-copy { padding-top: 12px; }
+  .v81 .v81-home .v81-stage-copy h1 { font-size: 1.75rem; max-width: 100%; }
+  .v81 .v81-home .v81-stage-copy .v81-lead { margin-top: 6px; max-width: none; }
+  .v81 .v81-home .v81-stage + .v81-asset-choice { margin-top: 15px; }
+  .v81 .v81-home .v81-asset-choice h2 { font-size: 1.25rem; margin-bottom: 10px; }
+}
+@media (min-width: 630px) and (max-width: 760px) and (max-height: 480px) {
+  .v81 .v81-home .v81-asset-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .v81 .v81-home .v81-asset-grid h3 { font-size: .875rem; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v81 :is(.v81-quick a,.v81-crumbs a,.v81-footer a,.v81-stage .text-link,.lp81-resources a:not(.av-file-link)):hover,
+  .v81 .v81-asset-grid .v81-asset-link:hover :is(h2,h3),
+  .v81 :is(.v81-lease-types dl > div,.v81-investor-routes > div,.sd81-dealers li,.sd81-categories li):hover a {
+    color: var(--v81-action-ink);
+    text-underline-offset: .22em;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+  }
+  .v81 .v81-asset-grid .v81-asset-link:hover :is(h2,h3) { text-decoration: none; }
+  .v81 .v81-investor-routes > div:hover { background: var(--v81-selected-surface); }
+  .v81 .calc81 .calc81-schedule-toggle:has([aria-expanded="true"]) label:hover,
+  .v81 .calc81 #lc-scenarios > button[data-scenario][aria-pressed="false"]:hover { background-color: var(--av-hover); }
+  .v81 :is(.sd81-dealer-offer,.fb81-layout .sv81-form details,.calc81-vat-info) > summary:hover { color: var(--v81-action-ink); }
+  .v81 :is(.site-drawer-header button,.v81-mobile-drawer-head button):hover { background: var(--av-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v81 :is(.v81-asset-grid h3, .v81-quick a, .v81-footer a, .v81-crumbs a, .v81-lease-types dt a,
+    .v81-investor-routes > div, .v81-investor-routes a, .sd81-dealers li, .lp81-choice, .calc81-segment label,
+    .calc81-compare-button, [data-scenario], .v81-mobile-destinations a, summary) {
+    transition: background-color var(--v81-fast), color var(--v81-fast);
+  }
+  .v81 :is(.sd81-dealer-offer, .sd81-legal, .fb81-layout .sv81-form details, .calc81-vat-info) > summary::after {
+    transition: transform 160ms ease-out;
+  }
+  .v81 :is(.site-drawer, .v81-mobile-drawer, .lc81-schedule)[open] { animation: v81-reveal 150ms ease-out; }
+  @keyframes v81-reveal { from { opacity: .6; } to { opacity: 1; } }
+  @media (hover: hover) and (pointer: fine) {
+    .v81 :is(.v81-asset-link, .lp81-choice:has(a), .v81-tile a) .v81-media img { transition: transform 230ms ease-out; }
+    .v81 :is(.v81-asset-link, .lp81-choice:has(a), .v81-tile a):hover .v81-media img { transform: scale(1.028); }
+    .v81 :is(.v81-asset-link h3 span[aria-hidden], .lp81-choice-arrow) { transition: translate var(--v81-fast); }
+    .v81 .v81-asset-link:hover h3 span[aria-hidden], .v81 .lp81-choice:has(a):hover .lp81-choice-arrow { translate: 2px 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.v81), .v81 *, .v81 *::before, .v81 *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .v81 :is(.button-primary,.button-secondary,.v81-mobile-destinations a),
+  .v81 .calc81 #lc-scenarios > button[data-scenario] { border: 1px solid ButtonText; }
+  .v81 .calc81 .lc-input input[type="range"]::-webkit-slider-runnable-track {
+    height: 5px;
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  .v81 .calc81 .lc-input input[type="range"]::-webkit-slider-thumb {
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+  .v81 .calc81 .lc-input input[type="range"]::-moz-range-track { forced-color-adjust: none; background: ButtonText; }
+  .v81 .calc81 .lc-input input[type="range"]::-moz-range-progress { forced-color-adjust: none; background: Highlight; }
+  .v81 .v81-mobile-destinations a[aria-current],
+  .v81 .calc81 #lc-scenarios > button[data-scenario][aria-pressed="true"],
+  .v81 .calc81 .calc81-segment:not(:has([aria-expanded="true"])) label:has(input:checked),
+  .v81 .calc81 .calc81-compare-button[aria-expanded="true"] { border-block-end: 4px solid Highlight; text-decoration: underline; }
+  .v81 .calc81 .calc81-schedule-toggle:has([aria-expanded="true"]) label:has(input:checked) { border-block-end: 0; }
+  .v81 .calc81 .calc81-edit-number [data-formatted-price] { display: none !important; }
+  .v81 .calc81 .calc81-edit-number input { color: FieldText !important; }
+  .v81 .v81-mobile-destinations a[aria-current]::before { display: none; }
+  .v81.av-brand :is(a,button,summary,input,select,textarea):focus-visible { outline: 2px solid Highlight; }
+}

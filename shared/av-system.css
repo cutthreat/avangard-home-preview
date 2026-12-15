@@ -109,3 +109,4 @@
 @media print {
   .av-brand :is(.section-index,.av-application,.lc-schedule-apply) { display: none !important; }
 }
+

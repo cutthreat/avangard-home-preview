@@ -1,0 +1,198 @@
+(() => {
+  const page = document.querySelector('.lp81') || document.querySelector('[data-lp81-application]')?.closest('main');
+  if (!page) return;
+
+  function focusSection(target) {
+    const heading = document.getElementById(target.getAttribute('aria-labelledby')) ||
+      target.querySelector('h2') || target;
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  }
+
+  function initPageNavigation(nav) {
+    const header = document.querySelector('.v81-header');
+    const toggle = nav.querySelector('.lp81-jump-toggle');
+    const label = nav.querySelector('.lp81-jump-current');
+    const defaultLabel = label.textContent;
+    const sections = new Map([...nav.querySelectorAll('a[href^="#"]')].map(link => [
+      link, document.getElementById(link.hash.slice(1)),
+    ]));
+    let active;
+    let readingLine = 0;
+
+    function updateCurrent() {
+      let visible;
+      let nearestTop = -Infinity;
+      for (const [link, target] of sections) {
+        const top = target?.getBoundingClientRect().top;
+        if (top <= readingLine && top >= nearestTop) {
+          visible = link;
+          nearestTop = top;
+        }
+      }
+      if (visible === active) return;
+      active?.removeAttribute('aria-current');
+      visible?.setAttribute('aria-current', 'location');
+      label.textContent = visible?.textContent || defaultLabel;
+      active = visible;
+    }
+
+    function updateGeometry() {
+      const headerStyle = getComputedStyle(header);
+      const headerHeight = ['sticky', 'fixed'].includes(headerStyle.position)
+        ? Math.max(0, header.offsetHeight + (parseFloat(headerStyle.top) || 0)) : 0;
+      page.style.setProperty('--lp81-sticky-top', `${headerHeight}px`);
+      const barHeight = getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
+      const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const clearance = headerHeight + barHeight + 18;
+      page.style.setProperty('--lp81-anchor-offset', `${Math.max(0, clearance - scrollPadding)}px`);
+      readingLine = clearance + 8;
+      updateCurrent();
+    }
+
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const close = () => toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(!isOpen())));
+    nav.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      close();
+      toggle.focus();
+    });
+    nav.addEventListener('focusout', event => {
+      if (event.relatedTarget && !nav.contains(event.relatedTarget)) close();
+    });
+    document.addEventListener('pointerdown', event => {
+      if (isOpen() && !nav.contains(event.target)) close();
+    });
+    nav.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      const target = sections.get(link);
+      if (!target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const moveFocus = isOpen() || event.detail === 0;
+      close();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      revealFragment(link.hash);
+      if (moveFocus) focusSection(target);
+      target.scrollIntoView({block: 'start'});
+    });
+
+    nav.dataset.ready = '';
+    const geometry = new ResizeObserver(updateGeometry);
+    geometry.observe(header);
+    geometry.observe(nav);
+    window.addEventListener('resize', updateGeometry);
+    window.addEventListener('scroll', updateCurrent, {passive: true});
+    updateGeometry();
+  }
+
+  const navigation = page.querySelector('.lp81-jump');
+  if (navigation) initPageNavigation(navigation);
+
+  function revealFragment(hash) {
+    const target = document.getElementById(hash.slice(1));
+    if (!target || !page.contains(target)) return;
+    let expanded = false;
+    for (let disclosure = target.closest('details'); disclosure; disclosure = disclosure.parentElement.closest('details')) {
+      if (!disclosure.open) {
+        disclosure.open = true;
+        expanded = true;
+      }
+    }
+    if (expanded) target.scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+
+  page.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      revealFragment(link.hash);
+      const target = document.getElementById(link.hash.slice(1));
+      if (event.detail === 0 && link.matches('.lp81-step-link:not([data-calculator-open])') && target) {
+        requestAnimationFrame(() => focusSection(target));
+      }
+    }
+  });
+  window.addEventListener('hashchange', () => revealFragment(location.hash));
+  revealFragment(location.hash);
+
+  const container = document.querySelector('[data-lp81-application]');
+  if (!container) return;
+
+  const {audience, subjectProgram} = container.dataset;
+  const form = container.querySelector('form');
+  const subject = form.elements.subject;
+  const region = form.elements.region;
+  const attachment = form.elements.attachment;
+  const optionalFields = form.querySelector('[data-lp81-optional-fields]');
+  optionalFields?.addEventListener('invalid', () => { optionalFields.open = true; }, true);
+  if (attachment) {
+    const canUpload = Boolean(document.querySelector('meta[name="av-demo-attachments"][content="supported"]'));
+    const upload = attachment.closest('.lp81-upload');
+    const help = upload.querySelector('#lp81-proposal-help');
+    const error = upload.querySelector('#lp81-proposal-error');
+    const remove = upload.querySelector('[data-lp81-remove-file]');
+    const fileName = upload.querySelector('[data-lp81-file-name]');
+    attachment.disabled = !canUpload;
+    if (!canUpload) {
+      help.textContent = 'Прикрепление файла недоступно. Можно указать ссылку на предложение.';
+      const optionalAttachment = upload.closest('[data-optional-attachment]');
+      if (optionalAttachment) optionalAttachment.hidden = true;
+      for (const trigger of document.querySelectorAll('a[href="#lease-offer"]')) {
+        trigger.href = '#lp81-offer-url';
+        trigger.textContent = 'Передать ссылку на предложение';
+      }
+      if (location.hash === '#lease-offer') location.replace('#lp81-offer-url');
+    }
+
+    function updateAttachment() {
+      const file = attachment.files[0];
+      let message = '';
+      if (file && (file.name.length > 255 || !/\.(pdf|jpe?g|png|webp)$/i.test(file.name))) {
+        message = 'Выберите PDF или фото в формате JPG, PNG или WebP.';
+      } else if (file && (!file.size || file.size > 10 * 1024 * 1024)) {
+        message = 'Выберите непустой файл размером до 10 МБ.';
+      }
+      attachment.setCustomValidity(message);
+      attachment.setAttribute('aria-invalid', Boolean(message));
+      error.textContent = message;
+      fileName.textContent = file?.name || '';
+      fileName.hidden = !file;
+      remove.hidden = !file;
+    }
+
+    attachment.addEventListener('change', updateAttachment);
+    remove.addEventListener('click', () => {
+      attachment.value = '';
+      updateAttachment();
+      attachment.focus();
+    });
+    form.addEventListener('reset', () => queueMicrotask(updateAttachment));
+  }
+  initApplication(container, () => {
+    const client = form.elements.audience?.value ||
+      (audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП');
+    const selected = subject?.value ?? container.dataset.selectedSubject;
+    const description = form.elements.objectDescription?.value.trim();
+    const program = region?.value ? subjectProgram + ' · ' + region.value : subjectProgram;
+    const tireFacts = page.querySelector('[data-tires-request]')?.dataset.tiresFacts;
+    return {
+      'Программа': program, 'Имущество': description ? selected + ' · ' + description : selected, 'Клиент': client,
+      'Стоимость': container.dataset.propertyPrice || 'Уточняется по объекту', 'Срок': 'По согласованию',
+      'Источник': applicationSourcePage(),
+      ...(tireFacts ? JSON.parse(tireFacts) : {}),
+    };
+  });
+
+  for (const link of document.querySelectorAll('[data-lp81-inquiry]:is([data-subject], [data-region])')) {
+    const field = link.dataset.region ? region : subject;
+    if (!field) continue;
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (form.getAttribute('aria-busy') === 'true') return;
+      field.value = link.dataset.region || link.dataset.subject;
+      if (event.detail === 0 && field === subject) {
+        requestAnimationFrame(() => subject.focus({preventScroll: true}));
+      }
+    });
+  }
+})();

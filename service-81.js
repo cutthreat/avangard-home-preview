@@ -1,0 +1,619 @@
+(() => {
+  const questions = document.querySelector('.sv81-investor-questions');
+  if (questions) {
+    const groups = Array.from(questions.querySelectorAll('details'));
+    const wide = window.matchMedia('(min-width: 48rem)');
+    const arrangeQuestions = (saved) => {
+      groups.forEach((group, i) => {
+        group.open = saved?.wide === wide.matches ? saved.open[i] : wide.matches || group.matches(':focus-within');
+      });
+    };
+    arrangeQuestions(history.state?.bondQuestions);
+    wide.addEventListener('change', () => arrangeQuestions());
+    questions.addEventListener('click', event => {
+      const anchor = event.target.closest('a[href]');
+      if (anchor) {
+        const selection = {wide: wide.matches, open: groups.map(group => group.open), href: anchor.href};
+        history.replaceState({...history.state, bondQuestions: selection}, '');
+      }
+    });
+    window.addEventListener('pageshow', event => {
+      const saved = history.state?.bondQuestions;
+      if (!saved || !(event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward')) return;
+      const selected = Array.from(questions.querySelectorAll('a')).find(anchor => anchor.href === saved.href);
+      if (selected) {
+        const group = selected.closest('details');
+        if (group) group.open = true;
+        selected.focus({preventScroll: true});
+      }
+    });
+  }
+  const tradeGuide = document.querySelector('.sv81-bond-guide');
+  const tokenTrade = document.querySelector('.sv81-token-trade');
+  if (tokenTrade) {
+    const requested = new URLSearchParams(location.search).getAll('issue');
+    const issue = requested.length === 1 && Array.from(tokenTrade.querySelectorAll('[data-token-issue]'))
+      .find(section => section.dataset.tokenIssue === requested[0]);
+    if (issue) {
+      issue.hidden = false;
+      tokenTrade.querySelector('[data-token-general]').hidden = true;
+    } else if (requested.length) {
+      tokenTrade.querySelector('[data-token-invalid]').hidden = false;
+    }
+  }
+  const issueOperations = document.querySelector('a[data-token-operations]');
+  const issueEvidence = document.querySelector('a[data-issue-evidence]');
+  const security = document.querySelector('.sv81-security');
+  const deal = document.querySelector('.sv81-deal-directory, .sv81-deal');
+  const reports = document.querySelector('.fr81');
+  const companyVisit = document.querySelector('main a[data-company-visit-link]');
+  const disclosurePage = document.querySelector('[data-disclosure-navigation]');
+  const corporatePage = document.querySelector('[data-corporate-navigation]');
+  const tireCalculator = document.querySelector('[data-tires-calculator]');
+  const tireRequest = document.querySelector('[data-tires-request]');
+  const tirePage = (tireCalculator || tireRequest)?.closest('main');
+  const posPage = document.querySelector('.sv81-pos');
+  const feePage = document.querySelector('.sv81-fee-page');
+  const register = disclosurePage?.querySelector('[data-disclosure-register]');
+  if (register) {
+    const filters = register.querySelector('form');
+    const protocol = filters.elements.protocol;
+    const year = filters.elements.year;
+    const status = filters.querySelector('[role="status"]');
+    const reset = filters.querySelector('button[type="reset"]');
+    const empty = register.querySelector('.rd81-empty');
+    const groups = Array.from(register.querySelectorAll('[data-disclosure-year]'), section => ({
+      section,
+      rows: Array.from(section.querySelectorAll('[data-disclosure-number]')),
+    }));
+    const normalizeNumber = value => value.trim().replace(/^протокол(?:а)?\s*/iu, '')
+      .replace(/[№\s]/g, '').replace(/[–—−]/g, '-');
+    const plural = new Intl.PluralRules('ru');
+    const nouns = {one: 'документ', few: 'документа', many: 'документов', other: 'документа'};
+
+    function showRegister() {
+      const number = normalizeNumber(protocol.value);
+      const selectedYear = year.value;
+      let total = 0;
+      for (const {section, rows} of groups) {
+        const inYear = !selectedYear || section.dataset.disclosureYear === selectedYear;
+        let visible = 0;
+        for (const row of rows) {
+          row.hidden = !inYear || !row.dataset.disclosureNumber.startsWith(number);
+          if (!row.hidden) visible += 1;
+        }
+        section.hidden = !visible;
+        total += visible;
+      }
+      const form = plural.select(total);
+      const found = form === 'one' ? 'Найден' : 'Найдено';
+      status.textContent = total ? `${found} ${total} ${nouns[form]}` : 'Документы не найдены';
+      reset.hidden = !number && !selectedYear;
+      empty.hidden = total > 0;
+    }
+
+    function restoreRegister() {
+      const requested = new URLSearchParams(location.search);
+      protocol.value = (requested.get('protocol') || '').slice(0, protocol.maxLength);
+      year.value = requested.get('year') || '';
+      if (year.selectedIndex < 0) year.value = '';
+      showRegister();
+    }
+
+    function saveRegister() {
+      const url = new URL(location.href);
+      for (const [name, value] of [['protocol', normalizeNumber(protocol.value)], ['year', year.value]]) {
+        if (value) url.searchParams.set(name, value);
+        else url.searchParams.delete(name);
+      }
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+      showRegister();
+    }
+
+    protocol.addEventListener('input', saveRegister);
+    year.addEventListener('change', saveRegister);
+    filters.addEventListener('submit', event => {
+      event.preventDefault();
+      saveRegister();
+    });
+    filters.addEventListener('reset', event => {
+      event.preventDefault();
+      protocol.value = '';
+      year.value = '';
+      saveRegister();
+      protocol.focus();
+    });
+    window.addEventListener('popstate', restoreRegister);
+    restoreRegister();
+    filters.hidden = false;
+  }
+  const archiveSearch = corporatePage?.querySelector('[data-archive-search]');
+  if (archiveSearch) {
+    const field = archiveSearch.elements.filter;
+    const status = archiveSearch.querySelector('[role="status"]');
+    const empty = archiveSearch.querySelector('[data-archive-empty]');
+    const reset = archiveSearch.querySelector('button[type="reset"]');
+    const normalize = text => (text.toLocaleLowerCase('ru').normalize('NFD').replace(/\p{M}/gu, '')
+      .match(/[\p{L}\p{N}]+/gu) || []);
+    const onlinerAliases = normalize('онлинер онлайнер').join(' ');
+    const plural = new Intl.PluralRules('ru');
+    const nouns = {one: 'результат', few: 'результата', many: 'результатов', other: 'результата'};
+    const rows = Array.from(corporatePage.querySelectorAll('[data-archive-item]'), row => {
+      const label = normalize(row.textContent).join(' ');
+      return {row, label: label.includes('onliner') ? `${label} ${onlinerAliases}` : label};
+    });
+    const groups = Array.from(corporatePage.querySelectorAll('[data-archive-group]'));
+
+    function updateArchive() {
+      const terms = normalize(field.value);
+      let count = 0;
+      for (const {row, label} of rows) {
+        row.hidden = !terms.every(term => label.includes(term));
+        if (!row.hidden) count += 1;
+      }
+      for (const group of groups) group.hidden = !group.querySelector('[data-archive-item]:not([hidden])');
+      status.textContent = count ? `${count} ${nouns[plural.select(count)]}` : 'Совпадений нет';
+      reset.hidden = !field.value;
+      empty.hidden = count > 0;
+    }
+
+    function readArchiveFilter() {
+      field.value = (new URLSearchParams(location.search).get('filter') || '').slice(0, field.maxLength);
+      updateArchive();
+    }
+
+    function saveArchiveFilter() {
+      const url = new URL(location.href);
+      const value = field.value.trim().slice(0, field.maxLength);
+      if (value) url.searchParams.set('filter', value);
+      else url.searchParams.delete('filter');
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+      updateArchive();
+    }
+
+    field.addEventListener('input', saveArchiveFilter);
+    archiveSearch.addEventListener('submit', event => {
+      event.preventDefault();
+      saveArchiveFilter();
+    });
+    archiveSearch.addEventListener('reset', event => {
+      event.preventDefault();
+      field.value = '';
+      saveArchiveFilter();
+      field.focus();
+    });
+    window.addEventListener('popstate', readArchiveFilter);
+    readArchiveFilter();
+    archiveSearch.hidden = false;
+  }
+  const archive = reports?.querySelector('.fr81-archive');
+  if (archive && location.hash === '#v81-section-pages') archive.open = true;
+  const returnScope = tradeGuide || deal || reports || security || issueOperations?.parentElement
+    || issueEvidence?.closest('main') || companyVisit?.closest('main') || disclosurePage || corporatePage || tirePage || posPage || feePage;
+  if (returnScope) {
+    const key = tradeGuide ? 'tradeReturnTo' : deal ? 'dealReturnTo' : reports ? 'reportReturnTo'
+      : issueOperations ? 'issueTradeReturnTo' : companyVisit ? 'companyVisitReturnTo'
+      : disclosurePage ? 'disclosureReturnTo' : corporatePage ? 'corporateReturnTo'
+      : tirePage ? 'tiresReturnTo' : posPage ? 'posReturnTo' : feePage ? 'feeReturnTo' : 'issueEvidenceReturnTo';
+    const selector = tradeGuide || security ? 'a[href]'
+      : issueOperations ? 'a[data-token-operations]'
+      : issueEvidence ? 'a[data-issue-evidence], .issue81-current-security a[href]'
+      : companyVisit ? 'a[data-company-visit-link]'
+      : disclosurePage ? 'a[data-disclosure-link]'
+      : corporatePage ? 'a[data-corporate-link]'
+      : tirePage ? 'a[data-tires-link]'
+      : posPage ? 'a[data-pos-link]'
+      : feePage ? 'a[data-fee-route]'
+      : '.sv81-deal-feature a, .sv81-deal-list a, .sv81-deal-copy .text-link, .sv81-deal-all a, a[data-report-route]';
+    returnScope.addEventListener('click', event => {
+      const link = event.target.closest(selector);
+      if (link && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        const href = link.getAttribute('href');
+        const target = corporatePage
+          ? {href, index: Array.from(returnScope.querySelectorAll(selector)).indexOf(link)}
+          : href;
+        history.replaceState({...history.state, [key]: target}, '');
+      }
+    });
+    const restoreServiceFocus = () => {
+      const saved = history.state?.[key];
+      if (!saved) return;
+      const candidates = Array.from(returnScope.querySelectorAll(selector));
+      const href = typeof saved === 'string' ? saved : saved.href;
+      const preferred = candidates[saved.index];
+      const link = preferred?.getAttribute('href') === href
+        ? preferred : candidates.find(item => item.getAttribute('href') === href);
+      if (!link) return;
+      const disclosure = link.closest('details');
+      if (disclosure) disclosure.open = true;
+      requestAnimationFrame(() => link.focus({preventScroll: true}));
+    };
+    if (tradeGuide) window.addEventListener('popstate', restoreServiceFocus);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') restoreServiceFocus();
+    });
+  }
+  const sectionActions = document.querySelectorAll(
+    '.sv81-region-list a[data-region], :is(.sv81-region-intro, .sv81-deal-hero) .v81-actions a[href^="#"], :is(.fr81-fragments, .sv81-token-trade) a[href^="#"], :is(a[data-issue-evidence], a[data-company-visit-link], a[data-disclosure-link], a[data-corporate-link], a[data-pos-jump], a[data-fee-jump], a[data-consent-jump])[href^="#"]',
+  );
+  if (sectionActions.length) {
+    const origins = new Map();
+    for (const link of sectionActions) {
+      link.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.hash !== location.hash) origins.set(link.hash, {hash: location.hash, link});
+      });
+    }
+    window.addEventListener('hashchange', event => {
+      const previousHash = new URL(event.oldURL).hash;
+      const origin = origins.get(previousHash);
+      if (origin?.hash === location.hash) {
+        origin.link.focus({preventScroll: true});
+        return;
+      }
+      if (corporatePage && previousHash && history.state?.corporateReturnTo?.href === previousHash) {
+        Array.from(sectionActions).find(link => link.hash === previousHash)?.focus({preventScroll: true});
+        return;
+      }
+      const destination = origins.get(location.hash);
+      if (destination?.hash === previousHash && document.activeElement === destination.link) {
+        document.getElementById(location.hash.slice(1))?.focus({preventScroll: true});
+      }
+    });
+  }
+  if (feePage) {
+    const openFeeFromHash = (moveFocus = false) => {
+      const row = document.getElementById(location.hash.slice(1));
+      if (!row?.matches('.sv81-fee-list details')) return;
+      row.open = true;
+      if (moveFocus) row.querySelector('summary').focus({preventScroll: true});
+    };
+    openFeeFromHash();
+    window.addEventListener('hashchange', () => openFeeFromHash(true));
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        requestAnimationFrame(() => openFeeFromHash(true));
+      }
+    });
+  }
+  const printDocument = document.querySelector('[data-print-document]');
+  if (printDocument && typeof window.print === 'function') {
+    const heading = printDocument.parentElement;
+    const actions = document.querySelector('.sv81-screen-action');
+    if (actions) {
+      const phone = window.matchMedia('(max-width: 760px)');
+      const positionPrint = () => (phone.matches ? actions : heading).append(printDocument);
+      positionPrint();
+      phone.addEventListener('change', positionPrint);
+    }
+    printDocument.hidden = false;
+    printDocument.addEventListener('click', () => window.print());
+  }
+  if (tirePage) {
+    const config = JSON.parse((tireCalculator || tireRequest).dataset.tiresConfig);
+    const amounts = new Intl.NumberFormat('ru-BY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const keys = ['price', 'term', 'advance', 'months'];
+    const priceValue = value => {
+      const amount = (value || '').replace(/\s/g, '').replace(',', '.');
+      const cents = Math.round(Number(amount) * 100);
+      return /^\d+(?:\.\d{1,2})?$/.test(amount) && cents > 0 && Number.isSafeInteger(cents) ? cents : 0;
+    };
+    const monthValue = value => {
+      const text = (value || '').trim();
+      return /^\d+$/.test(text) && Number(text) > 0 && Number.isSafeInteger(Number(text)) ? String(Number(text)) : '';
+    };
+
+    function draft(values) {
+      const price = priceValue(values.price);
+      const months = monthValue(values.term);
+      const individual = values.term === 'other' || (months && !config.months.includes(Number(months)));
+      return {
+        price: price ? String(price / 100) : '',
+        term: individual ? 'other' : months,
+        advance: config.advances.map(String).includes(values.advance) ? values.advance : '',
+        months: individual ? monthValue(values.months) || months : '',
+      };
+    }
+
+    function estimate(params) {
+      const cents = priceValue(params.price);
+      const term = Number(params.term);
+      if (!cents || !config.months.includes(term) || params.advance === '') return null;
+      const down = Math.round(cents * (Number(params.advance) / 100));
+      const buyout = Math.round(cents * (config.buyout / 100));
+      const monthly = Math.round((cents - down - buyout) / term + cents * (config.monthlyCharge / 100));
+      const totalCents = monthly * term + down + buyout;
+      return Number.isSafeInteger(totalCents)
+        ? {monthly: monthly / 100, down: down / 100, buyout: buyout / 100, total: totalCents / 100}
+        : null;
+    }
+
+    function setParameters(url, params) {
+      for (const key of keys) {
+        if (params[key]) url.searchParams.set(key, params[key]);
+        else url.searchParams.delete(key);
+      }
+      return url;
+    }
+
+    function updateRoute(link, params) {
+      link.href = setParameters(new URL(link.href), params).href;
+    }
+
+    const currency = value => amounts.format(value) + ' BYN';
+    if (tireCalculator) {
+      const form = tireCalculator.querySelector('form');
+      const apply = tireCalculator.querySelector('[data-tires-apply]');
+      const conditions = tireCalculator.querySelector('[data-tires-conditions]');
+      const error = form.querySelector('#ty81-error');
+      const customTerm = form.querySelector('[data-tires-custom-term]');
+      const resultHeading = tireCalculator.querySelector('#ty81-payment-heading');
+      const priceInput = form.elements.price;
+      const resultLink = document.querySelectorAll('[data-tires-calc-jump]');
+      const quoteAmounts = tireCalculator.querySelector('[data-tires-amounts]');
+      const individualNote = tireCalculator.querySelector('[data-tires-individual]');
+      form.querySelector('option[value="other"]').hidden = false;
+      const outputs = Object.entries({monthly: '#t-month', down: '#t-down', buyout: '#t-buyout', total: '#t-total'})
+        .map(([field, selector]) => [field, tireCalculator.querySelector(selector)]);
+
+      function updateTires() {
+        const values = Object.fromEntries(keys.map(key => [key, form.elements[key].value]));
+        const params = draft(values);
+        const individual = params.term === 'other';
+        const result = estimate(params);
+        const hasPrice = Boolean(values.price.trim());
+        const invalidPrice = hasPrice && !params.price;
+        const invalidTerm = individual && values.months.trim() && !params.months;
+        customTerm.hidden = !individual;
+        form.elements.months.disabled = !individual;
+        form.elements.price.setAttribute('aria-invalid', String(invalidPrice));
+        form.elements.months.setAttribute('aria-invalid', String(Boolean(invalidTerm)));
+        error.textContent = invalidPrice ? 'Введите стоимость больше нуля. Можно указать копейки.'
+          : invalidTerm ? 'Укажите срок целым числом месяцев больше нуля.'
+          : !params.term ? 'Выберите срок из списка.'
+          : params.advance === '' ? 'Выберите аванс из списка.'
+          : !individual && hasPrice && !result ? 'Сумма слишком велика для точного расчёта.' : '';
+        resultHeading.textContent = individual ? 'Запрос на другой срок' : 'Ежемесячный платёж';
+        quoteAmounts.hidden = individual;
+        individualNote.hidden = !individual;
+        for (const [field, output] of outputs) output.textContent = result ? amounts.format(result[field]) : '—';
+        const hasSummary = Boolean(result || (individual && params.price && !invalidTerm));
+        for (const link of resultLink) link.hash = hasSummary ? '#ty81-payment-heading' : '#t-price';
+        apply.textContent = individual ? 'Передать запрос' : result ? 'Передать расчёт' : 'Оставить заявку';
+        updateRoute(apply, params);
+        updateRoute(conditions, params);
+        return params;
+      }
+
+      function readTires() {
+        const saved = new URLSearchParams(location.search);
+        const params = draft(Object.fromEntries(saved));
+        form.elements.price.value = params.price ? amounts.format(Number(params.price)) : saved.get('price') || '';
+        form.elements.term.value = saved.has('term') ? params.term : String(config.months[0]);
+        form.elements.advance.value = saved.has('advance') ? params.advance : '0';
+        form.elements.months.value = saved.get('months') || params.months;
+        updateTires();
+      }
+
+      function saveTires() {
+        const url = setParameters(new URL(location.href), updateTires());
+        if (location.protocol !== 'file:' && url.href !== location.href) history.replaceState(history.state, '', url);
+      }
+
+      for (const link of resultLink) link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const target = link.hash === '#ty81-payment-heading' ? resultHeading : priceInput;
+        if (target === priceInput && !priceInput.value.trim()) error.textContent = 'Укажите стоимость комплекта.';
+        if (location.hash !== link.hash) history.replaceState(history.state, '', link.href);
+        event.preventDefault();
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: 'center'});
+      });
+      form.addEventListener('input', saveTires);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        saveTires();
+      });
+      window.addEventListener('popstate', readTires);
+      readTires();
+    } else {
+      const saved = new URLSearchParams(location.search);
+      if (keys.some(key => saved.has(key))) {
+        const params = draft(Object.fromEntries(saved));
+        const result = estimate(params);
+        const individual = params.term === 'other';
+        const term = individual ? (params.months ? `${params.months} мес. · уточнить` : 'Уточнить')
+          : params.term ? `${params.term} мес.` : '';
+        const facts = {
+          ...(params.price ? {'Стоимость': currency(Number(params.price))} : {}),
+          ...(term ? {[individual ? 'Желаемый срок' : 'Срок']: term} : {}),
+          ...(params.advance === '' ? {} : {'Аванс': `${params.advance}%`}),
+        };
+        const review = Object.keys(facts).length > 0;
+        tireRequest.hidden = false;
+        tireRequest.querySelector('[data-tires-review]').hidden = !review;
+        tireRequest.querySelector('[data-tires-review-error]').hidden = review;
+        tireRequest.querySelector('[data-tires-request-title]').textContent = individual ? 'Запрос на другой срок'
+          : result ? 'Расчёт в заявке' : 'Параметры в заявке';
+        tireRequest.querySelector('[data-tires-parameters]').textContent = Object.entries(facts).map(([label, value]) => `${label} ${value}`).join(' · ');
+        const payment = tireRequest.querySelector('[data-tires-payment]');
+        payment.hidden = !result;
+        if (result) {
+          payment.textContent = `Ежемесячный платёж ${currency(result.monthly)}`;
+          Object.assign(facts, {
+            'Аванс': `${params.advance}% · ${currency(result.down)}`,
+            'Валюта': 'BYN', 'График': 'Равные платежи', 'Первый платёж': currency(result.monthly),
+            'Выкуп': currency(result.buyout),
+            'Всего с авансом и выкупом': currency(result.total),
+          });
+        }
+        tireRequest.dataset.tiresFacts = JSON.stringify(facts);
+        for (const link of tirePage.querySelectorAll('[data-tires-reopen]')) updateRoute(link, params);
+      }
+    }
+  }
+  const gallery = document.querySelector('.sv81-gallery');
+  if (gallery) {
+    const links = Array.from(gallery.querySelectorAll('[data-photo]'));
+    links[0].setAttribute('aria-current','true');
+    links.forEach((link,i) => link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      gallery.querySelector('#lot-photo').src = link.href;
+      gallery.querySelector('#lot-photo').alt = link.dataset.photo;
+      gallery.querySelector('.sv81-photo-caption').textContent = (i+1)+' из '+links.length+' · '+link.dataset.photo;
+      links.forEach(item=>item.removeAttribute('aria-current'));
+      link.setAttribute('aria-current','true');
+    }));
+  }
+  const feedbackQuery = new URLSearchParams(location.search);
+  const topic = feedbackQuery.get('topic');
+  const feeNumber = feedbackQuery.get('service');
+  const feeReturnLink = topic === 'tariffs' && feeNumber
+    ? Array.from(document.querySelectorAll('[data-feedback-fee]')).find(link => link.dataset.feedbackFee === feeNumber)
+    : null;
+  const returnLink = feeReturnLink || Array.from(document.querySelectorAll('[data-feedback-topic]'))
+    .find(link => link.dataset.feedbackTopic === topic);
+  if (returnLink) {
+    returnLink.hidden = false;
+    const entry = document.querySelector('[data-feedback-entry]');
+    if (entry) {
+      const target = new URL(entry.href);
+      target.searchParams.set('topic', topic);
+      if (feeReturnLink) target.searchParams.set('service', feeNumber);
+      entry.href = target.href;
+    }
+  }
+  const form = document.getElementById('general-feedback');
+  if (!form) return;
+  const offlineFeedback = document.querySelector('meta[name="av-offline-root"]') || location.protocol === 'file:';
+  const topicField = form.elements.topic;
+  const message = form.elements.message;
+  const introduction = document.querySelector('[data-feedback-intro]');
+  const generalIntro = introduction.textContent;
+  if (returnLink) {
+    const option = new Option(returnLink.dataset.topicLabel || returnLink.dataset.subject, topic);
+    option.dataset.category = 'Консультация';
+    option.dataset.subject = returnLink.dataset.subject;
+    topicField.prepend(option);
+  }
+  const entryTopic = Array.from(topicField.options).find(option => option.value === topic);
+  if (entryTopic) entryTopic.defaultSelected = true;
+  const selectedTopic = () => topicField.selectedOptions[0];
+  const prefix = () => selectedTopic().dataset.subject ? selectedTopic().dataset.subject + '\n' : '';
+  const fullLength = message.maxLength;
+  function updateTopic() {
+    const subjectIntro = returnLink?.dataset.intro || 'Опишите, что хотите уточнить по действующему договору лизинга.';
+    introduction.textContent = returnLink && topicField.value === topic ? subjectIntro : generalIntro;
+    message.maxLength = fullLength - prefix().length;
+    checkMessageLength();
+  }
+  function checkMessageLength() {
+    message.setCustomValidity(message.value.length > message.maxLength
+      ? 'Сократите сообщение до ' + message.maxLength + ' знаков.' : '');
+  }
+  topicField.addEventListener('change', updateTopic);
+  message.addEventListener('input', checkMessageLength);
+  window.addEventListener('pageshow', updateTopic);
+  updateTopic();
+  let lastPayload, requestId;
+  const status = form.querySelector('[role=status]');
+  const button = form.querySelector('button');
+  if (offlineFeedback) button.disabled = true;
+  const phone = form.elements.phone;
+  const fields = [...form.querySelectorAll('input, textarea')];
+  const invalidMessages = {
+    name: 'Укажите имя.',
+    phone: 'Укажите номер с кодом города или оператора.',
+    email: 'Укажите адрес электронной почты в формате name@example.by.',
+    consent: 'Подтвердите согласие на обработку данных.',
+  };
+  form.noValidate = true;
+
+  function fieldError(field) {
+    if (field.name === 'name' && !field.value.trim()) return invalidMessages.name;
+    if (field === phone) {
+      const digits = phone.value.replace(/\D/g, '');
+      if (!/^\+?[\d ()-]+$/.test(phone.value) || digits.length < 7 || digits.length > 15) {
+        return invalidMessages.phone;
+      }
+    }
+    return field.validity.valid ? '' : invalidMessages[field.name] || field.validationMessage;
+  }
+
+  function showFieldError(field, text) {
+    const id = 'fb81-error-' + field.name;
+    let notice = document.getElementById(id);
+    if (!notice && !text) return;
+    if (!notice) {
+      notice = document.createElement('span');
+      notice.id = id;
+      notice.className = 'fb81-field-error';
+      field.closest('label').after(notice);
+    }
+    notice.textContent = text;
+    notice.hidden = !text;
+    if (text) {
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', id);
+    } else {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
+  }
+
+  form.addEventListener('input', event => {
+    if (fields.includes(event.target) && event.target.getAttribute('aria-invalid') === 'true') {
+      showFieldError(event.target, fieldError(event.target));
+    }
+  });
+  function validateFeedback() {
+    let first;
+    for (const field of fields) {
+      const text = fieldError(field);
+      showFieldError(field, text);
+      if (text && !first) first = field;
+    }
+    if (!first) return true;
+    const details = first.closest('details');
+    if (details) details.open = true;
+    status.textContent = '';
+    first.focus({preventScroll: true});
+    first.closest('label').scrollIntoView({block: 'center'});
+    return false;
+  }
+
+  window.visualViewport?.addEventListener('resize', () => {
+    const field = document.activeElement;
+    if (!fields.includes(field) || field.getAttribute('aria-invalid') !== 'true') return;
+    const {top, bottom} = field.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    if (top < viewport.offsetTop + 70 || bottom > viewport.offsetTop + viewport.height - 24) {
+      field.closest('label').scrollIntoView({block: 'center'});
+    }
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (offlineFeedback || button.disabled) return;
+    if (!validateFeedback()) return;
+    const data=Object.fromEntries(new FormData(form));
+    data.topic=selectedTopic().dataset.category;
+    data.consent=form.elements.consent.checked;
+    if (prefix()) data.message = (prefix() + data.message).trimEnd();
+    const payload=JSON.stringify(data);
+    if (lastPayload!==payload) { requestId=crypto.randomUUID(); lastPayload=payload; }
+    button.disabled=true;
+    status.textContent='Отправляем обращение…';
+    try {
+      const result=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':requestId},body:payload});
+      if (!result.ok) throw Error('feedback');
+      const receipt=await result.json();
+      if (!receipt.id) throw Error('receipt');
+      form.reset(); updateTopic(); lastPayload=null;
+      status.textContent='Обращение принято. Номер '+receipt.id+'.';
+      status.focus();
+    } catch {
+      status.textContent='Не удалось подтвердить отправку. Проверьте соединение и повторите. Введённые данные сохранены.';
+    } finally { button.disabled=false; }
+  });
+})();

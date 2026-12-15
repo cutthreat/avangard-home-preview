@@ -133,6 +133,12 @@
   margin-inline-start: 1.75rem;
   font-size: .875rem;
 }
+.av-link-arrow {
+  display: inline-block;
+  flex: none;
+  margin-inline-start: .4em;
+  line-height: 1;
+}
 @media (max-width: 760px) {
   .av-consent-field > a { min-height: 44px; }
 }
@@ -440,7 +446,13 @@
 .v81 .v81-split-copy { align-self: center; padding: var(--v81-split-inset); }
 .v81 .v81-split-copy p { max-width: 43ch; margin: 12px 0 20px; color: var(--muted); line-height: 1.6; }
 .v81 .v81-lease-types dt { display: flex; align-items: center; gap: 12px; }
+.v81 .v81-lease-types dl > div { position: relative; }
 .v81 .v81-lease-types dt a { text-underline-offset: 3px; }
+.v81 .v81-lease-types dt a::after { content: ""; position: absolute; inset: 0; }
+.v81 .v81-lease-types dt::after {
+  content: ""; width: 8px; height: 8px; flex: none; margin: 0 6px 0 auto;
+  border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); pointer-events: none;
+}
 .v81 .v81-lease-types dd { padding-inline-start: 44px; }
 .v81 .v81-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 18px; }
 .v81 .v81-invest { color: var(--paper); background: var(--dark); }
@@ -546,6 +558,11 @@
 .v81 .v81-article th { background: var(--warm); }
 .v81 .v81-article table p:last-child { margin-bottom: 0; }
 .v81 .v81-table-compact { display: none; }
+.v81 .lease-payment-stages { display: none; }
+.v81 .v81-article .lease-payment-action { text-decoration: none; }
+.v81 .v81-article .tax-audience-nav { margin-top: 0; }
+.v81 .tax-audience-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.v81 .v81-article :is(#tax-individuals, #tax-organisations) { scroll-margin-top: 76px; }
 .v81 .v81-index-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; list-style: none; padding: 0; margin: 18px 0 0; }
 .v81 .v81-index-list a { display: flex; align-items: center; min-height: 49px; padding: 10px 0; border-bottom: var(--av-rule); overflow-wrap: anywhere; }
 .v81 .v81-map { margin-top: 24px; }
@@ -667,6 +684,20 @@
 }
 @media (max-width: 760px) {
   .v81 .v81-article :is(td, th) { padding: 8px; }
+  .v81 .lease-payment-table { display: none; }
+  .v81 .lease-payment-stages { display: block; }
+  .v81 .lease-payment-stages section { border-top: var(--av-rule); padding-block: 12px; }
+  .v81 .lease-payment-stages h3 { margin: 0 0 8px; font-size: 1rem; }
+  .v81 .lease-payment-stages dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+  .v81 .lease-payment-stages dt { font-weight: var(--av-weight-label); }
+  .v81 .lease-payment-stages dd { margin: 4px 0 0; }
   .v81 .v81-wide-table, .v81 .v81-wide-table > :is(thead, tbody, tfoot) { display: block; }
   .v81 .v81-wide-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .v81 .v81-wide-table [colspan] { grid-column: 1 / -1; }
@@ -738,7 +769,7 @@
 .v81 main a.av-file-link::before {
   display: inline-block; width: 1.15em; height: 1.15em; margin-inline-end: .35em;
   vertical-align: -.19em; content: ''; background: currentColor;
-  mask: url('assets/pictograms/file-text.png') center / contain no-repeat;
+  mask: url('/avangard-home-preview/assets/pictograms/file-text.png') center / contain no-repeat;
 }
 .v81 main .av-file-format {
   display: inline-block; margin-inline-start: .25em; padding: .12em .45em;
@@ -827,6 +858,7 @@
 .v81 .v81-client-guide .v81-page-hero { padding-block: clamp(18px, 3vw, 40px); }
 .v81 .v81-client-guide .v81-page-hero h1 { hyphens: none; text-wrap: wrap; }
 .v81 .v81-programme #calculator-section { scroll-margin-top: 4rem; }
+.v81 .v81-calc-hero + #calculator-section { scroll-margin-top: 76px; }
 @media (max-width: 760px) {
   .v81 .v81-programme .v81-page-hero { display: block; padding-block: 1rem 1.5rem; }
   .v81 .v81-programme .v81-page-hero > figure { display: none; }
@@ -861,3 +893,48 @@
   .v81 .v81-business-facts > div { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr); gap: .6rem; align-items: baseline; }
   .v81 .v81-business-facts dd { margin: 0; }
 }
+
+.v81 .co81-stat { flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.v81 .co81-stat strong { white-space: nowrap; }
+.v81 .co81-stat span { flex: 1 0 10rem; }
+@media (max-width: 760px) {
+  .v81 .v81-quick[data-section="leasing"] ul {
+    grid-template-columns: minmax(0, 1fr) minmax(min-content, 1.25fr) minmax(0, 1fr);
+  }
+  .v81 .v81-quick[data-section="leasing"] a { padding-inline: 6px; }
+}
+
+.v81 .v81-page-hero--compact { padding-block: clamp(12px, 2.2vw, 28px) 0; }
+.v81 .v81-page-hero--compact .v81-lead { margin-block-start: 14px; max-width: 70ch; }
+.v81 .v81-article--compact { margin-block-start: clamp(18px, 2.6vw, 32px); }
+.v81 .v81-resources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px clamp(18px, 3vw, 38px);
+  margin-block-start: 20px;
+}
+.v81 .v81-resources h3 { margin: 0 0 9px; font-size: 1.075rem; }
+.v81 .v81-resources ul { list-style: none; margin: 0; padding: 0; border-top: var(--av-rule); }
+.v81 .v81-resources li { border-bottom: var(--av-rule); }
+.v81 .v81-resources a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 6px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--av-field-border);
+}
+.v81 .v81-resources .av-pictogram { --av-symbol-size: 19px; flex: none; }
+@media (hover: hover) {
+  .v81 .v81-resources a:hover { text-decoration-color: var(--ink); }
+}
+@media (max-width: 760px) {
+  .v81 .v81-resources { grid-template-columns: 1fr; }
+  .v81 .v81-home .v81-stage-copy .v81-actions { display: none; }
+  .v81 .v81-page-hero.v81-investor-index .v81-actions .v81-finance-shortcut { display: none; }
+}
+
+.v81 #home-resources { scroll-margin-block-start: 78px; }

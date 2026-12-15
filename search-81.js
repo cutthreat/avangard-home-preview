@@ -3,8 +3,78 @@
   function siteUrl(path) {
     if (!offlineRoot || !path.startsWith('/') || path.startsWith('//')) return new URL(path, location.href);
     const url = new URL(path.slice(1), new URL(offlineRoot.content, location.href));
-    if (url.pathname.endsWith('/')) url.pathname += 'index.html';
+    if (location.protocol === 'file:' && url.pathname.endsWith('/')) url.pathname += 'index.html';
     return url;
+  }
+  function recoverPage(section) {
+    const path = location.pathname.slice(offlineRoot ? new URL(offlineRoot.content, location.href).pathname.length - 1 : 0).toLowerCase().replace(/\/+$/, '') + '/';
+    const context = section.querySelector('.v81-recovery-context');
+    const field = section.querySelector('#recovery-query');
+    const pages = avangardSearchIndex.filter(item => item.url.startsWith('/home/') && item.url.endsWith('/'));
+    if (/^\/(?:eng|en)\//.test(path)) {
+      section.lang = 'en';
+      section.querySelector('h1').textContent = 'Page not found';
+      document.title = 'Page not found · AVANGARD LEASING';
+      section.querySelector('[data-english-recovery]').hidden = false;
+      section.querySelector('label').textContent = 'Search the Russian site';
+      field.title = 'Enter a name or number';
+      section.querySelector('button').textContent = 'Search';
+      const links = section.querySelectorAll('nav a');
+      links[0].textContent = 'Home in Russian';
+      links[1].textContent = 'Site map in Russian';
+      section.querySelector('nav').setAttribute('aria-label', 'Other links');
+      return;
+    }
+
+    let closest;
+    let title;
+    for (const item of pages) {
+      if (path.startsWith(item.url) && item.url.length > (closest?.url.length || 0)) closest = item;
+    }
+    const issue = path.match(/^\/home\/investors\/(bonds|tokens)\/(?:old-)?(?:issue|ico)[-_]?(\d+)(?:\/|\.html?\/)/);
+    if (issue) {
+      const [, family, number] = issue;
+      const route = `/home/investors/${family}/`;
+      const exact = pages.find(item => item.url.startsWith(route) && item.issueNumber === number);
+      closest = exact || closest;
+      if (exact && family === 'bonds') title = `Облигации · выпуск № ${number}`;
+      if (!field.value) field.value = family === 'bonds' ? `${number} выпуск облигаций` : `ICO ${number}`;
+    }
+    const lot = path.match(/^\/home\/lessees\/imuschestvo\/[a-z0-9-]*\b(\d{4}-\d{2})(?:-|\/)/);
+    if (lot) {
+      const propertyPages = pages.filter(item => item.url.startsWith('/home/lessees/imuschestvo/') && item.url.endsWith(`-${lot[1]}/`));
+      if (propertyPages.length === 1) closest = propertyPages[0];
+    }
+    if (!closest) return;
+    const link = document.createElement('a');
+    link.href = siteUrl(closest.url).href;
+    link.textContent = title || closest.title;
+    context.replaceChildren(link);
+  }
+  const recovery = document.querySelector('.v81-recovery');
+  if (recovery) {
+    recoverPage(recovery);
+    const form = recovery.querySelector('form');
+    const field = form.querySelector('input');
+    const relatedLink = [...recovery.querySelectorAll('.v81-recovery-context a')].find(link => !link.parentElement.hidden);
+    function rememberRecoveryFocus(target) {
+      try {
+        history.replaceState({...history.state, recoveryFocus: target, recoveryQuery: field.value}, '');
+      } catch {
+        // The recovery links and form remain usable in read-only history entries.
+      }
+    }
+    relatedLink?.addEventListener('click', event => {
+      if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) rememberRecoveryFocus('link');
+    });
+    form.addEventListener('submit', () => rememberRecoveryFocus('field'));
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+      const {recoveryFocus, recoveryQuery} = history.state || {};
+      if (!recoveryFocus) return;
+      field.value = recoveryQuery;
+      (recoveryFocus === 'link' && relatedLink ? relatedLink : field).focus({preventScroll: true});
+    });
   }
   const params = new URLSearchParams(location.search);
   if (document.querySelector('[data-legacy-search]')) {
@@ -37,6 +107,7 @@
   const pageSize = 20;
   let matches = [];
   let shown = 0;
+  let contextChoices = false;
   const wider = panel.querySelector('#search-expand-scope');
   const fallback = siteUrl('/home/157/');
   const triggers = [...document.links].filter(link => {
@@ -52,13 +123,17 @@
   let resultScroll = saved?.scroll || 0;
 
   const stopWords = new Set(['в', 'на', 'с', 'по', 'о', 'и', 'или', 'для', 'как']);
+  const inflections = new Set(['а', 'я', 'у', 'ю', 'е', 'ы', 'и', 'ов', 'ев', 'ым', 'им', 'ом', 'ем', 'ами', 'ями', 'ах', 'ях', 'ой', 'ей', 'ого', 'ему', 'ому']);
   const tokenize = text => text.toLowerCase().replaceAll('ё', 'е').match(/[a-zа-я0-9]+/g) || [];
+  const searchTerms = text => [...new Set(tokenize(text).filter(term => !stopWords.has(term)))];
+  const intentKey = terms => [...terms].sort().join(' ');
   const normalize = text => (text || '').trim().slice(0, field.maxLength);
   const index = avangardSearchIndex.map(item => ({
     ...item,
     titleWords: tokenize(item.title),
     aliasWords: tokenize(item.aliases),
     summaryWords: tokenize(item.description),
+    intentKeys: new Set(item.intents?.map(phrase => intentKey(searchTerms(phrase)))),
   }));
   const byAudience = group.hasAttribute('data-audience-scopes');
   if (!byAudience) {
@@ -92,7 +167,7 @@
 
   function matchScore(item, terms) {
     const prefix = (words, term) => term.length >= 4 && words.some(word =>
-      word.length >= 4 && (word.startsWith(term) || term.startsWith(word))
+      word.length >= 4 && (word.startsWith(term) || (term.startsWith(word) && inflections.has(term.slice(word.length))))
     );
     let score = 0;
     for (const term of terms) {
@@ -106,12 +181,14 @@
     return score;
   }
 
-  function resultRow(item) {
+  function resultRow({item, direct}) {
     const row = document.createElement('li');
+    row.toggleAttribute('data-search-context-choice', contextChoices && direct && Boolean(item.context));
     const meta = document.createElement('p');
     meta.className = 'search-result-meta';
-    const section = byAudience && scope ? scopes.get(scope) : item.group;
-    meta.textContent = section + ' · ' + item.kind;
+    const audience = item.audiences?.length === 1 ? item.audiences[0] : '';
+    const section = (byAudience && (scope || audience) && scopes.get(scope || audience)) || item.group;
+    meta.textContent = (item.context || section) + ' · ' + item.kind;
     const heading = document.createElement('h3');
     const link = document.createElement('a');
     const target = siteUrl(item.url);
@@ -144,7 +221,7 @@
 
   function appendResults(count) {
     const batch = matches.slice(shown, shown + count);
-    results.append(...batch.map(match => resultRow(match.item)));
+    results.append(...batch.map(resultRow));
     shown += batch.length;
     more.hidden = shown >= matches.length;
   }
@@ -154,19 +231,25 @@
     scope = resolveScope(nextScope);
     field.value = query;
     group.value = scope;
-    const terms = [...new Set(tokenize(query).filter(term => !stopWords.has(term)))];
+    const terms = searchTerms(query);
+    const requestIntent = intentKey(terms);
+    const symbol = tokenize(query).join(' ').match(/\bavangard (?:usd|eur|byn|rub) \d+\b/)?.[0];
     const issueNumber = terms.find(term => /^(?:ico)?\d+$/.test(term))?.replace(/^ico/, '');
     const issueLookup = issueNumber && terms.every(term =>
       /^(?:\d+|ico\d*|выпуск[а-я]*|облигац[а-я]*|токен[а-я]*|номер|программ[а-я]*|й|го)$/.test(term)
     );
     matches = index
       .filter(item => !scope || (byAudience ? item.audiences?.includes(scope) : item.group === scope))
+      .filter(item => !symbol || !item.issueSymbols || item.issueSymbols.some(value => tokenize(value).join(' ') === symbol))
       .map(item => {
         const score = matchScore(item, terms);
-        return {item, score: score && issueLookup && item.issueNumber === issueNumber ? score + 20 : score};
+        return {item, direct: item.intentKeys.has(requestIntent),
+          score: score && issueLookup && item.issueNumber === issueNumber ? score + 20 : score};
       })
-      .filter(match => match.score)
-      .sort((a, b) => b.score - a.score || Number(b.item.url.startsWith('/')) - Number(a.item.url.startsWith('/')));
+      .filter(match => match.direct || match.score)
+      .sort((a, b) => Number(b.direct) - Number(a.direct)
+        || b.score - a.score || Number(b.item.url.startsWith('/')) - Number(a.item.url.startsWith('/')));
+    contextChoices = new Set(matches.filter(match => match.direct && match.item.context).map(match => match.item.context)).size > 1;
     results.replaceChildren();
     shown = 0;
     appendResults(count);
@@ -178,7 +261,7 @@
       for (const example of examples) example.hidden = example.dataset.searchScope !== scope;
     }
     status.textContent = !query ? ''
-      : matches.length ? 'Найдено по запросу «' + query + '»: ' + matches.length
+      : matches.length ? 'Результатов: ' + matches.length
       : 'По запросу «' + query + '» ничего не найдено';
   }
 
@@ -193,6 +276,10 @@
     }
   }
 
+  function selectedResult() {
+    return [...results.querySelectorAll('a')].find(link => link.dataset.searchResult === lastResult);
+  }
+
   function show(trigger, restoreResult = false) {
     if (inline) {
       field.focus();
@@ -203,9 +290,7 @@
     originPosition = {left: window.scrollX, top: window.scrollY};
     panel.showModal();
     content.scrollTop = resultScroll;
-    const result = restoreResult && [...results.querySelectorAll('a')].find(link =>
-      link.dataset.searchResult === lastResult
-    );
+    const result = restoreResult && selectedResult();
     (result || (restoreResult && query ? status : field)).focus({preventScroll: true});
     remember();
   }
@@ -270,7 +355,14 @@
     resultScroll = content.scrollTop;
     remember();
   });
-  if (inline) return;
+  if (inline) {
+    window.addEventListener('pageshow', event => {
+      if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+        selectedResult()?.focus({preventScroll: true});
+      }
+    });
+    return;
+  }
   panel.querySelector('[data-search-close]').addEventListener('click', dismiss);
   panel.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;

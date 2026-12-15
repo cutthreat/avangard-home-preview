@@ -1,0 +1,3 @@
+Lucide Static 1.81.0
+https://registry.npmjs.org/lucide-static/-/lucide-static-1.81.0.tgz
+PNG conversions of the icons listed in this directory.

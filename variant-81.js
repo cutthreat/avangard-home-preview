@@ -1,6 +1,14 @@
 (() => {
-  if (new URLSearchParams(location.search).get('view') === 'compare') {
+  const parameters = new URLSearchParams(location.search);
+  if (parameters.get('view') === 'compare') {
     document.querySelector('main #calculator [data-compare-toggle][aria-expanded="false"]')?.click();
+  }
+  const withdrawnReference = parameters.get('preview-withdrawn');
+  const relatedApartments = document.querySelector('[data-related-apartments]');
+  if (withdrawnReference && relatedApartments) {
+    const alternatives = Array.from(relatedApartments.querySelectorAll('[data-apartment-reference]'));
+    for (const apartment of alternatives) apartment.hidden = apartment.dataset.apartmentReference === withdrawnReference;
+    relatedApartments.hidden = alternatives.every(apartment => apartment.hidden);
   }
   const programGroups = document.querySelectorAll('.v81-program-group');
   if (programGroups.length) {
