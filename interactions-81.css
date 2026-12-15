@@ -151,7 +151,7 @@
 
 /* У отдельной ссылки есть площадка для нажатия. У ссылок внутри абзаца сохраняется набор строки. */
 .v81 :is(.ld81-source, .lo81-section, .inv81-example dt, .v81-article [id^="docs-content-"] div) > a:only-child,
-.v81 .lo81-section > a,
+.v81 .lo81-section > a:not(.lo81-case-link),
 .v81 .v81-article :is(div,article) > a[href$="#contact"]:last-child,
 .v81 .v81-article :is(.v81-wide-table, .v81-table-compact) p > a:has(+ br),
 .v81 .v81-article :is(.v81-wide-table, .v81-table-compact) p > br + a.av-file-link {
@@ -211,7 +211,7 @@
   .v81 .v81-mobile-destinations a span { line-height: 1.25; }
   .v81 .v81-mobile-destinations a img { --av-symbol-size: 21px; }
   .v81 .v81-header .brand { min-height: 44px; }
-  .v81 .lo81-section > a,
+  .v81 .lo81-section > a:not(.lo81-case-link),
   .v81 .v81-article :is(a[href^="tel:"], a[href^="mailto:"], a[href*="maps.yandex"], a[href*="/maps/"], a[href*="yandex.by/maps"], a[href*="maps.app.goo.gl/"], a[href^="https://www.google.com/search?"], a:only-child:not(.button-primary, .button-secondary, .av-file-link):is(.news-prose div > a, .v81-article > p > a)) {
     display: inline-flex; min-height: 44px; max-width: 100%; align-items: center; overflow-wrap: anywhere;
   }
@@ -333,3 +333,176 @@
   .v81 .v81-mobile-destinations a[aria-current]::before { display: none; }
   .v81.av-brand :is(a,button,summary,input,select,textarea):focus-visible { outline: 2px solid Highlight; }
 }
+
+/* A linked case is a whole card. Plain text link sizing must not flatten its grid. */
+.v81 .lo81 .lo81-case-link { display:grid; padding:0; width:100%; max-width:830px; }
+.v81 .lo81 .lo81-case-link > span { min-width:0; }
+@media (max-width: 600px) {
+  .v81 .lo81 .lo81-case-link { grid-template-columns:minmax(0,1fr); }
+  .v81 .lo81 .lo81-case-link img { height:auto; aspect-ratio:2 / 1; }
+  .v81 .lo81 .lo81-case-link > span { gap:8px; padding:16px; }
+}
+
+/* Glossary and Q&A. Keep the next action close to the definition. */
+.v81 .enc81-next .text-link {
+  display:inline-flex; align-items:center; justify-content:space-between; gap:16px;
+  max-width:100%; min-height:48px; padding:12px 16px; border-radius:10px;
+  color:var(--ink); background:var(--v81-selected-surface,#fff5cf);
+  line-height:1.45; text-decoration:none; font-weight:600; text-align:start;
+}
+.v81 .enc81-next .text-link::after {
+  content:""; width:8px; height:8px; border:solid currentColor;
+  border-width:2px 2px 0 0; transform:rotate(45deg); flex:none; margin-right:3px;
+}
+.v81 .enc81-links li > a { display:flex; align-items:center; min-height:46px; }
+.v81 .enc81-questions summary { min-height:48px; }
+@media (min-width: 1024px) {
+  .v81 .enc81:has(> .enc81-next):has(> .enc81-related) {
+    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+    column-gap:clamp(38px,5vw,80px); align-items:start;
+  }
+  .v81 .enc81:has(> .enc81-next) > * { grid-column:1; min-width:0; }
+  .v81 .enc81:has(> .enc81-next) > .enc81-related {
+    grid-column:2; grid-row:1 / span 4; margin:0; padding:24px 26px 14px;
+    background:var(--canvas); border-radius:var(--av-radius);
+  }
+  .v81 .enc81 .enc81-related h2 { margin:0 0 8px; font-size:1.25rem; }
+  .v81 .enc81-related li:last-child { border:0; }
+}
+
+/* Long-form navigation. The outline stays in normal flow at all zoom levels. */
+.v81 main .v81-outline {
+  margin:20px 0 28px; max-width:52rem; padding:0 18px;
+  background:var(--canvas); border:0; border-radius:12px;
+}
+.v81 main .v81-outline > summary, .v81 .v81-investor-dictionary .v81-fold > summary {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:13px 0; min-height:50px; list-style:none; cursor:pointer;
+  color:var(--ink); font-size:1rem; line-height:1.45; font-weight:600;
+}
+.v81 .v81-outline > summary::-webkit-details-marker { display:none; }
+.v81 main .v81-outline > summary::after {
+  content:""; width:9px; height:9px; border:solid currentColor; border-width:0 2px 2px 0;
+  flex:none; margin:-4px 3px 0 0; transform:rotate(45deg); background:none;
+}
+.v81 main .v81-outline[open] > summary::after { transform:rotate(225deg); margin-top:4px; }
+.v81 main .v81-outline a, .v81 main .v81-return {
+  display:flex; align-items:center; min-height:46px; padding:10px 0;
+  font-size:.9375rem; color:var(--ink); text-decoration:underline; text-underline-offset:.23em;
+  text-decoration-color:var(--av-field-border); line-height:1.45;
+}
+.v81 main .v81-outline a { border-top:var(--av-rule); }
+.v81 main .v81-return { width:fit-content; margin:18px 0; }
+.v81 main :is(.v81-outline, [id^="reading-"]) { scroll-margin-top:110px; }
+.v81 main [id^="reading-"]:target { text-decoration:underline; text-decoration-color:#efc224; text-underline-offset:.15em; }
+.v81 main .v81-article :is(h2,h3) { text-wrap:balance; }
+.v81 main .v81-article p { text-wrap:pretty; }
+.v81 main .v81-article details:not(.v81-fold) > summary { cursor:pointer; min-height:44px; line-height:1.45; padding-block:10px; }
+
+/* Remove the legacy empty column from the ICO story only. */
+.v81 .news-prose .v81-issue-copy { max-width:48rem; margin-block:20px; line-height:1.65; }
+.v81 .news-prose .v81-issue-copy li { margin-block:8px; }
+
+.v81 .income81 .calc81-layout > .lc-output {
+  background:var(--canvas); border:0; border-radius:var(--av-radius);
+  padding:clamp(16px,2.25vw,32px); min-width:0; font-variant-numeric:tabular-nums;
+}
+.v81 .income81 .calc81-layout { align-items:start; }
+.v81 .income81 .income81-breakdown summary { min-height:44px; cursor:pointer; }
+.v81 .income81 .income81-dates { font-size:.875rem; line-height:1.5; }
+.v81 .income81 .income81-links a { line-height:1.4; }
+.v81 .v81-recovery input[type=search], .v81 main form[role=search] input[type=search] { min-height:46px; font-size:1rem; min-width:0; }
+@media (min-width:761px) {
+  .v81 .v81-investor-dictionary { max-width:54rem; }
+  .v81 .v81-term-find { margin:0 0 24px; }
+  .v81 .v81-term-find label { display:grid; gap:8px; font-weight:600; }
+  .v81 .v81-term-find input { min-height:48px; font:inherit; font-weight:400; padding:10px 14px; border:1px solid var(--av-field-border); border-radius:8px; }
+  .v81 .v81-term-find [role=status]:not(:empty) { margin-top:8px; color:var(--muted); }
+  .v81 .v81-investor-dictionary > ul, .v81 .v81-investor-dictionary > ul > li { list-style:none; margin:0; padding:0; }
+  .v81 .v81-investor-dictionary .v81-fold { margin:0; padding:0; border:0; border-top:var(--av-rule); }
+  .v81 .v81-investor-dictionary .v81-fold > summary::after { content:"+"; font-size:1.25rem; }
+  .v81 .v81-investor-dictionary .v81-fold[open] > summary::after { content:"−"; }
+  .v81 .v81-investor-dictionary .v81-fold[open] > summary { color:var(--v81-action-ink); }
+  .v81 .v81-investor-dictionary .v81-fold a { display:inline-flex; align-items:center; min-height:44px; }
+  .v81 .inv81-terms .v81-archive-expand { margin-block:8px; min-height:44px; font-size:1rem; }
+}
+.v81 .v81-investor-dictionary li[hidden], .v81 .inv81-terms dl > div:is([hidden],.v81-archive-later),
+.v81 .inv81-terms .v81-archive-expand[hidden] { display:none; }
+.v81 main :is(summary, button, a[href], input, textarea, select) { scroll-margin-block:100px; }
+.v81 main :is(.v81-outline a, .enc81-next .text-link, summary, .v81-archive-expand):focus-visible {
+  outline:2px solid currentColor; outline-offset:2px;
+}
+@media (hover:hover) {
+  .v81 main :is(.v81-outline a,.v81-return,.enc81-links a, .v81-fold summary, .v81-outline > summary, .enc81-next .text-link):hover {
+    color:var(--v81-action-ink); text-decoration:underline; text-underline-offset:.22em;
+  }
+}
+.v81 main :is(.v81-outline a, .enc81-next .text-link, .v81-fold summary, .v81-outline > summary, .v81-archive-expand):active { background-color:var(--av-pressed); }
+@media (max-width:760px) {
+  .v81 main form :is(input[type=tel],input[type=url],input[type=email],input[type=search],textarea,select):not(.lc-value *) { font-size:max(16px,1rem); }
+  .v81 main .v81-outline { margin:14px 0 20px; padding:0 14px; }
+}
+@media (prefers-contrast:more) {
+  .v81 main { --muted:var(--ink); --av-field-border:currentColor; }
+  .v81 main :is(.button-secondary, .enc81-next a, .v81-outline) { outline:1px solid currentColor; }
+  .v81 main a.text-link { text-decoration:underline; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html:has(.v81), .v81 *, .v81 *::before, .v81 *::after { scroll-behavior:auto !important; transition-duration:0s !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+}
+
+/* Keep headlines, copy and the return path aligned with the breadcrumb. */
+.v81 .news-detail :is(.news-story-head,.news-prose.v81-article,.news-end,.news-facts,.v81-outline,.v81-return) {
+  margin-inline:0;
+}
+@media (min-width:1100px) {
+  .v81 .news-detail > article:has(> .v81-outline) {
+    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+    column-gap:clamp(36px,4vw,64px); align-items:start;
+  }
+  .v81 .news-detail > article:has(> .v81-outline) > * { grid-column:1; min-width:0; }
+  .v81 .news-detail > article > .v81-outline {
+    grid-column:2; grid-row:1 / span 3; margin-top:clamp(26px,4vw,54px);
+    position:sticky; top:78px; max-height:calc(100vh - 105px); overflow:auto;
+  }
+  .v81 .news-detail > article > .news-story-head:has(~ .v81-outline) { margin-bottom:0; }
+  .v81 .news-detail > article > .v81-outline a { font-size:.875rem; }
+}
+.v81 .income81 .income81-parameters > .calc81-summary { margin-top:24px; }
+.v81 .income81 .income81-period label { min-height:44px; }
+.v81 .sv81-detail > summary { min-height:44px; padding-block:10px; cursor:pointer; }
+.v81 .inv81-terms .v81-archive-expand:not([hidden]) { display:inline-flex; align-items:center; background:none; border:0; font-family:inherit; color:var(--v81-action-ink); padding-inline:0; text-underline-offset:.2em; cursor:pointer; }
+@media (max-width:760px), (pointer:coarse) {
+  .v81 .calc81 .lc-input input[type=range]:not([hidden]) { height:44px; }
+  .v81 main .lp81-compare-link { display:inline-flex; min-height:44px; align-items:center; }
+}
+
+/* Single-destination cards can be tapped anywhere. Variant links stay independent. */
+.v81 :is(.lp81-type-index,.mc-grid) > li:has(h3 a):not(:has(.mc-versions)) { position:relative; }
+.v81 :is(.lp81-type-index,.mc-grid) > li:not(:has(.mc-versions)) h3 a::after { position:absolute; inset:0; content:""; }
+.v81 :is(.lp81-type-index,.mc-grid) > li:not(:has(.mc-versions)):has(a:focus-visible) {
+  outline:2px solid currentColor; outline-offset:2px;
+}
+.v81 .mc-grid .mc-versions a, .v81 .company-contact-list dd a[href^="mailto:"] {
+  display:flex; align-items:center; min-height:44px; width:fit-content; max-width:100%;
+}
+.v81 :is(.lp81-type-index,.mc-grid) > li:has(a:active) { background:var(--av-pressed); }
+@media (hover:hover) {
+  .v81 :is(.lp81-type-index,.mc-grid) > li:not(:has(.mc-versions)):has(a:hover) h3 a { color:var(--v81-action-ink); text-decoration-thickness:2px; }
+}
+
+/* At tablet widths seven financial columns would split amounts and currencies. */
+@media (min-width:761px) and (max-width:1023px) {
+  .v81 .news-payout #income-table .v81-wide-table.v81-table-has-compact { display:none; }
+  .v81 .news-payout #income-table .v81-table-compact { display:block; font-size:.9375rem; line-height:1.5; }
+  .v81 .news-payout .v81-table-compact dl { margin:24px 0; }
+  .v81 .news-payout .v81-table-compact dl > div {
+    display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    gap:18px; padding:10px 14px; border-top:var(--av-rule);
+  }
+  .v81 .news-payout .v81-table-compact dl > div:first-child { background:var(--canvas); align-items:center; font-weight:600; }
+  .v81 .news-payout .v81-table-compact dd, .v81 .news-payout .v81-table-compact dd p { margin:0; }
+}
+.v81 .news-payout .v81-table-compact dd > span > br:first-child,
+.v81 .news-payout .v81-table-compact dd > p:first-child > span:first-child > br:first-child { display:none; }
+.v81 main .mc-count { margin-block:12px; line-height:1.45; }

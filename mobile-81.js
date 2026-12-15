@@ -277,46 +277,37 @@
     for (const section of glossaryIndex.children) {
       const more = Array.from(section.querySelectorAll('dl > div')).slice(5);
       if (more.length < 4) continue;
-      onPhone(() => {
-        const control = document.createElement('button');
-        control.className = 'text-link v81-archive-expand';
-        control.type = 'button';
-        const group = section.querySelector('dl');
-        const input = document.querySelector('[data-term-search] input');
-        const clear = document.querySelector('[data-clear-term-search]');
-        group.after(control);
-        let expanded = false;
-        function update() {
-          control.hidden = Boolean(input?.value.trim());
-          control.textContent = expanded ? 'Свернуть раздел' : 'Показать ещё ' + more.length;
-          control.setAttribute('aria-expanded', String(expanded));
-          control.setAttribute('aria-label', control.textContent + ' · ' + section.querySelector('h2').textContent);
-          more.forEach(row => row.classList.toggle('v81-archive-later', !control.hidden && !expanded));
-        }
-        function sync() {
-          if (more.some(row => row.matches(':target'))) expanded = true;
-          update();
-        }
-        control.addEventListener('click', () => {
-          expanded = !expanded;
-          update();
-          if (expanded) more[0].querySelector('button')?.focus();
-          else control.scrollIntoView({block:'nearest'});
-        });
-        input?.addEventListener('input', sync);
-        clear?.addEventListener('click', sync);
-        window.addEventListener('pageshow', sync);
-        window.addEventListener('hashchange', sync);
-        sync();
-        return () => {
-          input?.removeEventListener('input', sync);
-          clear?.removeEventListener('click', sync);
-          window.removeEventListener('pageshow', sync);
-          window.removeEventListener('hashchange', sync);
-          control.remove();
-          more.forEach(row => row.classList.remove('v81-archive-later'));
-        };
+      more[0].tabIndex = -1;
+      const control = document.createElement('button');
+      control.className = 'text-link v81-archive-expand';
+      control.type = 'button';
+      const group = section.querySelector('dl');
+      const input = document.querySelector('[data-term-search] input');
+      const clear = document.querySelector('[data-clear-term-search]');
+      group.after(control);
+      let expanded = false;
+      function update() {
+        control.hidden = Boolean(input?.value.trim());
+        control.textContent = expanded ? 'Свернуть раздел' : 'Показать ещё ' + more.length;
+        control.setAttribute('aria-expanded', String(expanded));
+        control.setAttribute('aria-label', control.textContent + ' · ' + section.querySelector('h2').textContent);
+        more.forEach(row => row.classList.toggle('v81-archive-later', !control.hidden && !expanded));
+      }
+      function sync() {
+        if (more.some(row => row.matches(':target'))) expanded = true;
+        update();
+      }
+      control.addEventListener('click', () => {
+        expanded = !expanded;
+        update();
+        if (expanded) (more[0].querySelector('button') || more[0]).focus();
+        else control.scrollIntoView({block:'nearest'});
       });
+      input?.addEventListener('input', sync);
+      clear?.addEventListener('click', sync);
+      window.addEventListener('pageshow', sync);
+      window.addEventListener('hashchange', sync);
+      sync();
     }
   }
 
@@ -333,7 +324,7 @@
       const key = clean(name?.textContent || '');
       return { row, name, answer, key, target: links.get(key), text: clean(row.textContent) };
     });
-    if (rows.length && rows.length === links.size && rows.every(row => row.answer && row.target)) onPhone(() => {
+    if (rows.length && rows.length === links.size && rows.every(row => row.answer && row.target)) {
       const search = document.createElement('div');
       search.className = 'v81-term-find';
       search.innerHTML = '<label>Найти термин<input type="search" autocomplete="off" placeholder="Например, дивиденды"></label><div role="status"></div>';
@@ -354,7 +345,7 @@
         item.name.replaceWith(box);
         item.box = box;
       }
-      input.addEventListener('input', () => {
+      function filterTerms() {
         const query = clean(input.value);
         const exact = rows.filter(item => item.key.includes(query));
         const results = exact.length ? exact : rows.filter(item => item.text.includes(query));
@@ -363,17 +354,10 @@
           item.box.open = !item.row.hidden && (results.length === 1 || item.key === query);
         }
         status.textContent = !query ? '' : results.length ? 'Найдено: ' + results.length : 'Попробуйте часть слова или другое название.';
-      });
-      return () => {
-        for (const item of rows) {
-          item.row.hidden = false;
-          item.link.remove();
-          item.box.replaceWith(item.name, item.answer);
-        }
-        directory.hidden = false;
-        search.remove();
-      };
-    });
+      }
+      input.addEventListener('input', filterTerms);
+      window.addEventListener('pageshow', e => { if (!e.persisted && input.value) filterTerms(); });
+    }
   }
 
   // In the issue glossaries a term remains a dl entry. Reveal one definition on request,
@@ -425,7 +409,7 @@
   });
 
   function revealMobileTarget(hash) {
-    if (!mobile.matches || !hash) return;
+    if (!hash) return;
     let id;
     try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
     const target = document.getElementById(id);
@@ -434,6 +418,7 @@
       glossary.querySelector('input')?.focus();
       return;
     }
+    if (!mobile.matches) return;
     let changed = target.classList.contains('v81-archive-later');
     const inner = target.querySelector(':scope > details.v81-preparation');
     if (inner && !inner.open) { inner.open = true; changed = true; }
@@ -449,6 +434,71 @@
     effects.forEach(update => update());
     revealMobileTarget(location.hash);
   }
+
+  // This legacy announcement used an otherwise empty table column for spacing.
+  // Preserve every content node and leave financial data tables intact.
+  for (const frame of document.querySelectorAll('.news-prose .v81-table-frame')) {
+    const table = frame.querySelector(':scope > table');
+    if (!table || table.rows.length !== 2 || table.querySelector('th,caption') || frame.children.length !== 1) continue;
+    const [first, second] = table.rows;
+    if (first.cells.length !== 1 || first.cells[0].colSpan !== 2 || second.cells.length !== 2 ||
+        !second.cells[0].querySelector('h3 + ul') || second.cells[1].childElementCount || second.cells[1].textContent.trim()) continue;
+    const copy = document.createElement('div');
+    copy.className = 'v81-issue-copy';
+    copy.append(...first.cells[0].childNodes, ...second.cells[0].childNodes);
+    frame.replaceWith(copy);
+  }
+
+  // Only index long pages without an existing outline. Use stable fragment targets.
+  const reading = document.querySelector('main .news-prose, main article.v81-landing');
+  if (reading && !reading.querySelector('nav, .v81-outline')) {
+    const topics = [...reading.querySelectorAll('h2')].filter(h =>
+      h.textContent.trim() && !h.closest('.v81-landing-cta, [hidden], #about-company, #stats-block, #contact, form'));
+    if (topics.length >= 3 && reading.textContent.length > 3000) {
+      const outline = document.createElement('details');
+      outline.className = 'v81-outline';
+      const summary = document.createElement('summary');
+      summary.id = 'reading-index';
+      summary.textContent = reading.matches('.news-prose') ? 'Разделы статьи' : 'Разделы программы';
+      const nav = document.createElement('nav');
+      nav.setAttribute('aria-label', summary.textContent);
+      topics.forEach((h,i) => {
+        if (!h.id) h.id = 'reading-topic-' + (i+1);
+        h.tabIndex = -1;
+        const link = document.createElement('a');
+        link.href = '#' + h.id;
+        link.textContent = h.textContent.trim().replace('ВЫБРАТЬ ПРЕДМЕТ ЛИЗИНГА','Выбрать предмет лизинга');
+        nav.append(link);
+      });
+      outline.append(summary,nav);
+      reading.before(outline);
+      const side = matchMedia('(min-width:1100px)');
+      if (reading.matches('.news-prose')) {
+        const updateOutline = () => { outline.open = side.matches; };
+        side.addEventListener('change', updateOutline);
+        updateOutline();
+      }
+      const back = document.createElement('a');
+      back.className = 'v81-return';
+      back.href = '#' + summary.id;
+      back.textContent = 'К списку разделов';
+      back.addEventListener('click', () => {
+        outline.open = true;
+        summary.focus({preventScroll:true});
+      });
+      reading.after(back);
+      if (location.hash.startsWith('#reading-')) requestAnimationFrame(() => {
+        const h = document.getElementById(location.hash.slice(1));
+        if (h) { revealMobileTarget(location.hash); h.scrollIntoView(); }
+      });
+    }
+  }
+
+  const splitIncome = matchMedia('(min-width: 761px)');
+  for (const calc of document.querySelectorAll('.income81 .calc81-layout')) {
+    placeAfterAt(calc.querySelector('.lc-output > .calc81-summary'), calc.querySelector('.income81-period'), splitIncome);
+  }
+
   applyPhoneLayout();
   mobile.addEventListener('change', applyPhoneLayout);
   window.addEventListener('hashchange', () => revealMobileTarget(location.hash));
