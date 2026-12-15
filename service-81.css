@@ -283,7 +283,10 @@
 .company-service-grid, .company-brand-options {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 4vw, 56px);
 }
-.company-service-grid { align-items: start; }
+.company-service-grid { align-items: stretch; }
+@media (min-width: 800px) {
+  .company-service-grid .company-service-block { padding-block: clamp(18px, 2.5vw, 32px); }
+}
 .company-service-block { min-width: 0; padding-block: 18px; }
 .v81 .company-service-block h2 { margin: 0 0 .65rem; font-size: clamp(1.2rem, 2vw, 1.65rem); }
 .company-service-block p { max-width: 39ch; margin: .6rem 0 0; }
