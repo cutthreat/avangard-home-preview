@@ -280,7 +280,14 @@
   }
   .v81 main > .v81-quick--desktop { display: none; }
   .v81 .v81-calc-hero .v81-lead { display: none; }
-  .v81 main h1 { hyphens: auto; overflow-wrap: anywhere; }
+  /* Keep ordinary words whole. Allow breaks in long terms on very narrow screens. */
+  .v81 main h1 {
+    overflow-wrap: anywhere;
+    -webkit-hyphenate-limit-before: 8;
+    -webkit-hyphenate-limit-after: 7;
+    hyphens: auto;
+    hyphenate-limit-chars: 15 7 5;
+  }
   .v81 .v81-crumbs > :not(a:last-of-type) { display: none; }
   .v81 .v81-page-hero { margin-top: 0; }
   .v81 .v81-page-hero h1 { font-size: clamp(1.65rem, 7.9vw, 2.35rem); }
@@ -379,6 +386,11 @@
   .v81 .v81-fold[open] > summary::after, .v81 .v81-definition[aria-expanded="true"]::after { background-size: 14px 2px, 0 0; }
   .v81 .v81-fold[open] > summary, .v81 .v81-definition[aria-expanded="true"] { color: var(--v81-action-ink, #a83120); }
   .v81 .v81-fold > summary:focus-visible, .v81 .v81-definition:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .v81 .inv81-terms dl > div:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+    border-radius: 2px;
+  }
   .v81 .v81-fold :is([id],.issue81-terms) { scroll-margin-block-start: 86px; }
   .v81 .v81-fold[open] > :last-child { margin-bottom: 16px; }
   .v81 .v81-footer-groups .v81-link-fold[open] ul { margin-bottom: 0; }
