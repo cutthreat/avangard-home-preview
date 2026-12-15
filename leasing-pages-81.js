@@ -46,7 +46,8 @@
       const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const clearance = headerHeight + barHeight + 18;
       page.style.setProperty('--lp81-anchor-offset', `${Math.max(0, clearance - scrollPadding)}px`);
-      readingLine = clearance + 8;
+      // Allow for the section shifting slightly as the font and sticky bar settle.
+      readingLine = clearance + Math.max(8, barHeight / 2);
       updateCurrent();
     }
 
@@ -81,6 +82,8 @@
     const geometry = new ResizeObserver(updateGeometry);
     geometry.observe(header);
     geometry.observe(nav);
+    geometry.observe(page);
+    document.fonts?.ready.then(updateGeometry);
     window.addEventListener('resize', updateGeometry);
     window.addEventListener('scroll', updateCurrent, {passive: true});
     updateGeometry();
