@@ -3,8 +3,8 @@
 
 .v81 [data-phone-disclosure] > summary { display: none; }
 .v81 :is(.issue81-summary, .issue81-short-title) { display: none; }
-.v81 .issue81-token-head :is(.issue81-short-title, .issue81-summary) { display: block; }
-.v81 .issue81-token-head .issue81-full-title { display: none; }
+.v81 .issue81-compact-head :is(.issue81-short-title, .issue81-summary) { display: block; }
+.v81 .issue81-compact-head .issue81-full-title { display: none; }
 .v81 .issue81-summary { margin-top: 16px; }
 .v81 .issue81-summary dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px 20px; margin: 0; padding: 14px; background: var(--canvas); border-radius: 12px; }
 .v81 .issue81-summary dt { color: var(--muted); font-size: .8125rem; }
@@ -29,7 +29,38 @@
 }
 .v81 .v81-doc-kit h3 { margin-top: 20px; }
 .v81 article#housing-documents:focus { outline: none; }
-.v81 article#housing-documents:focus-visible h2:first-child { text-decoration: underline; text-underline-offset: .2em; }
+.v81 article#housing-documents:focus-visible #housing81-title { text-decoration: underline; text-underline-offset: .2em; }
+#housing-documents { scroll-margin-top: 88px; }
+#housing-documents :is(h2, h3) { margin: 0 0 .55rem; }
+#housing-documents p { margin: 0; }
+#housing-documents .housing81-package {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
+  margin-block: 1.5rem;
+}
+#housing-documents .housing81-package section { border-top: var(--av-rule); padding-top: 1rem; }
+#housing-documents ul { margin: .75rem 0 0; padding-inline-start: 1.25rem; }
+#housing-documents li + li { margin-top: .75rem; }
+#housing-documents li strong { display: block; font-weight: var(--av-weight-title); }
+#housing-documents .housing81-package a {
+  display: block; align-content: center; min-height: 48px; padding-block: .6rem;
+  border-bottom: var(--av-rule); line-height: 1.4;
+}
+#housing-documents .housing81-package a.av-file-link {
+  display: grid; grid-template-columns: 1.15em minmax(0, 1fr) auto; align-items: center; gap: .5em;
+}
+#housing-documents a.av-file-link::before { margin: 0; }
+#housing-documents .housing81-note { color: var(--muted); font-size: .9375rem; }
+#housing-documents .housing81-contacts {
+  margin-top: 1.5rem; padding: 1rem; border-radius: 12px; background: var(--canvas);
+}
+#housing-documents .housing81-contacts h2 { margin: 0; font-size: clamp(1.125rem, 2vw, 1.375rem); }
+#housing-documents .housing81-contacts div { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+#housing-documents .housing81-contacts a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 760px) {
+  #housing-documents .housing81-contacts div { flex-direction: column; align-items: flex-start; }
+}
 .v81 .v81-doc-additional { margin-block: 16px; }
 .v81 .v81-doc-additional summary { cursor: pointer; display: list-item; align-content: center; }
 .v81 .v81-doc-consents { scroll-margin-top: 85px; }

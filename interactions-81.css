@@ -183,6 +183,9 @@
     content: ""; width: 20px; height: 20px; margin-inline-end: 7px; flex: none;
     background: url("assets/pictograms/calculator.png") center / contain no-repeat;
   }
+  .v81 .v81-desktop-nav .menu-calc > .nav-calculator[href="#issue-terms"]::before {
+    background-image: url("assets/pictograms/file-text.png");
+  }
 }
 @media (min-width: 761px) and (max-height: 800px) {
   .v81 .calc-drawer .calc81 .lc-grid.calc81-layout { --calc81-panel-padding: 16px; }
