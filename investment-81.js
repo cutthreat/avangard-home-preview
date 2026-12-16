@@ -96,17 +96,20 @@ const incomePanels = document.querySelectorAll('[data-income-kind]');
 incomePanels.forEach(initializeIncomeCalculator);
 const issueSelector = document.getElementById('income-issue');
 if (issueSelector) {
+  const instruments = Array.from(issueSelector.querySelectorAll('input[name=instrument]'));
   function selectIssue() {
-    for (const panel of incomePanels) panel.hidden = panel.dataset.incomeKind !== issueSelector.value;
+    const selected = instruments.find(input => input.checked);
+    for (const panel of incomePanels) panel.hidden = panel.dataset.incomeKind !== selected.value;
+    return selected.value;
   }
   function restoreIssue() {
     const saved = history.state?.incomeSelection?.instrument;
-    if (Array.from(issueSelector.options).some(option => option.value === saved)) issueSelector.value = saved;
+    const match = instruments.find(option => option.value === saved);
+    if (match) match.checked = true;
     selectIssue();
   }
   issueSelector.addEventListener('change', () => {
-    rememberIncomeSelection({instrument: issueSelector.value});
-    selectIssue();
+    rememberIncomeSelection({instrument: selectIssue()});
   });
   window.addEventListener('pageshow', () => requestAnimationFrame(restoreIssue));
   restoreIssue();

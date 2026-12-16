@@ -222,26 +222,6 @@
   }
   .v81 .v81-mobile-drawer-head h2 { margin: 0; font-size: 1.5rem; font-weight: var(--av-weight-title); letter-spacing: -.035em; }
   .v81 .v81-mobile-drawer-head button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--canvas); color: var(--ink); font: 1.55rem/1 Arial, sans-serif; }
-  .v81 .v81-menu-filters {
-    display: flex; flex-wrap: wrap; gap: 6px;
-    padding: 12px var(--av-gutter) 14px;
-  }
-  .v81 .v81-menu-filters button {
-    min-height: 44px;
-    padding: 5px 12px;
-    border: var(--av-rule);
-    border-radius: 8px;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: .8125rem;
-    cursor: pointer;
-  }
-  .v81 .v81-menu-filters button[aria-pressed="true"] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-  }
   .v81 .v81-mobile-drawer-account { padding: 6px var(--av-gutter); }
   .v81 .v81-mobile-drawer-account a { display: inline-flex; align-items: center; min-height: 44px; }
   .v81 .v81-mobile-drawer .site-nav { border: 0; }
@@ -318,7 +298,21 @@
   .v81 .v81-catalogue-tiles .v81-tile a > span { font-size: .875rem; }
 
   .v81 :is(.embedded-calc, .search-drawer) :is(input:not([type="range"]), select, textarea) { font-size: 16px; }
-  .v81 .search-drawer .search-scope { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .v81 .search-scope { grid-template-columns: minmax(0, 1fr); margin-top: 2px; }
+  .v81 .search-scope > label { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
+  .v81 .search-form { padding-block: 10px; }
+  .v81 .search-form .search-field { gap: 6px; }
+  .v81 .search-form .search-field > button { padding-inline: 12px; }
+  .v81 .search-content #search-results li { padding-block: 11px; }
+  .v81 .search-content #search-results li > p:last-child {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .v81 .v81-query #search-query:placeholder-shown { padding-right: 6px; }
+  .v81 .search-drawer .search-content { overscroll-behavior: contain; }
+  @media (max-height: 540px) {
+    .v81 .search-drawer .search-form > label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+    .v81 .search-drawer .search-form { padding-block: 7px; gap: 5px; }
+  }
   .v81 .search-content #search-results a { display: inline-flex; align-items: center; min-height: 44px; }
   .v81 .search-content #search-results li[data-search-context-choice] { padding-block: 8px; }
   .v81 .search-content #search-results [data-search-context-choice] > p:last-child { display: none; }
@@ -342,10 +336,21 @@
   .v81:has(.v81-mobile-destinations) main > .v81-quick,
   .v81 .v81-home .v81-media-stage,
   .v81 .v81-home .v81-lease-types > .v81-media,
-  .v81 .v81-home .v81-calculator > .v81-payment-figure,
   .v81 .v81-page-hero--compact > .v81-media:has(img[alt=""]),
   .v81 .v81-home #catalogue :is(.v81-carousel-controls, .v81-carousel-cards) { display: none; }
   .v81 .v81-home #catalogue .v81-carousel-heading { margin-bottom: 0; }
+  .v81 .v81-home .v81-home-catalogue { align-items: center; margin-bottom: 8px; gap: 0 8px; }
+  .v81 .v81-home .v81-home-catalogue h2 { margin: 0; }
+  .v81 .v81-home-catalogue h2 span:first-child { display: none; }
+  .v81 .v81-home-catalogue h2 span + span { display: inline; }
+  .v81 .v81-home-catalogue a { font-size: .8125rem; }
+  .v81 .v81-home .v81-calculator { display: grid; grid-template-columns: minmax(0,1fr); min-height: auto; }
+  .v81 .v81-calculator .v81-split-copy { padding-bottom: 12px; }
+  .v81 .v81-calculator .v81-plans { margin: 0 12px 12px; padding: 4px; gap: 0; }
+  .v81 .v81-plans .v81-plan { min-height: 58px; padding: 9px; grid-template-columns: 16% minmax(0,1fr) auto; gap: 10px; }
+  .v81 .v81-plan strong { font-size: .9rem; }
+  .v81 .v81-plan strong + span { display: none; }
+  .v81 .v81-plan .v81-bars { height: 34px; }
   .v81 .v81-home #catalogue .v81-carousel-tools { display: flex; }
   .v81 .v81-home .v81-mobile-first-deal { margin-top: 20px; }
   .v81 .v81-home .v81-mobile-services { margin-top: 18px; }

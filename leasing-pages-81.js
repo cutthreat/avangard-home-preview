@@ -17,6 +17,18 @@
     const sections = new Map([...nav.querySelectorAll('a[href^="#"]')].map(link => [
       link, document.getElementById(link.hash.slice(1)),
     ]));
+    // Keep a direct route to the form as the reader works through the terms.
+    const application = nav.querySelector('ul a[href="#contact"]');
+    const destination = application && sections.get(application);
+    let shortcut;
+    if (destination?.querySelector('form') && page.classList.contains('lp81')) {
+      shortcut = application.cloneNode(true);
+      shortcut.className = 'lp81-shortcut';
+      shortcut.removeAttribute('aria-current');
+      shortcut.textContent = 'К заявке';
+      application.closest('li').classList.add('lp81-application-item');
+      nav.append(shortcut);
+    }
     let active;
     let readingLine = 0;
 
@@ -28,6 +40,17 @@
         if (top <= readingLine && top >= nearestTop) {
           visible = link;
           nearestTop = top;
+        }
+      }
+      if (shortcut) {
+        // The end of a short page may prevent the form reaching the reading line.
+        // Keep the action stable when the first field receives focus or the keyboard opens.
+        const formTop = destination.getBoundingClientRect().top;
+        const atForm = visible === application || formTop <= Math.max(readingLine, innerHeight * .43);
+        const next = atForm ? '#main' : '#contact';
+        if (shortcut.hash !== next) {
+          shortcut.textContent = atForm ? 'К началу' : 'К заявке';
+          shortcut.setAttribute('href', next);
         }
       }
       if (visible === active) return;
@@ -67,12 +90,17 @@
     });
     nav.addEventListener('click', event => {
       const link = event.target.closest('a');
-      const target = sections.get(link);
+      const target = shortcut && link === shortcut ? document.querySelector(link.hash) : sections.get(link);
       if (!target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       const moveFocus = isOpen() || event.detail === 0;
       close();
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      if (location.hash !== link.hash) history.pushState(history.state, '', link.hash);
+      if (target.id === 'main') {
+        focusSection(target.querySelector('h1') || target);
+        window.scrollTo({top:0,behavior:'instant'});
+        return;
+      }
       revealFragment(link.hash);
       if (moveFocus) focusSection(target);
       target.scrollIntoView({block: 'start'});
@@ -193,6 +221,7 @@
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (form.getAttribute('aria-busy') === 'true') return;
       field.value = link.dataset.region || link.dataset.subject;
+      field.dispatchEvent(new Event('change', {bubbles: true}));
       if (event.detail === 0 && field === subject) {
         requestAnimationFrame(() => subject.focus({preventScroll: true}));
       }

@@ -8,6 +8,23 @@
   --v81-fast: 130ms ease-out;
 }
 .v81 .v81-fact-years { white-space: nowrap; }
+.v81 .av-request .v81-field-error:empty { display: none; }
+.v81.av-brand .av-request .v81-field-error:not(:empty) {
+  display: block;
+  grid-column: 1 / -1;
+  color: var(--av-error);
+  font-size: .8125rem;
+  font-weight: var(--av-weight-label);
+  line-height: 1.4;
+  margin: 2px 0 0;
+}
+.v81.av-brand .av-request :is(select,input):not([type=file])[aria-invalid=true] {
+  border-color: var(--av-error);
+  background-color: #fff9f8;
+}
+.v81.av-brand .av-request :is(select,input)[aria-invalid=true]:focus-visible { outline-color: var(--av-error); }
+.v81 .av-request :is(input,select) { scroll-margin-block: 94px; }
+.v81 .av-request[aria-busy=true] [type=submit] { cursor: progress; }
 .v81 .v81-stage-copy .v81-lead,
 .v81 .v81-stage-facts dt { text-wrap: pretty; }
 .v81 .v81-actions .text-link { display: inline-flex; align-items: center; min-height: 44px; }
@@ -32,7 +49,8 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-.v81.av-brand .calc81 .lc-value:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.v81.av-brand .calc81 .lc-value:focus-within:not(:has(select:focus-visible, button:focus-visible)) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.v81.av-brand .calc81 .lc-value:has(select:focus-visible, button:focus-visible) { outline: none; }
 .v81.av-brand .calc81 .lc-value select:focus-visible { outline-offset: -4px; box-shadow: none; }
 /* Кнопки 8.1. Галочка и отмена в поле платежа сохраняют собственные состояния. */
 .v81.av-brand.variant .button-secondary:not(.calc81-target-action) {
@@ -135,7 +153,7 @@
   transform: rotate(225deg);
   margin-bottom: -.25rem;
 }
-.v81 .calc81 .calc81-vat-info summary { width: 100%; color: var(--ink); min-height: 36px; }
+.v81 .calc81 .calc81-vat-info summary { width: 100%; color: var(--ink); min-height: 44px; }
 .v81 .fb81-layout .sv81-form summary { font-weight: var(--av-weight-label); }
 .v81 .fb81-layout .sv81-form textarea { resize: vertical; }
 .v81 .fb81-layout .sv81-form :is(input,textarea)[aria-invalid="true"] { background-color: #fff9f8; }
@@ -180,7 +198,7 @@
 }
 
 /* У отдельной ссылки есть площадка для нажатия. У ссылок внутри абзаца сохраняется набор строки. */
-.v81 :is(.ld81-source, .lo81-section, .inv81-example dt, .v81-article [id^="docs-content-"] div) > a:only-child,
+.v81 :is(.ld81-source, .lo81-section, .v81-article [id^="docs-content-"] div) > a:only-child,
 .v81 .lo81-section > a:not(.lo81-case-link),
 .v81 .v81-article :is(div,article) > a[href$="#contact"]:last-child,
 .v81 .v81-article :is(.v81-wide-table, .v81-table-compact) p > a:has(+ br),
@@ -193,7 +211,7 @@
 }
 .v81 .v81-article :is(.v81-wide-table, .v81-table-compact) p > a:has(+ br) > span > br:first-child { display: none; }
 @media (max-width: 760px) {
-  .v81 :is(.ld81-source, .inv81-example dt, .v81-article [id^="docs-content-"] div) > a:only-child,
+  .v81 :is(.ld81-source, .v81-article [id^="docs-content-"] div) > a:only-child,
   .v81 .v81-article :is(div,article) > a[href$="#contact"]:last-child,
   .v81 .v81-article .v81-table-compact p > a:has(+ br),
   .v81 .v81-article .v81-table-compact p > br + a.av-file-link {
@@ -261,18 +279,16 @@
   @supports not (field-sizing: content) { .v81 .fb81-layout .sv81-form textarea { height: 4.25rem; } }
   .v81 .fb81-layout .sv81-form { gap: .5rem; }
   .v81 .fb81-layout .sv81-form details > summary { padding-block: 8px; font-size: .875rem; }
-  .v81 .calc81 .calc81-vat-info summary { min-height: 44px; }
   .v81 .calc81 .calc81-mobile-payment a { font-size: .8125rem; font-weight: 620; }
-  .v81 .calc81 .calc81-mobile-payment { padding-block: 2px; }
+  .v81 .calc81 .calc81-mobile-payment { padding-block: 5px; }
   .v81 .calc81 .calc81-mobile-payment [data-mobile-single] strong { font-size: 1.125rem; }
   .v81 .calc81 .calc81-result-header { gap: 0 8px; }
   .v81 .calc81 .calc81-result-header h3 { line-height: 1.15; }
   .v81 .calc81 .calc81-mobile-edit { font-size: .8125rem; }
   .v81 .calc81 .lc-input input[type="range"]:not([hidden]) { height: 34px; }
   .v81 .calc81 .calc81-mobile-comparison-values { gap: 6px; }
-  .v81 .calc81 .calc81-mobile-comparison p { color: var(--ink); }
-  .v81 .calc81 .calc81-mobile-payment:has([data-mobile-comparison]:not([hidden])) a {
-    justify-self: stretch; justify-content: center;
+  .v81 .calc81 .calc81-mobile-comparison-values strong {
+    font-size: clamp(.9rem, 4.4vw, 1.125rem); white-space: normal; overflow-wrap: anywhere;
   }
   .v81 .calc81 .calc81-segment :is(label,.calc81-compare-label) { padding-inline: 3px; }
   .v81 .calc81 .calc81-vat-info summary, .v81 .calc81 .calc81-compare-label { font-size: .8125rem; }
@@ -516,8 +532,15 @@
 .v81 :is(.lp81-type-index,.mc-grid) > li:not(:has(.mc-versions)):has(a:focus-visible) {
   outline:2px solid currentColor; outline-offset:2px;
 }
-.v81 .mc-grid .mc-versions a, .v81 .company-contact-list dd a[href^="mailto:"] {
+.v81 .mc-grid .mc-versions a, .v81 .company-contact-list dd a:is([href^="mailto:"], [href^="tel:"]) {
   display:flex; align-items:center; min-height:44px; width:fit-content; max-width:100%;
+}
+/* Standalone links keep their touch area when the viewport switches to tablet. */
+.v81 .pp81-section > .av-file-link,
+.v81 .income81-directory-head .v81-instrument > div > a,
+.v81 .lo81-section > a:not(.lo81-case-link),
+.v81 .inv81-example dt > a:only-child {
+  display:inline-flex; align-items:center; min-height:44px; max-width:100%; overflow-wrap:anywhere;
 }
 .v81 :is(.lp81-type-index,.mc-grid) > li:has(a:active) { background:var(--av-pressed); }
 @media (hover:hover) {

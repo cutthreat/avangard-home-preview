@@ -53,7 +53,7 @@
   }
   const recovery = document.querySelector('.v81-recovery');
   if (recovery) {
-    recoverPage(recovery);
+    if (typeof avangardSearchIndex !== 'undefined') recoverPage(recovery);
     const form = recovery.querySelector('form');
     const field = form.querySelector('input');
     const relatedLink = [...recovery.querySelectorAll('.v81-recovery-context a')].find(link => !link.parentElement.hidden);
@@ -91,6 +91,7 @@
 
   const form = panel.querySelector('form');
   const field = panel.querySelector('#search-query');
+  const clear = panel.querySelector('[data-search-clear]');
   const group = panel.querySelector('#search-scope');
   const content = panel.querySelector('.search-content');
   const suggestions = panel.querySelector('#search-suggestions');
@@ -128,7 +129,31 @@
   const searchTerms = text => [...new Set(tokenize(text).filter(term => !stopWords.has(term)))];
   const intentKey = terms => [...terms].sort().join(' ');
   const normalize = text => (text || '').trim().slice(0, field.maxLength);
-  const index = avangardSearchIndex.map(item => ({
+  // Resolve the sibling script from this bundle, including subdirectory and offline previews.
+  const source = new URL('search-index.js', document.currentScript.src);
+  const revision = document.querySelector('meta[name="av-prototype-version"]')?.content;
+  if (revision && source.protocol !== 'file:') source.searchParams.set('v', revision);
+  let loading;
+  let prepared;
+  let renderId = 0;
+  const available = () => typeof avangardSearchIndex !== 'undefined' && Array.isArray(avangardSearchIndex);
+  function loadIndex() {
+    if (available()) return Promise.resolve(true);
+    if (!loading) {
+      loading = new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = source.href;
+        script.onerror = script.onload = () => {
+          loading = null;
+          script.remove();
+          resolve(available());
+        };
+        document.head.append(script);
+      });
+    }
+    return loading;
+  }
+  const entries = () => prepared ??= avangardSearchIndex.map(item => ({
     ...item,
     titleWords: tokenize(item.title),
     aliasWords: tokenize(item.aliases),
@@ -136,8 +161,8 @@
     intentKeys: new Set(item.intents?.map(phrase => intentKey(searchTerms(phrase)))),
   }));
   const byAudience = group.hasAttribute('data-audience-scopes');
-  if (!byAudience) {
-    for (const name of new Set(index.map(item => item.group))) {
+  if (!byAudience && available()) {
+    for (const name of new Set(entries().map(item => item.group))) {
       group.add(new Option(name, name));
     }
   }
@@ -157,7 +182,8 @@
     if (scopes.has(requested)) return requested;
     if (!byAudience || !requested) return '';
     if (legacyLabels.has(requested)) return legacyLabels.get(requested);
-    const oldSection = index.filter(item => item.group === requested);
+    if (!available()) return '';
+    const oldSection = entries().filter(item => item.group === requested);
     if (!oldSection.length) return '';
     const compatible = [...scopes.keys()].filter(value =>
       value && oldSection.every(item => item.audiences?.includes(value))
@@ -166,7 +192,7 @@
   }
 
   function matchScore(item, terms) {
-    const prefix = (words, term) => term.length >= 4 && words.some(word =>
+    const prefix = (words, term) => term.length >= 3 && words.some(word =>
       word.length >= 4 && (word.startsWith(term) || (term.startsWith(word) && inflections.has(term.slice(word.length))))
     );
     let score = 0;
@@ -188,7 +214,8 @@
     meta.className = 'search-result-meta';
     const audience = item.audiences?.length === 1 ? item.audiences[0] : '';
     const section = (byAudience && (scope || audience) && scopes.get(scope || audience)) || item.group;
-    meta.textContent = (item.context || section) + ' · ' + item.kind;
+    meta.textContent = [...new Set([item.context || section, item.kind !== 'Страница' && item.kind]
+      .filter(Boolean))].join(' · ');
     const heading = document.createElement('h3');
     const link = document.createElement('a');
     const target = siteUrl(item.url);
@@ -226,10 +253,13 @@
     more.hidden = shown >= matches.length;
   }
 
-  function render(nextQuery, nextScope, count = pageSize) {
+  function render(nextQuery, nextScope, count = pageSize, editing = false) {
+    const request = ++renderId;
     query = normalize(nextQuery);
     scope = resolveScope(nextScope);
-    field.value = query;
+    // Reassigning the normalized string while typing loses the next word's space and the caret.
+    if (!editing) field.value = query;
+    clear.hidden = !field.value;
     group.value = scope;
     const terms = searchTerms(query);
     const requestIntent = intentKey(terms);
@@ -238,7 +268,28 @@
     const issueLookup = issueNumber && terms.every(term =>
       /^(?:\d+|ico\d*|выпуск[а-я]*|облигац[а-я]*|токен[а-я]*|номер|программ[а-я]*|й|го)$/.test(term)
     );
-    matches = index
+    const incomplete = editing && query && (!terms.length || (terms.length === 1 &&
+      terms[0].length < 3 && !/\d/.test(query)));
+    if (terms.length && !incomplete && !available()) {
+      results.hidden = more.hidden = empty.hidden = suggestions.hidden = true;
+      status.textContent = 'Ищем…';
+      loadIndex().then(ready => {
+        if (request !== renderId) return;
+        if (!ready) {
+          status.textContent = 'Поиск не загрузился. Нажмите «Найти», чтобы попробовать снова.';
+          return;
+        }
+        render(nextQuery, nextScope, count, editing);
+        promptForScope();
+        if (panel.open && lastResult) {
+          content.scrollTop = resultScroll;
+          if (document.activeElement === status) selectedResult()?.focus({preventScroll:true});
+        }
+        remember();
+      });
+      return;
+    }
+    matches = !terms.length || incomplete ? [] : entries()
       .filter(item => !scope || (byAudience ? item.audiences?.includes(scope) : item.group === scope))
       .filter(item => !symbol || !item.issueSymbols || item.issueSymbols.some(value => tokenize(value).join(' ') === symbol))
       .map(item => {
@@ -254,13 +305,14 @@
     shown = 0;
     appendResults(count);
     results.hidden = !matches.length;
-    empty.hidden = !query || Boolean(matches.length);
+    empty.hidden = !query || incomplete || Boolean(matches.length);
     wider.hidden = !scope;
-    suggestions.hidden = Boolean(query);
+    suggestions.hidden = Boolean(query) && !incomplete;
     if (byAudience) {
       for (const example of examples) example.hidden = example.dataset.searchScope !== scope;
     }
     status.textContent = !query ? ''
+      : incomplete ? 'Продолжайте ввод или нажмите «Найти»'
       : matches.length ? 'Результатов: ' + matches.length
       : 'По запросу «' + query + '» ничего не найдено';
   }
@@ -286,6 +338,7 @@
       return;
     }
     if (panel.open) return;
+    loadIndex();
     opener = trigger;
     originPosition = {left: window.scrollX, top: window.scrollY};
     panel.showModal();
@@ -296,14 +349,17 @@
   }
 
   function dismiss() {
+    flushInput();
     resultScroll = content.scrollTop;
     panel.close();
   }
 
-  function search(nextQuery, nextScope, focusResults = true) {
+  function search(nextQuery, nextScope, focusResults = true, editing = false) {
+    clearTimeout(inputTimer);
+    inputTimer = undefined;
     lastResult = undefined;
     resultScroll = 0;
-    render(nextQuery, nextScope);
+    render(nextQuery, nextScope, pageSize, editing);
     if (inline && location.protocol !== 'file:') {
       const url = new URL(location.href);
       if (query) url.searchParams.set('q', query);
@@ -318,8 +374,32 @@
     remember();
   }
 
-  render(saved?.query ?? params.get('q'), saved?.scope ?? params.get('scope'), saved?.shown || pageSize);
-  if (saved) field.value = saved.draft;
+  let inputTimer;
+  function flushInput() {
+    if (inputTimer !== undefined) search(field.value, group.value, false, true);
+  }
+  function preview() {
+    ++renderId;
+    clearTimeout(inputTimer);
+    inputTimer = undefined;
+    clear.hidden = !field.value;
+    if (!normalize(field.value)) {
+      search('', group.value, false, true);
+      return;
+    }
+    // No stale links during the debounce interval. Never move focus on live updates.
+    results.hidden = more.hidden = empty.hidden = suggestions.hidden = true;
+    status.textContent = '';
+    inputTimer = setTimeout(flushInput, 180);
+  }
+  field.addEventListener('input', event => { if (!event.isComposing) preview(); });
+  field.addEventListener('compositionend', preview);
+  clear.addEventListener('click', () => {
+    field.focus({preventScroll:true});
+    search('', group.value, false);
+  });
+  render(saved?.draft ?? saved?.query ?? params.get('q'), saved?.scope ?? params.get('scope'),
+    saved?.shown || pageSize, false);
 
   for (const trigger of triggers) {
     if (!inline) trigger.setAttribute('aria-haspopup', 'dialog');
@@ -337,7 +417,14 @@
     event.preventDefault();
     search(field.value, group.value);
   });
-  group.addEventListener('change', () => search(field.value, group.value, false));
+  function promptForScope() {
+    field.placeholder = 'Например, ' + ({personal: 'квартира', invest: 'облигации', clients: 'ЕРИП'}[group.value] || 'офис');
+  }
+  promptForScope();
+  group.addEventListener('change', () => {
+    search(field.value, group.value, false);
+    promptForScope();
+  });
   for (const example of examples) {
     example.addEventListener('click', () => search(example.textContent, group.value));
   }
@@ -347,7 +434,7 @@
     results.children[firstNew]?.querySelector('a')?.focus();
     remember();
   });
-  wider.addEventListener('click', () => search(query, ''));
+  wider.addEventListener('click', () => { search(query, ''); promptForScope(); });
   results.addEventListener('click', event => {
     const link = event.target.closest('[data-search-result]');
     if (!link) return;
@@ -365,7 +452,7 @@
   }
   panel.querySelector('[data-search-close]').addEventListener('click', dismiss);
   panel.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || event.isComposing) return;
     event.preventDefault();
     dismiss();
   });

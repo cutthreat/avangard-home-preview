@@ -71,7 +71,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   const priceConfirm = root.querySelector('#lc-price-confirm');
   const formattedPrice = root.querySelector('[data-formatted-price]');
   const individualInfo = compactResult?.querySelector('[data-individual-info]');
-  const requestButton = programPrice && root.querySelector('[data-application] [data-apply]');
+  const requestButton = compactResult && root.querySelector('[data-application] [data-apply]');
   const dialog = root.querySelector('#lc-dialog');
   const compactSchedule = dialog.classList.contains('lc81-schedule');
   const scheduleMode = root.querySelector('#lc-schedule-mode');
@@ -81,6 +81,11 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   const decimal = new Intl.NumberFormat('ru-BY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const dateFormat = new Intl.DateTimeFormat('ru-BY', {day: '2-digit', month: '2-digit', year: 'numeric'});
   const state = {client, currency: 'BYN'};
+  const individualAdvance = root.hasAttribute('data-individual-advance');
+  const priceCanBeBlank = root.hasAttribute('data-object-price') || Boolean(currencySelect && compactResult);
+  const currencyNote = root.querySelector('.calc81-currency-note');
+  let priceBeforeCurrencyChange;
+  const enteredPrices = new Map();
   const objectContext = root.hasAttribute('data-object-price');
   const objectPriceNote = root.querySelector('#lc-object-price-origin');
   const objectPriceOrigins = {listing: 'Цена из объявления', example: 'Цена из примера расчёта'};
@@ -117,6 +122,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     if (objectPriceOrigin) details['Источник стоимости'] = objectPriceOrigins[objectPriceOrigin];
     if (!result) {
       details['Программа'] += ' · индивидуальные условия';
+      if (individualAdvance) details['Аванс'] = state.advance + '% · по запросу';
       return details;
     }
     const modeLabels = {annuity: 'Аннуитетный', diff: 'Дифференцированный', both: 'Аннуитетный и дифференцированный'};
@@ -148,16 +154,18 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   function renderRequestReview(form, selection, details) {
     const individual = !result;
     const subject = form.querySelector('[data-request-subject]');
-    subject.textContent = details['Имущество'] || details['Программа'];
+    subject.textContent = details['Имущество'] || details['Программа'].replace(/ · индивидуальные условия$/, '');
     subject.hidden = subject.textContent === subjects.general;
     const priceOrigin = form.querySelector('[data-request-price-origin]');
     if (priceOrigin) {
       priceOrigin.textContent = details['Источник стоимости'] || '';
       priceOrigin.hidden = !priceOrigin.textContent;
     }
-    form.querySelector('#lc-request-review').textContent = individual ? 'Запрос по автомобилю' : 'Расчёт в заявке';
+    form.querySelector('[data-request-client]').textContent = details['Клиент'];
+    form.querySelector('#lc-request-review').textContent = individual
+      ? (programPrice ? 'Запрос по автомобилю' : 'Запрос индивидуальных условий') : 'Расчёт в заявке';
     form.querySelector('[data-edit]').textContent = individual ? 'К параметрам' : 'К расчёту';
-    form.querySelector('.av-request-brief').textContent = details['Стоимость'] + (individual ? '' : ' · ' + details['Срок']);
+    form.querySelector('.av-request-brief').textContent = details['Стоимость'] + (individual && !individualAdvance ? '' : ' · ' + details['Срок']);
     form.querySelector('.calc81-request-caption').parentElement.hidden = individual;
     form.querySelector('.calc81-request-table').hidden = individual;
     form.querySelector('.calc81-request-details summary').textContent = individual ? 'Подробнее о заявке' : 'Подробнее о расчёте';
@@ -206,19 +214,27 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       const lockedPrice = priceLocked && name === 'price';
       const acceptsIndividualPrice = programPrice && name === 'price';
       const requested = state[name];
-      const priceMissing = objectContext && name === 'price' && requested === null;
-      if (!priceMissing) state[name] = Math.max(min, acceptsIndividualPrice ? requested : Math.min(max, requested));
-      field.number.min = min;
+      const priceMissing = priceCanBeBlank && name === 'price' && requested === null;
+      const manualAdvance = individualAdvance && name === 'advance';
+      const entryMinimum = manualAdvance ? 0 : min;
+      if (!priceMissing) state[name] = Math.max(entryMinimum, acceptsIndividualPrice ? requested : Math.min(max, requested));
+      field.number.min = entryMinimum;
       if (!acceptsIndividualPrice) field.number.max = max;
       field.number.readOnly = min === max || lockedPrice;
       field.number.value = state[name];
-      const sliderStep = compactResult && name !== 'price' ? 1 : step;
       const sliderValue = Math.min(max, state[name] ?? min);
-      Object.assign(field.range, {min, max, step: sliderStep, value: sliderValue, hidden: field.number.readOnly || priceMissing});
+      // The slider must be able to represent every whole amount in the input.
+      Object.assign(field.range, {min, max, step: 1, value: sliderValue,
+        hidden: field.number.readOnly || priceMissing || state[name] > max || (manualAdvance && state.advance < min)});
+      field.range.setAttribute('aria-valuetext', number.format(sliderValue) + ' ' + units[name]);
       field.range.style.setProperty('--filled', (min === max ? 0 : (sliderValue - min) / (max - min) * 100) + '%');
       field.unit.textContent = units[name];
       field.limits.textContent = lockedPrice ? 'Стоимость зафиксирована' : min === max ? 'Фиксированное значение программы'
         : number.format(min) + ' — ' + number.format(max) + ' ' + units[name];
+      if (manualAdvance && state.advance < min) {
+        field.feedback.textContent = 'Аванс ' + state.advance + '% передадим на индивидуальное рассмотрение.';
+        continue;
+      }
       field.feedback.textContent = requested === state[name] ? '' :
         (requested < min ? 'Значение ниже минимума. ' : 'Значение выше максимума. ') +
         'Для расчёта использовано ' + number.format(state[name]) + ' ' + units[name] + '.';
@@ -431,6 +447,11 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       comparison.querySelector('[data-compare-difference]').textContent = difference === 0 ? 'Первый платёж одинаковый.'
         : 'Первый платёж больше на ' + money(Math.abs(difference), 2) +
           (difference > 0 ? ' при убывающих платежах.' : ' при равных платежах.');
+      const totalDifference = cents(result.plans.diff.total[0] - result.plans.annuity.total[0]);
+      comparison.querySelector('[data-compare-total-difference]').textContent =
+        totalDifference === 0 ? 'Итоги совпадают.'
+          : 'За весь срок на ' + money(Math.abs(totalDifference), 2) + ' меньше ' +
+            (totalDifference > 0 ? 'при равных платежах.' : 'при убывающих платежах.');
     }
   }
 
@@ -488,16 +509,27 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       priceLocked = false;
     }
     syncInputs();
-    const missingPrice = objectContext && state.price === null;
+    const missingPrice = priceCanBeBlank && state.price === null;
     if (formattedPrice) formattedPrice.textContent = missingPrice ? '' : number.format(state.price);
-    if (objectContext) {
+    if (priceCanBeBlank) {
       root.toggleAttribute('data-object-price-missing', missingPrice);
       root.querySelector('[data-calc-needs-price]').hidden = !missingPrice;
+    }
+    if (currencyNote) {
+      currencyNote.hidden = !missingPrice || !priceBeforeCurrencyChange;
+      currencyNote.textContent = currencyNote.hidden ? '' : 'Введите стоимость в ' + state.currency +
+        '. Прежняя цена: ' + priceBeforeCurrencyChange + '.';
+    }
+    if (objectContext) {
       objectPriceNote.textContent = missingPrice ? 'Введите цену из предложения продавца.' : objectPriceOrigins[objectPriceOrigin] || '';
       objectPriceNote.hidden = !objectPriceNote.textContent;
     }
-    const individual = Boolean(programPrice && state.price > programPrice[1]);
-    if (programPrice) {
+    const requestedAdvance = individualAdvance && state.advance < inputLimits().advance[0];
+    const individual = !missingPrice && (requestedAdvance || Boolean(programPrice && state.price > programPrice[1]));
+    if (programPrice || individualAdvance) {
+      individualInfo.textContent = requestedAdvance
+        ? 'Для аванса ' + state.advance + '% специалист уточнит условия по вашему объекту.'
+        : 'Специалист рассчитает платежи для выбранного автомобиля.';
       root.toggleAttribute('data-individual-price', individual);
       individualInfo.hidden = !individual;
       const label = individual ? 'Запросить условия' : 'Оставить заявку';
@@ -508,6 +540,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       }
     }
     result = individual || missingPrice ? null : calculate();
+    for (const note of root.querySelectorAll('[data-first-example]')) {
+      note.textContent = 'Цена ' + money(state.price) + ' · аванс ' + state.advance + '%';
+    }
     if (result) {
       for (const [mode, plan] of Object.entries(result.plans)) {
         const field = root.querySelector('[data-payment="' + mode + '"]');
@@ -571,6 +606,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
 
   function setInput(name, value) {
     if (!targetDraft && value !== state[name]) confirmedTarget = undefined;
+    if (name === 'price' && value !== null) priceBeforeCurrencyChange = undefined;
     if (objectContext && name === 'price' && value !== state.price) objectPriceOrigin = undefined;
     state[name] = value;
     render();
@@ -580,7 +616,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     field.range.addEventListener('input', () => setInput(name, field.range.valueAsNumber));
     if (compactResult) field.number.addEventListener('input', () => {
       const value = field.number.valueAsNumber;
-      if (objectContext && name === 'price' && field.number.value === '' && !field.number.validity.badInput) {
+      if (priceCanBeBlank && name === 'price' && field.number.value === '' && !field.number.validity.badInput) {
         setInput(name, null);
         return;
       }
@@ -589,7 +625,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     });
     function commitNumber() {
       if (field.number.readOnly) return;
-      if (objectContext && name === 'price' && field.number.value === '' && !field.number.validity.badInput) {
+      if (priceCanBeBlank && name === 'price' && field.number.value === '' && !field.number.validity.badInput) {
         setInput(name, null);
         return;
       }
@@ -623,10 +659,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       const previousCurrency = state.currency;
       state[checkbox.name] = checkbox.value;
       selectClient();
-      if (objectContext && previousCurrency !== state.currency) {
-        state.price = null;
-        objectPriceOrigin = undefined;
-      }
+      if (priceCanBeBlank && previousCurrency !== state.currency) clearPriceForCurrency(previousCurrency);
       if (checkbox.name === 'client' && exampleProfiles) {
         state.example = undefined;
         renderExamples();
@@ -634,14 +667,27 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       render();
     });
   }
+  function clearPriceForCurrency(previousCurrency) {
+    if (state.price !== null) {
+      enteredPrices.set(previousCurrency, state.price);
+      priceBeforeCurrencyChange = money(state.price, 0, previousCurrency);
+    }
+    state.price = null;
+    objectPriceOrigin = undefined;
+  }
+
   currencySelect?.addEventListener('change', () => {
+    if (state.currency === currencySelect.value) return;
     confirmedTarget = undefined;
+    const previousCurrency = state.currency;
     state.currency = currencySelect.value;
-    if (objectContext) {
-      state.price = null;
-      objectPriceOrigin = undefined;
+    clearPriceForCurrency(previousCurrency);
+    if (enteredPrices.has(state.currency)) {
+      state.price = enteredPrices.get(state.currency);
+      priceBeforeCurrencyChange = undefined;
     }
     render();
+    inputs.price.number.focus();
   });
   function refreshResultMode() {
     if (priceLocked && !canEditTarget()) {
@@ -873,7 +919,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
         calculator.querySelector('.lc-live').textContent = 'Страница на avangard.by';
         calculator.querySelector('#lc-price').setAttribute('aria-describedby', 'lc-object-price-origin lc-price-limits');
       }
-      const preferred = calculator.hasAttribute('data-object-price') ? trigger.dataset.calculatorClient : undefined;
+      const preferred = trigger.dataset.calculatorClient;
+      if (trigger.hasAttribute('data-individual-advance')) calculator.setAttribute('data-individual-advance', '');
       const application = initLeasingCalculator(calculator, trigger.dataset.calcExample, preferred);
       mounted.set(slot, {calculator, application});
     }
@@ -889,15 +936,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       if (!entry) return;
       const {calculator, application} = entry;
       event.preventDefault();
-      const preferred = trigger.dataset.calculatorClient;
-      if (!calculator.hasAttribute('data-object-price') && (preferred === 'physical' || preferred === 'legal')) {
-        const client = calculator.querySelector(`input[name="client"][value="${preferred}"]`);
-        if (client && !client.checked) {
-          client.checked = true;
-          client.dispatchEvent(new Event('change', {bubbles: true}));
-        }
-      }
-
       session = {trigger, calculator, application, x: window.scrollX, y: window.scrollY};
       if (inlineCalculator) {
         const placeholder = document.createElement('div');

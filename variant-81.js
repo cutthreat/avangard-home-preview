@@ -1,8 +1,19 @@
 (() => {
   const parameters = new URLSearchParams(location.search);
-  if (parameters.get('view') === 'compare') {
-    document.querySelector('main #calculator [data-compare-toggle][aria-expanded="false"]')?.click();
+  // Reuse the mounted calculator, including any changes to the user's deal.
+  function choosePlan(root, mode) {
+    if (!root || !['compare', 'annuity', 'diff'].includes(mode)) return;
+    const compare = root.querySelector('[data-compare-toggle]');
+    if (!compare) return;
+    const expanded = compare.getAttribute('aria-expanded') === 'true';
+    if (mode === 'compare') {
+      if (!expanded) compare.click();
+      return;
+    }
+    const option = root.querySelector('input[name="result-mode"][value="' + mode + '"]');
+    if (option && (expanded || !option.checked)) option.click();
   }
+  choosePlan(document.querySelector('main #calculator'), parameters.get('view'));
   const withdrawnReference = parameters.get('preview-withdrawn');
   const relatedApartments = document.querySelector('[data-related-apartments]');
   if (withdrawnReference && relatedApartments) {
@@ -22,6 +33,14 @@
 
   const calculatorDrawer = document.getElementById('leasing-calculator-panel');
   if (calculatorDrawer) {
+    // The calculator binds its opening handler before this module.
+    document.querySelectorAll('[data-start-plan]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented && calculatorDrawer.open) {
+          choosePlan(calculatorDrawer.querySelector('.embedded-calc'), link.dataset.startPlan);
+        }
+      });
+    });
     let pressedBackdrop = false;
 
     function isCalculatorBackdrop(event) {

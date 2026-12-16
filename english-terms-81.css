@@ -29,12 +29,23 @@ html.en81-root { scroll-behavior: auto; }
 .en81-figures small { font-size: .75rem; color: #50534d; }
 .en81-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .en81-actions a:not(.button-primary), .en81-publications .en81-follow-up { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
-.en81 .button-primary { display: inline-flex; min-height: 44px; align-items: center; padding: .65rem 1.2rem; border-radius: 8px; background: var(--brand-red, #c63c29); color: #fff; font-weight: 650; text-decoration: none; }
+.en81 .button-primary { display: inline-flex; min-height: 46px; align-items: center; justify-content:center; padding: .65rem 1.2rem; border-radius: 11px; background: var(--brand-red, #c63c29); color: #fff; font-weight: 650; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
-  .en81 .button-primary:hover { background: #a93122; }
+  .en81 .button-primary:hover { background: #ad2b1e; }
 }
-.en81 .button-primary:active { background: #8f2a1e; }
-.en81 .button-primary:focus-visible { outline-color: var(--ink); }
+@media (prefers-reduced-motion:no-preference) {
+  .en81 .button-primary { transition:background-color 150ms ease-out; }
+}
+@media (max-width:490px) {
+  .en81 .en81-actions a { width:100%; text-align:center; justify-content:center; }
+  .en81 .en81-actions .button-primary { min-height:48px; }
+}
+.en81 .button-primary:active { background: #902316; transition-duration:0s; }
+.en81 .button-primary:focus-visible { outline:3px solid #2e527b; outline-offset:3px; }
+@media (forced-colors:active) {
+  .en81 .button-primary { border:1px solid ButtonText; }
+  .en81 .button-primary:focus-visible { outline-color:Highlight; }
+}
 .en81-section { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(24px, 5vw, 70px); margin-block: clamp(36px, 5vw, 72px); }
 .en81-costs, .en81-publications { display: block; }
 .en81-publications { padding-block-start: 1.25rem; border-top: 1px solid #d9d9d5; }
@@ -60,7 +71,4 @@ html.en81-root { scroll-behavior: auto; }
   .en81-footer > div { align-items: flex-start; flex-direction: column; gap: .3rem; }
 }
 
-.en81 :is(.en81-crumbs, .en81-details dt) a { display: inline-flex; align-items: center; min-height: 30px; }
-@media (max-width: 760px) {
-  .en81 :is(.en81-crumbs, .en81-details dt) a { min-height: 44px; }
-}
+.en81 :is(.en81-crumbs, .en81-details dt) a { display: inline-flex; align-items: center; min-height: 44px; }

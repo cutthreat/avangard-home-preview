@@ -30,13 +30,12 @@
     function markCurrentKit() {
       const chosen = location.hash === '#ip-kit' ? '#ip-kit' : '#company-kit';
       for (const link of documentPicker.querySelectorAll('a')) {
-        if (mobile.matches && link.hash === chosen) link.setAttribute('aria-current', 'true');
+        if (link.hash === chosen) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       }
     }
     markCurrentKit();
     window.addEventListener('hashchange', markCurrentKit);
-    mobile.addEventListener('change', markCurrentKit);
   }
 
   // Keep one copy of each block, including its links, focus order and form state.
@@ -591,20 +590,31 @@
       initializedExtras.add(details);
       const file = details.querySelector('input[type="file"]');
       const remove = details.querySelector('[data-remove-calc-attachment]');
+      const name = details.querySelector('[data-calc-file-name]');
+      const pick = details.querySelector('[data-pick-offer]');
+      const error = details.querySelector('#lc-attachment-error');
       details.hidden = false;
       file.disabled = false;
       function updateFile() {
         const attachment = file.files[0];
-        const tooLarge = attachment && attachment.size > 10 * 1024 * 1024;
+        const wrongSize = attachment && (!attachment.size || attachment.size > 10 * 1024 * 1024);
         const wrongFormat = attachment && !/\.(pdf|jpe?g|png|webp)$/i.test(attachment.name);
+        const message = wrongSize ? 'Выберите непустой файл размером до 10 МБ.'
+          : wrongFormat ? 'Выберите PDF, JPG, PNG или WebP.'
+          : attachment?.name.length > 255 ? 'Сократите имя файла до 255 символов.' : '';
         remove.hidden = !attachment;
-        file.setAttribute('aria-invalid', String(Boolean(tooLarge || wrongFormat)));
-        file.setCustomValidity(tooLarge ? 'Максимальный размер файла — 10 МБ.' :
-          wrongFormat ? 'Выберите PDF, JPG, PNG или WebP.' : '');
+        name.hidden = !attachment;
+        name.textContent = attachment ? attachment.name : '';
+        pick.textContent = attachment ? 'Заменить файл' : 'Приложить предложение';
+        file.setAttribute('aria-invalid', String(Boolean(message)));
+        file.setCustomValidity(message);
+        error.textContent = message;
       }
-      file.addEventListener('change', () => {
+      file.addEventListener('change', updateFile);
+      file.addEventListener('invalid', event => {
+        event.preventDefault();
         updateFile();
-        file.reportValidity();
+        if (file.form.querySelector(':invalid') === file) file.focus();
       });
       file.form.addEventListener('reset', () => queueMicrotask(updateFile));
       remove.addEventListener('click', () => {
@@ -662,8 +672,8 @@
   prepareCalculatorExtras(document);
   mobile.addEventListener('change', () => updateDisclosures(document));
   // The drawer mounts a calculator on demand and can reuse it on the next visit.
-  const drawerContent = calculator.querySelector('.calc-drawer-content');
-  new MutationObserver(() => {
+  const drawerContent = calculator?.querySelector('.calc-drawer-content');
+  if (drawerContent) new MutationObserver(() => {
     updateDisclosures(drawerContent);
     prepareCalculatorExtras(drawerContent);
   }).observe(drawerContent, { childList: true });
@@ -682,32 +692,21 @@
 
   if (typeof menu.showModal === 'function') {
     const close = menu.querySelector('[data-mobile-close]');
-    const filters = Array.from(menu.querySelectorAll('[data-menu-filter]'));
-    const branches = navigation.querySelectorAll('[data-menu-audience]');
-    let selectedAudience = 'all';
-    try {
-      const saved = sessionStorage.getItem('v81-menu-audience');
-      if (filters.some(button => button.dataset.menuFilter === saved)) selectedAudience = saved;
-    } catch { /* The menu also works when storage is unavailable. */ }
-
-    function filterNavigation(audience) {
-      selectedAudience = audience;
-      for (const button of filters) {
-        button.setAttribute('aria-pressed', String(button.dataset.menuFilter === audience));
-      }
-      for (const branch of branches) {
-        const group = branch.dataset.menuAudience;
-        branch.hidden = audience !== 'all' && group !== 'common' && group !== audience;
-        const disclosure = branch.querySelector('details[open]');
-        if (branch.hidden && disclosure) disclosure.open = false;
-      }
-    }
-
-    for (const button of filters) {
-      button.addEventListener('click', () => {
-        filterNavigation(button.dataset.menuFilter);
-        try { sessionStorage.setItem('v81-menu-audience', selectedAudience); }
-        catch { /* Keep the selection for this page. */ }
+    // A single tap opens the section. Keep the selected heading and first actions visible together.
+    const menuTitle = menu.querySelector('.v81-mobile-drawer-head');
+    const menuBounds = new ResizeObserver(() => {
+      if (menu.open) menu.style.setProperty('--v81-drawer-title', menuTitle.offsetHeight + 'px');
+    });
+    menuBounds.observe(menuTitle);
+    for (const item of navigation.querySelectorAll('details')) {
+      item.addEventListener('toggle', () => {
+        if (!menu.open || !item.open) return;
+        const row = item.getBoundingClientRect();
+        const top = menuTitle.getBoundingClientRect().bottom;
+        const bottom = menu.getBoundingClientRect().bottom;
+        if (row.top < top || row.top + Math.min(row.height, 282) > bottom) {
+          menu.scrollBy({top: row.top - top, behavior: 'instant'});
+        }
       });
     }
     let returnFromCalculator = false;
@@ -729,7 +728,6 @@
       if (!compactNavigation.matches || menu.open) return;
       event.preventDefault();
       menu.querySelector('[data-mobile-navigation]').append(navigation);
-      filterNavigation(selectedAudience);
       menu.showModal();
       menu.scrollTop = 0;
       trigger.setAttribute('aria-expanded', 'true');
@@ -756,7 +754,6 @@
 
     menu.addEventListener('close', () => {
       navigation.querySelectorAll('details[open]').forEach((section) => { section.open = false; });
-      for (const branch of branches) branch.hidden = false;
       header.append(navigation);
       trigger.setAttribute('aria-expanded', 'false');
       const destination = fragmentDestination;
