@@ -55,6 +55,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     term: [Number(inputs.term.number.min), Number(inputs.term.number.max), 1],
   };
   const asset = root.querySelector('#lc-asset');
+  const subjectSelect = root.querySelector('#lc-general-subject');
+  if (subjectSelect && root.dataset.subjectKind) subjectSelect.value = root.dataset.subjectKind;
   const currencies = root.querySelector('#lc-currencies');
   const currencySelect = currencies?.matches('select') ? currencies : null;
   const resultMode = compactResult?.querySelector('[data-result-mode]');
@@ -82,7 +84,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   const dateFormat = new Intl.DateTimeFormat('ru-BY', {day: '2-digit', month: '2-digit', year: 'numeric'});
   const state = {client, currency: 'BYN'};
   const individualAdvance = root.hasAttribute('data-individual-advance');
-  const priceCanBeBlank = root.hasAttribute('data-object-price') || Boolean(currencySelect && compactResult);
+  const priceCanBeBlank = Boolean(compactResult);
   const currencyNote = root.querySelector('.calc81-currency-note');
   let priceBeforeCurrencyChange;
   const enteredPrices = new Map();
@@ -111,8 +113,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   const scheduleNames = {annuity: 'Равные', diff: 'Убывающие'};
   const application = initApplication(root.querySelector('[data-application]'), selection => {
     const details = {
-      'Программа': objectContext ? subjects[program] : root.dataset.subject || subjects[program],
+      'Программа': objectContext || subjectSelect ? subjects[program] : root.dataset.subject || subjects[program],
       ...(objectContext ? {'Имущество': root.dataset.subject}
+        : subjectSelect ? {'Имущество': subjectSelect.selectedOptions[0].textContent}
         : asset ? {'Имущество': asset.selectedOptions[0].textContent}
         : state.example ? {'Имущество': state.example.label} : {}),
       'Клиент': state.client === 'physical' ? 'Физическое лицо' : 'Юридическое лицо или ИП',
@@ -144,12 +147,29 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       'Выкуп': money(result.buyout, 2)
     };
   }, () => {
-    if (targetDraft) {
-      closeTargetEditor(true);
-      render();
+    if (state.price === null) {
+      root.removeAttribute('data-mobile-result');
+      showMissingPrice();
+      return false;
     }
+    keepShownCalculation();
     return true;
   }, compactResult && renderRequestReview);
+
+  function showMissingPrice() {
+    const {number: field, feedback} = inputs.price;
+    feedback.textContent = 'Укажите стоимость в ' + state.currency + '.';
+    field.setAttribute('aria-invalid', 'true');
+    field.focus({preventScroll: true});
+    field.scrollIntoView({block: 'center'});
+  }
+
+  function keepShownCalculation() {
+    if (!targetDraft) return;
+    if (state.advance !== targetDraft.advance || state.term !== targetDraft.term) confirmedTarget = undefined;
+    closeTargetEditor(false);
+    render();
+  }
 
   function renderRequestReview(form, selection, details) {
     const individual = !result;
@@ -259,7 +279,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     const buyout = firstDeal ? 1.2 : cents(price / 100);
     const base = cents(price - deposit - buyout);
     const housing = residential || (program === 'general' &&
-      ['home-flat', 'home-house', 'corp-housing'].includes(parameters.example?.category));
+      subjectSelect?.value === 'housing');
     const vatRate = client === 'legal' && !housing ? 0.2 : 0;
     const rateKey = client === 'physical' ? client : currency;
     const [shortRate, longRate] = leasebackRates[rateKey];
@@ -391,7 +411,14 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     root.querySelectorAll('[data-result-unit]').forEach(field => { field.textContent = state.currency; });
     root.querySelectorAll('[data-result-caption]').forEach(field => { field.textContent = caption; });
     const liveResult = compactResult.querySelector('[data-result-live]');
-    const announcement = caption + ' ' + payment;
+    const mobileSubject = compactResult.querySelector('[data-mobile-subject]');
+    if (subjectSelect && mobileSubject) {
+      mobileSubject.textContent = subjectSelect.selectedOptions[0].textContent + ' · ' + money(state.price);
+    }
+    const announcement = comparison?.hidden === false
+      ? 'Первый платёж. Равные: ' + money(result.plans.annuity.first, 2)
+        + '. Убывающие: ' + money(result.plans.diff.first, 2)
+      : caption + ' ' + payment;
     if (liveResult && liveResult.textContent !== announcement) liveResult.textContent = announcement;
     const finalPayment = compactResult.querySelector('[data-result-last]');
     finalPayment.hidden = mode !== 'diff';
@@ -433,7 +460,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       if (!targetDraft.edited) targetField.value = decimal.format(savedAmount ?? plan.first);
       if (targetField.getAttribute('aria-invalid') !== 'true') {
         const draftAmount = targetDraft.edited ? readTargetAmount() : savedAmount;
-        targetMessage.textContent = draftAmount === undefined ? 'Аванс и срок можно изменить вручную.'
+        const [minAdvance, maxAdvance] = inputLimits().advance;
+        const [minTerm, maxTerm] = inputLimits().term;
+        const hint = minTerm === maxTerm ? 'Измените аванс. Срок программы — ' + minTerm + ' мес.'
+          : minAdvance === maxAdvance ? 'Измените срок. Аванс программы — ' + minAdvance + '%.'
+          : 'Аванс и срок можно изменить вручную.';
+        targetMessage.textContent = draftAmount === undefined ? hint
           : describeTargetDifference(cents(plan.first - draftAmount));
       }
     }
@@ -461,7 +493,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     const plan = result.plans[mode];
     const summary = dialog.querySelector('#lc-schedule-summary');
     if (compactSchedule) {
-      summary.textContent = state.term + ' мес. · Суммы в ' + state.currency;
+      const subject = subjectSelect ? subjectSelect.selectedOptions[0].textContent + ' · ' : '';
+      summary.textContent = subject + state.term + ' мес. · Суммы в ' + state.currency;
       dialog.querySelector('[data-apply-schedule]').textContent = requestMode(mode) === 'both'
         ? 'Оставить заявку с двумя графиками' : 'Оставить заявку с графиком';
       const metrics = {
@@ -505,11 +538,15 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
 
   function render() {
     if (priceLocked && !canEditTarget()) {
-      if (targetDraft) closeTargetEditor(true);
-      priceLocked = false;
+      if (targetDraft && (selectedResultMode() !== 'annuity' || comparison?.hidden === false)) {
+        closeTargetEditor(false);
+        confirmedTarget = undefined;
+      }
+      if (!targetDraft) priceLocked = false;
     }
     syncInputs();
     const missingPrice = priceCanBeBlank && state.price === null;
+    if (!missingPrice) inputs.price.number.removeAttribute('aria-invalid');
     if (formattedPrice) formattedPrice.textContent = missingPrice ? '' : number.format(state.price);
     if (priceCanBeBlank) {
       root.toggleAttribute('data-object-price-missing', missingPrice);
@@ -587,6 +624,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
 
   function resetCurrency() {
     state.currency = 'BYN';
+    priceBeforeCurrencyChange = undefined;
     if (currencySelect) currencySelect.value = 'BYN';
     const byn = root.querySelector('input[name="currency"][value="BYN"]');
     if (byn) byn.checked = true;
@@ -606,7 +644,11 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
 
   function setInput(name, value) {
     if (!targetDraft && value !== state[name]) confirmedTarget = undefined;
-    if (name === 'price' && value !== null) priceBeforeCurrencyChange = undefined;
+    if (name === 'price') {
+      priceBeforeCurrencyChange = undefined;
+      if (value === null) enteredPrices.delete(state.currency);
+      else inputs.price.number.removeAttribute('aria-invalid');
+    }
     if (objectContext && name === 'price' && value !== state.price) objectPriceOrigin = undefined;
     state[name] = value;
     render();
@@ -631,8 +673,13 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       }
       const value = field.number.valueAsNumber;
       const rounded = Math.round(value);
-      if (Number.isSafeInteger(rounded)) setInput(name, rounded);
-      else render();
+      if (Number.isSafeInteger(rounded)) {
+        if (targetDraft && name === 'advance' && individualAdvance && rounded < inputLimits().advance[0]) {
+          closeTargetEditor(false);
+          confirmedTarget = undefined;
+        }
+        setInput(name, rounded);
+      } else render();
       if (!Number.isSafeInteger(rounded)) {
         field.feedback.textContent = 'Введите число. Для расчёта сохранено ' +
           number.format(state[name]) + ' ' + field.unit.textContent + '.';
@@ -651,6 +698,13 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     render();
   });
   asset?.addEventListener('change', render);
+  subjectSelect?.addEventListener('change', () => {
+    keepShownCalculation();
+    priceLocked = false;
+    confirmedTarget = undefined;
+    state.example = undefined;
+    render();
+  });
   for (const checkbox of root.querySelectorAll('input[name="client"],input[name="currency"]')) {
     checkbox.checked = state[checkbox.name] === checkbox.value;
     checkbox.addEventListener('change', () => {
@@ -751,9 +805,10 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       finishTarget(false);
     });
     targetPanel.querySelector('[data-target-cancel]').addEventListener('click', () => finishTarget(true));
-    targetPanel.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
+    root.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !targetDraft || event.defaultPrevented) return;
       event.preventDefault();
+      event.stopPropagation();
       finishTarget(true);
     });
     if (priceConfirm) {
@@ -794,6 +849,14 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   function applyExample([label, price, advance, term, mode, category], index) {
     if (asset && program === 'general') asset.value = generalAssets[index];
     if (category) state.example = {category, label};
+    if (subjectSelect) {
+      const byCategory = {
+        car: 'auto', cars: 'auto', commercial: 'transport', cargo: 'transport', special: 'transport',
+        'home-flat': 'housing', 'home-house': 'housing', 'corp-housing': 'housing',
+        estate: 'realty', 'personal-estate': 'realty', equipment: 'equipment', production: 'equipment', climate: 'equipment',
+      };
+      subjectSelect.value = byCategory[category] || ['auto', 'equipment', 'housing', 'auto'][index] || 'auto';
+    }
     if (mode && resultMode) resultMode.querySelector(`input[value="${mode}"]`).checked = true;
     resetCurrency();
     if (objectContext) objectPriceOrigin = 'example';
@@ -821,10 +884,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   for (const button of root.querySelectorAll('[data-schedule]')) {
     button.addEventListener('click', () => {
       if (!result) return;
-      if (targetDraft) {
-        closeTargetEditor(true);
-        render();
-      }
+      keepShownCalculation();
       opener = button;
       scheduleMode.querySelector(`input[value="${button.dataset.schedule}"]`).checked = true;
       renderSchedule();
@@ -875,7 +935,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     programmeRequest.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      inlineCalculator.setAttribute('data-mobile-result', '');
+      const price = inlineCalculator.querySelector('#lc-price');
+      if (price.value !== '') inlineCalculator.setAttribute('data-mobile-result', '');
       inlineApplication.open();
     });
   }
@@ -906,6 +967,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       calculator.removeAttribute('id');
       if (subject) {
         calculator.dataset.subject = subject;
+        if (trigger.dataset.calcKind) calculator.dataset.subjectKind = trigger.dataset.calcKind;
         if (!calculator.classList.contains('calc81')) {
           calculator.querySelector('#lc-heading').textContent = 'Расчёт платежей · ' + subject;
         }

@@ -527,3 +527,91 @@ html:has(.v81-programme :is(#conditions-section, #steps-section):target) { scrol
   .v81 .v81-first-steps article { position: relative; padding-inline-start: 48px; }
   .v81 .v81-first-steps article .v81-first-step-number { position: absolute; inset: 0 auto auto 0; }
 }
+
+.v81 .v81-payment-hero .v81-pay-shortcuts {
+  display: block;
+  align-self: start;
+}
+.v81 .v81-payment-hero .v81-pay-codes {
+  padding: 16px 20px 8px;
+  border-radius: 12px;
+  background: var(--canvas);
+}
+.v81 .v81-payment-hero .v81-pay-codes h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+.v81 .v81-payment-hero .v81-pay-codes ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.v81 .v81-payment-hero .v81-pay-codes li + li {
+  border-top: var(--av-rule);
+}
+.v81 .v81-payment-hero .v81-pay-codes a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 12px;
+}
+.v81 .v81-payment-hero nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 6px;
+}
+.v81 .v81-payment-hero nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 761px) {
+  .v81 .v81-excavator-hero > .v81-media {
+    align-self: center;
+    min-height: 0;
+  }
+  .v81 .v81-excavator-hero .v81-media img {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+}
+.v81 .v81-excavator-contact {
+  padding: clamp(18px, 3.5vw, 36px);
+  border-radius: 14px;
+  background: var(--canvas);
+}
+.v81 .v81-excavator-contact > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px 32px;
+  align-items: start;
+}
+.v81 .v81-excavator-contact .button-primary {
+  justify-self: start;
+}
+.v81 .v81-excavator-phones :is(a, summary) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.v81 .v81-excavator-phones details > summary {
+  display: list-item;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.v81 .v81-article .v81-excavator-options a[href^="tel:"] {
+  display: flex;
+  width: fit-content;
+  white-space: nowrap;
+}
+.v81 .v81-excavator-options > div > div + div {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .v81 .v81-excavator-contact > div { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .v81 .v81-excavator-contact .button-primary { justify-self: stretch; }
+}

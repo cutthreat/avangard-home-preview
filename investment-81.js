@@ -141,6 +141,13 @@ if (issueFilter) {
     more.textContent = expanded ? 'Свернуть список' : moreLabel;
     more.setAttribute('aria-expanded', String(expanded));
     missing.hidden = !query || matches.length > 0;
+    // The sample belongs to a specific issue, while the filter only finds rows.
+    const filterActive = Boolean(query);
+    const example = document.getElementById('income-calculator');
+    if (example) example.hidden = filterActive;
+    for (const link of document.querySelectorAll('a[href="#income-calculator"]')) {
+      link.hidden = filterActive;
+    }
     status.textContent = !query ? '' : matches.length
       ? 'Найдено выпусков — ' + matches.length : 'В этом списке такого выпуска нет.';
   }

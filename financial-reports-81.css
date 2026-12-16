@@ -94,3 +94,9 @@
   .fr81-help, .fr81-source { padding: .8rem .85rem; }
 }
 
+
+.v81 .fr81-date strong small {
+  font-size: .68em;
+  font-weight: 500;
+  white-space: nowrap;
+}

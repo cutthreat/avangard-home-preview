@@ -1,6 +1,8 @@
 (() => {
   const page = document.querySelector('.lp81') || document.querySelector('[data-lp81-application]')?.closest('main');
   if (!page) return;
+  const offline = document.querySelector('meta[name="av-offline-root"]') || location.protocol === 'file:';
+  const phoneOnly = offline && page.querySelector('[data-lp81-application] input[name="attachment"]');
 
   function focusSection(target) {
     const heading = document.getElementById(target.getAttribute('aria-labelledby')) ||
@@ -21,11 +23,13 @@
     const application = nav.querySelector('ul a[href="#contact"]');
     const destination = application && sections.get(application);
     let shortcut;
+    const contactLabel = phoneOnly ? 'Связаться' : 'К заявке';
+    if (phoneOnly && application) application.textContent = 'Связаться';
     if (destination?.querySelector('form') && page.classList.contains('lp81')) {
       shortcut = application.cloneNode(true);
       shortcut.className = 'lp81-shortcut';
       shortcut.removeAttribute('aria-current');
-      shortcut.textContent = 'К заявке';
+      shortcut.textContent = contactLabel;
       application.closest('li').classList.add('lp81-application-item');
       nav.append(shortcut);
     }
@@ -49,7 +53,7 @@
         const atForm = visible === application || formTop <= Math.max(readingLine, innerHeight * .43);
         const next = atForm ? '#main' : '#contact';
         if (shortcut.hash !== next) {
-          shortcut.textContent = atForm ? 'К началу' : 'К заявке';
+          shortcut.textContent = atForm ? 'К началу' : contactLabel;
           shortcut.setAttribute('href', next);
         }
       }
@@ -159,16 +163,34 @@
   if (attachment) {
     const canUpload = Boolean(document.querySelector('meta[name="av-demo-attachments"][content="supported"]'));
     const upload = attachment.closest('.lp81-upload');
-    const help = upload.querySelector('#lp81-proposal-help');
     const error = upload.querySelector('#lp81-proposal-error');
     const remove = upload.querySelector('[data-lp81-remove-file]');
     const fileName = upload.querySelector('[data-lp81-file-name]');
     attachment.disabled = !canUpload;
+    if (offline) {
+      const inquiry = container.closest('.lp81-inquiry');
+      const intro = inquiry.querySelector('.lp81-inquiry-intro');
+      intro.querySelector('h2').textContent = 'Обсудить предложение';
+      const note = intro.querySelector('p');
+      note.textContent = 'Подготовьте ссылку, цену или файл предложения. По телефону подскажем, как его передать.';
+      intro.querySelectorAll('a[href^="tel:"]:not(details a)').forEach(link => { link.hidden = true; });
+      const hotline = document.createElement('a');
+      hotline.href = 'tel:+375173710000';
+      hotline.className = 'button-primary';
+      hotline.textContent = 'Позвонить +375 17 371-00-00';
+      container.replaceChildren(hotline);
+      for (const trigger of page.querySelectorAll('a[href="#lease-offer"], a[href="#lp81-offer-url"]')) {
+        trigger.href = '#contact';
+        trigger.textContent = 'Обсудить предложение';
+      }
+      if (['#lease-offer', '#lp81-offer-url'].includes(location.hash)) location.replace('#contact');
+      return;
+    }
     if (!canUpload) {
-      help.textContent = 'Прикрепление файла недоступно. Можно указать ссылку на предложение.';
-      const optionalAttachment = upload.closest('[data-optional-attachment]');
-      if (optionalAttachment) optionalAttachment.hidden = true;
-      for (const trigger of document.querySelectorAll('a[href="#lease-offer"]')) {
+      (upload.closest('[data-optional-attachment]') || upload).hidden = true;
+      const intro = container.closest('.lp81-inquiry')?.querySelector('.lp81-inquiry-intro > p');
+      if (intro) intro.textContent = 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
+      for (const trigger of page.querySelectorAll('a[href="#lease-offer"]')) {
         trigger.href = '#lp81-offer-url';
         trigger.textContent = 'Передать ссылку на предложение';
       }

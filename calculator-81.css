@@ -214,7 +214,12 @@
   cursor: pointer;
 }
 .v81 .calc81 #lc-currencies:not([hidden]) ~ [data-unit="price"] { display: none; }
-.v81 .calc81 .lc-input input[type="range"]:not([hidden]) { display: block; height: 22px; margin: 0; cursor: ew-resize; }
+.v81 .calc81 .lc-input input[type="range"]:not([hidden]) {
+  display: block;
+  height: 22px;
+  margin: 6px 0;
+  cursor: ew-resize;
+}
 .v81 .calc81 .lc-input small { font-size: .75rem; line-height: 1.4; }
 .v81 .calc81 .lc-input :is(.calc81-currency-note, .calc81-price-policy) { margin: 3px 0 0; color: var(--muted); font-size: .75rem; }
 .v81 .calc81 .lc-input:has(#lc-price[readonly]) .calc81-currency-note,
@@ -1014,5 +1019,40 @@
     padding: 0;
     margin-block-start: 12px;
     background: none;
+  }
+}
+
+.v81 .calc81-subject {
+  display: grid;
+  gap: 5px;
+  margin-block: 0 14px;
+  font-weight: 600;
+}
+.v81 .calc81-subject select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--av-field-border);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+.v81 .calc81 [data-range]:focus-visible {
+  outline-offset: 0;
+}
+.v81 .income81-directory-head a[hidden],
+.v81 .v81-mobile-dock a[hidden] {
+  display: none;
+}
+
+.v81 .calc81-mobile-subject { display: none; }
+@media (max-width: 760px) {
+  .v81 .calc81[data-mobile-result] .calc81-mobile-subject:not(:empty) {
+    display: block;
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: .875rem;
   }
 }

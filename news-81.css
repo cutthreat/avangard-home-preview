@@ -182,3 +182,13 @@
 .v81 .news-find:not([hidden]) { display: grid; gap: 4px; }
 .v81 .news-find > span { font-size: .875rem; font-weight: var(--av-weight-label); }
 .v81 .news-find small { font-size: .75rem; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .v81 .news-filters {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 4px;
+  }
+  .v81 .news-filters button { grid-column: span 2; }
+  .v81 .news-filters button:nth-child(n + 4) { grid-column: span 3; }
+}

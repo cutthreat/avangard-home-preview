@@ -1075,7 +1075,9 @@
   .ld81-gallery .ld81-gallery-family > .v81-media { aspect-ratio: 16 / 9; }
 }
 .ld81 .lp81-examples > .text-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
-.ld81 #lp81-offer-url { scroll-margin-top: calc(var(--lp81-anchor-offset) + 48px); }
+.v81 .lp81-inquiry #lp81-offer-url {
+  scroll-margin-top: calc(var(--lp81-anchor-offset, 76px) + 48px);
+}
 @media (min-width: 1024px) {
   .ld81 .lp81-process ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ld81 .lp81-process h3 { overflow-wrap: break-word; }
