@@ -569,8 +569,6 @@
         const visible = !table.hidden;
         summary.hidden = !visible;
         single.hidden = visible;
-        const action = visible ? 'Сравнение' : 'Сравнить';
-        if (compareLabel.textContent !== action) compareLabel.textContent = action;
         const toggle = compareLabel.closest('button');
         toggle.setAttribute('aria-label', visible ? 'Сравнение платежей, свернуть' : 'Сравнить расчёты');
         if (!visible) return;

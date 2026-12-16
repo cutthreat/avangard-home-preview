@@ -2,7 +2,6 @@
   --lc-accent: var(--ink);
   --calc81-positive: #176346;
   --calc81-positive-bg: #edf6ef;
-  --calc81-cancel-bg: #fbefec;
 }
 .v81 .v81-calc-hero h1 { font-size: clamp(2rem, 3.9vw, 3.625rem); }
 .v81 .v81-calc-hero .v81-lead { max-width: 70ch; }
@@ -332,7 +331,7 @@
 .v81 .calc81 .calc81-amount-value strong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .38em; font-size: clamp(1.65rem, 3.1vw, 2.625rem); }
 .v81 .calc81 .calc81-amount-value [data-result-unit] { font-size: .45em; letter-spacing: 0; font-weight: var(--av-weight-label); }
 .v81 .calc81 .calc81-target > label { font-size: .875rem; font-weight: var(--av-weight-label); }
-.v81 .calc81 .calc81-target-entry { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 44px); gap: 6px; margin-top: 6px; }
+.v81 .calc81 .calc81-target-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 6px; margin-top: 6px; }
 .v81 .calc81 .calc81-target-entry input { font-size: clamp(1.35rem, 2.45vw, 1.875rem); font-variant-numeric: tabular-nums; }
 .v81 .calc81 .calc81-target-entry .calc81-target-action {
   display: grid;
@@ -342,14 +341,15 @@
   padding: 0;
 }
 .v81 .calc81 .calc81-target-entry button[type="submit"] {
+  padding-inline: 10px;
   color: var(--calc81-positive);
   border-color: var(--calc81-positive);
   background: var(--calc81-positive-bg);
+  font-size: .8125rem;
 }
 .v81 .calc81 .calc81-target-entry [data-target-cancel] {
-  color: var(--av-error);
-  border-color: var(--av-error);
-  background: var(--calc81-cancel-bg);
+  color: var(--ink);
+  background: var(--paper);
 }
 .v81 .calc81 .calc81-target-action svg {
   width: 20px;
@@ -360,11 +360,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.v81 .calc81 .calc81-target-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; margin: 10px 0 0; font-size: .875rem; color: var(--muted); }
-.v81 .calc81 .calc81-target-result strong { font-size: .9375rem; letter-spacing: 0; font-weight: var(--av-weight-label); }
 .v81 .calc81 #lc-target-message { margin: 7px 0 0; color: var(--muted); font-size: .8125rem; }
-.v81 .calc81 .calc81-target-feedback { margin: 0 0 10px; color: var(--ink); font-size: .8125rem; }
-.v81 .calc81 .calc81-target-feedback:empty { display: none; }
+.v81 .calc81 .calc81-advance-percent { margin-inline-start: .2em; color: var(--muted); white-space: nowrap; }
 .v81 .calc81 .calc81-target:has([aria-invalid="true"]) #lc-target-message { color: var(--av-error); }
 .v81 .calc81 .lc-value input[readonly] { cursor: default; }
 .v81 .calc81 .lc-value #lc-price[readonly] { cursor: not-allowed; }
@@ -586,9 +583,7 @@
   .v81 .calc81 .calc81-layout { grid-template-columns: minmax(0, 1fr); }
   .v81 .calc81[data-object-price-missing] :is(.lc-output, .calc81-mobile-payment) { display: none; }
   .v81 .calc81 .calc81-mobile-payment {
-    position: sticky;
-    top: 62px;
-    z-index: 4;
+    position: static;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -602,7 +597,6 @@
   .v81 .calc81 .lc-scenarios { margin-bottom: 10px; }
   .v81 .calc81 .calc81-controls:not(:first-child) { min-width: 0; }
   .v81 .calc81 .calc81-layout:has(.lc-scenarios) { row-gap: 8px; }
-  .v81 .calc-drawer .calc81 .calc81-mobile-payment { top: 0; }
   .v81 .calc81 .calc81-mobile-payment :is([data-result-caption], .calc81-estimate-label) { display: block; color: var(--muted); font-size: .75rem; }
   .v81 .calc81 .calc81-mobile-payment strong { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
   .v81 .calc81 .calc81-mobile-payment .calc81-mobile-individual,
@@ -647,7 +641,6 @@
   .v81 .calc81 .calc81-schedule-toggle { margin-top: 3px; }
   .v81 .calc81 .calc81-comparison { font-size: .75rem; }
   .v81 .calc81 .calc81-amount strong { font-size: clamp(1.65rem, 7.3vw, 2.75rem); }
-  .v81 .calc81 .calc81-target-result strong { font-size: .9375rem; }
   .v81 .calc81[data-mobile-result] :is(.calc81-controls, .calc81-mobile-payment) { display: none; }
   .v81 .calc81[data-mobile-result] #lc-payment-results { scroll-margin-top: 76px; }
   .v81 .calc-drawer .calc81[data-mobile-result] #lc-payment-results { scroll-margin-top: 12px; }

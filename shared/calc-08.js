@@ -68,7 +68,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   const readonlyPayment = compactResult?.querySelector('[data-result-readonly]');
   const targetField = targetPanel?.querySelector('#lc-target-value');
   const targetMessage = targetPanel?.querySelector('#lc-target-message');
-  const targetFeedback = compactResult?.querySelector('[data-target-feedback]');
   const priceUnlock = root.querySelector('[data-price-unlock]');
   const priceConfirm = root.querySelector('#lc-price-confirm');
   const formattedPrice = root.querySelector('[data-formatted-price]');
@@ -357,7 +356,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
         }
       }
     }
-    return best || minimum;
+    return {match: best, minimum: minimum.payment};
   }
 
   function readTargetAmount() {
@@ -388,11 +387,16 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     closeTargetEditor(restore);
     render();
     targetOpen.focus({preventScroll: true});
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      compactResult.querySelector('#lc-payment-results').scrollIntoView({block: 'start'});
+    }
   }
 
-  function describeTargetDifference(difference) {
-    if (difference === 0) return 'Платёж совпадает с целью.';
-    return 'Платёж ' + (difference > 0 ? 'выше' : 'ниже') + ' цели на ' + money(Math.abs(difference), 2) + '.';
+  function targetHint() {
+    const {advance: [minAdvance, maxAdvance], term: [minTerm, maxTerm]} = inputLimits();
+    if (minTerm === maxTerm) return 'Подберём аванс. Срок — ' + minTerm + ' мес.';
+    if (minAdvance === maxAdvance) return 'Подберём срок. Аванс — ' + minAdvance + '%.';
+    return 'Подберём аванс и срок. Стоимость имущества зафиксирована.';
   }
 
   function paymentDate(offset) {
@@ -424,6 +428,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     finalPayment.hidden = mode !== 'diff';
     finalPayment.querySelector('dd').textContent = money(plan.last, 2);
     compactResult.querySelector('[data-result-deposit]').textContent = money(result.deposit, 2);
+    compactResult.querySelector('[data-result-advance]').textContent = state.advance + '%';
+    compactResult.querySelector('[data-result-term]').textContent = state.term + ' мес.';
     compactResult.querySelector('[data-result-total]').textContent = money(plan.total[0], 2);
     const vatRow = compactResult.querySelector('.calc81-summary [data-vat-breakdown]');
     vatRow.hidden = false;
@@ -444,7 +450,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     const comparing = comparison?.hidden === false;
     const editable = canEditTarget();
     const savedAmount = editable ? confirmedTarget : undefined;
-    const differenceToSaved = savedAmount === undefined ? 0 : cents(plan.first - savedAmount);
     targetOpen.hidden = choosingTarget || !editable;
     targetOpen.setAttribute('aria-expanded', String(choosingTarget));
     readonlyPayment.hidden = choosingTarget || editable || comparing;
@@ -452,21 +457,11 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     const heading = compactResult.querySelector('#lc-payment-results');
     const headingText = comparing ? 'Сравнение платежей' : 'Платежи по лизингу';
     if (heading.textContent !== headingText) heading.textContent = headingText;
-    targetFeedback.textContent = !choosingTarget && differenceToSaved
-      ? 'Цель ' + money(savedAmount, 2) + '. ' + describeTargetDifference(differenceToSaved)
-      : '';
     if (choosingTarget) {
-      targetPanel.querySelector('[data-target-result]').textContent = payment;
       if (!targetDraft.edited) targetField.value = decimal.format(savedAmount ?? plan.first);
       if (targetField.getAttribute('aria-invalid') !== 'true') {
-        const draftAmount = targetDraft.edited ? readTargetAmount() : savedAmount;
-        const [minAdvance, maxAdvance] = inputLimits().advance;
-        const [minTerm, maxTerm] = inputLimits().term;
-        const hint = minTerm === maxTerm ? 'Измените аванс. Срок программы — ' + minTerm + ' мес.'
-          : minAdvance === maxAdvance ? 'Измените срок. Аванс программы — ' + minAdvance + '%.'
-          : 'Аванс и срок можно изменить вручную.';
-        targetMessage.textContent = draftAmount === undefined ? hint
-          : describeTargetDifference(cents(plan.first - draftAmount));
+        const hint = targetHint();
+        if (targetMessage.textContent !== hint) targetMessage.textContent = hint;
       }
     }
     if (comparing) {
@@ -794,13 +789,21 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
         const amount = readTargetAmount();
         if (amount === undefined) {
           targetField.setAttribute('aria-invalid', 'true');
-          targetMessage.textContent = 'Введите сумму больше нуля, например 4 000,00.';
+          targetMessage.textContent = 'Введите платёж больше нуля.';
           targetField.focus();
           return;
         }
-        const {advance, term} = chooseParameters(amount);
-        Object.assign(state, {advance, term});
+        const {match, minimum} = chooseParameters(amount);
+        if (!match) {
+          targetField.setAttribute('aria-invalid', 'true');
+          targetMessage.textContent = 'Минимальный платёж при этой стоимости — ' + money(minimum, 2) + '.';
+          targetField.focus();
+          return;
+        }
+        Object.assign(state, {advance: match.advance, term: match.term});
         confirmedTarget = amount;
+      } else if (state.advance !== targetDraft.advance || state.term !== targetDraft.term) {
+        confirmedTarget = undefined;
       }
       finishTarget(false);
     });

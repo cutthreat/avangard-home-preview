@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="ru"><head><meta name="av-offline-root" content="/avangard-home-preview/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="av-prototype-version" content="8.1-20261216.5">
+<meta name="av-prototype-version" content="8.1-20261216.6">
 <meta name="av-source-url" content="https://avangard.by/home/aboutleasing/attention/">
 <title>Лизинг и право · АВАНГАРД ЛИЗИНГ</title>
 <link rel="stylesheet" href="/avangard-home-preview/assets/fonts.css?v=d91a00a547f1">
 <link rel="stylesheet" href="/avangard-home-preview/shared/bootstrap.css?v=d85327d99c7a"><link rel="stylesheet" href="/avangard-home-preview/shared/site.css?v=ce61cba17d30"><link rel="stylesheet" href="/avangard-home-preview/shared/selected.css?v=af6fc937c04c"><link rel="stylesheet" href="/avangard-home-preview/shared/journey-08.css?v=77bd72ee3e0f"><link rel="stylesheet" href="/avangard-home-preview/shared/calc-08.css?v=4f82ae6da791"><link rel="stylesheet" href="/avangard-home-preview/shared/brand.css?v=e7c9752e85fb"><link rel="stylesheet" href="/avangard-home-preview/shared/search-08.css?v=e5966e08ceed"><link rel="stylesheet" href="/avangard-home-preview/shared/design-08.css?v=a191ee0a6471"><link rel="stylesheet" href="/avangard-home-preview/shared/av-system.css?v=2000667c71cb"><link rel="stylesheet" href="/avangard-home-preview/shared/global-v2.css?v=beda41728030"><link rel="stylesheet" href="/avangard-home-preview/variant-81.css?v=aa3907a9ae5d">
-<link rel="stylesheet" href="/avangard-home-preview/mobile-81.css?v=14170b244a74"><link rel="stylesheet" href="/avangard-home-preview/calculator-81.css?v=8157207a75af">
+<link rel="stylesheet" href="/avangard-home-preview/mobile-81.css?v=14170b244a74"><link rel="stylesheet" href="/avangard-home-preview/calculator-81.css?v=55f3dc7c7941">
 <link rel="stylesheet" href="/avangard-home-preview/interactions-81.css?v=8771472c533a"><link rel="stylesheet" href="/avangard-home-preview/experience-81.css?v=deee01668fc4">
-<script defer src="/avangard-home-preview/shared/selected.js?v=4f80762ed0bf"></script><script defer src="/avangard-home-preview/shared/application.js?v=a13a0b0a75c5"></script><script defer src="/avangard-home-preview/shared/calc-08.js?v=832902ee5505"></script><script defer src="/avangard-home-preview/search-81.js?v=a622cbfc1845"></script>
-<script defer src="/avangard-home-preview/variant-81.js?v=efa842681dcc"></script><script defer src="/avangard-home-preview/mobile-81.js?v=83d364fe62fb"></script>
+<script defer src="/avangard-home-preview/shared/selected.js?v=4f80762ed0bf"></script><script defer src="/avangard-home-preview/shared/application.js?v=a13a0b0a75c5"></script><script defer src="/avangard-home-preview/shared/calc-08.js?v=ffbe0167d28c"></script><script defer src="/avangard-home-preview/search-81.js?v=a622cbfc1845"></script>
+<script defer src="/avangard-home-preview/variant-81.js?v=efa842681dcc"></script><script defer src="/avangard-home-preview/mobile-81.js?v=8d8d30b50346"></script>
 <script defer src="/avangard-home-preview/inquiry-81.js?v=f972935a27a8"></script><script defer src="/avangard-home-preview/experience-81.js?v=dcea71e8c452"></script></head>
 <body class="variant v08 av-brand v08-refined v81"><a class="skip" href="#main">К содержанию</a>
 <header class="site-header selected-header v81-header">
@@ -265,7 +265,7 @@
 <legend class="visually-hidden">Вид платежей</legend>
 <label><input checked="" name="result-mode" type="radio" value="annuity"/><span>Равные</span></label>
 <button aria-controls="lc-comparison" aria-expanded="false" aria-label="Сравнить расчёты" class="calc81-compare-button" data-compare-toggle="" title="Сравнить расчёты" type="button">
-<span class="calc81-compare-label">Сравнить</span>
+<span class="calc81-compare-label">2 графика</span>
 </button>
 <label><input name="result-mode" type="radio" value="diff"/><span>Убывающие</span></label>
 </fieldset>
@@ -282,19 +282,15 @@
 <label for="lc-target-value">Желаемый ежемесячный платёж</label>
 <div class="calc81-target-entry">
 <div class="lc-value"><input aria-describedby="lc-target-currency lc-target-message" autocomplete="off" id="lc-target-value" inputmode="decimal" required="" type="text"/><span data-result-unit="" id="lc-target-currency">BYN</span></div>
-<button aria-label="Подобрать и сохранить платёж" class="button-secondary calc81-target-action" title="Подобрать и сохранить платёж" type="submit">
-<svg aria-hidden="true" focusable="false" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
-</button>
+<button class="button-secondary calc81-target-action" type="submit">Подобрать</button>
 <button aria-label="Отменить подбор" class="button-secondary calc81-target-action" data-target-cancel="" title="Отменить подбор" type="button">
 <svg aria-hidden="true" focusable="false" viewbox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"></path></svg>
 </button>
 </div>
-<p class="calc81-target-result"><span>По расчёту</span><strong data-target-result="">—</strong></p>
-<p id="lc-target-message" role="status">Аванс и срок можно изменить вручную.</p>
+<p id="lc-target-message" role="status"></p>
 </form>
 </div>
 <p class="visually-hidden" data-result-live="" role="status"></p>
-<p class="calc81-target-feedback" data-target-feedback="" role="status"></p>
 <table aria-labelledby="lc-payment-results" class="calc81-comparison" hidden="" id="lc-comparison" role="table">
 <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Суммы в <span data-compare-currency="">BYN</span></th>
 <th role="columnheader" scope="col">Равные</th><th role="columnheader" scope="col">Убывающие</th></tr></thead>
@@ -302,7 +298,8 @@
 </table>
 <dl class="calc81-summary">
 <div data-result-last="" hidden=""><dt>Последний платёж</dt><dd>—</dd></div>
-<div><dt>Аванс</dt><dd data-result-deposit="">—</dd></div>
+<div><dt>Аванс <span class="calc81-advance-percent" data-result-advance=""></span></dt><dd data-result-deposit="">—</dd></div>
+<div><dt>Срок</dt><dd data-result-term="">—</dd></div>
 <div><dt>Выкупной платёж</dt><dd id="lc-buyout">—</dd></div>
 <div class="calc81-total"><dt>Всего с авансом и выкупом</dt><dd data-result-total="">—</dd></div>
 <div data-vat-breakdown="" hidden=""><dt>НДС в вознаграждении</dt><dd>—</dd></div>
@@ -476,7 +473,7 @@
 <legend class="visually-hidden">Вид платежей</legend>
 <label><input checked="" name="result-mode" type="radio" value="annuity"/><span>Равные</span></label>
 <button aria-controls="lc-comparison" aria-expanded="false" aria-label="Сравнить расчёты" class="calc81-compare-button" data-compare-toggle="" title="Сравнить расчёты" type="button">
-<span class="calc81-compare-label">Сравнить</span>
+<span class="calc81-compare-label">2 графика</span>
 </button>
 <label><input name="result-mode" type="radio" value="diff"/><span>Убывающие</span></label>
 </fieldset>
@@ -493,19 +490,15 @@
 <label for="lc-target-value">Желаемый ежемесячный платёж</label>
 <div class="calc81-target-entry">
 <div class="lc-value"><input aria-describedby="lc-target-currency lc-target-message" autocomplete="off" id="lc-target-value" inputmode="decimal" required="" type="text"/><span data-result-unit="" id="lc-target-currency">BYN</span></div>
-<button aria-label="Подобрать и сохранить платёж" class="button-secondary calc81-target-action" title="Подобрать и сохранить платёж" type="submit">
-<svg aria-hidden="true" focusable="false" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
-</button>
+<button class="button-secondary calc81-target-action" type="submit">Подобрать</button>
 <button aria-label="Отменить подбор" class="button-secondary calc81-target-action" data-target-cancel="" title="Отменить подбор" type="button">
 <svg aria-hidden="true" focusable="false" viewbox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"></path></svg>
 </button>
 </div>
-<p class="calc81-target-result"><span>По расчёту</span><strong data-target-result="">—</strong></p>
-<p id="lc-target-message" role="status">Аванс и срок можно изменить вручную.</p>
+<p id="lc-target-message" role="status"></p>
 </form>
 </div>
 <p class="visually-hidden" data-result-live="" role="status"></p>
-<p class="calc81-target-feedback" data-target-feedback="" role="status"></p>
 <table aria-labelledby="lc-payment-results" class="calc81-comparison" hidden="" id="lc-comparison" role="table">
 <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Суммы в <span data-compare-currency="">BYN</span></th>
 <th role="columnheader" scope="col">Равные</th><th role="columnheader" scope="col">Убывающие</th></tr></thead>
@@ -513,7 +506,8 @@
 </table>
 <dl class="calc81-summary">
 <div data-result-last="" hidden=""><dt>Последний платёж</dt><dd>—</dd></div>
-<div><dt>Аванс</dt><dd data-result-deposit="">—</dd></div>
+<div><dt>Аванс <span class="calc81-advance-percent" data-result-advance=""></span></dt><dd data-result-deposit="">—</dd></div>
+<div><dt>Срок</dt><dd data-result-term="">—</dd></div>
 <div><dt>Выкупной платёж</dt><dd id="lc-buyout">—</dd></div>
 <div class="calc81-total"><dt>Всего с авансом и выкупом</dt><dd data-result-total="">—</dd></div>
 <div data-vat-breakdown="" hidden=""><dt>НДС в вознаграждении</dt><dd>—</dd></div>
