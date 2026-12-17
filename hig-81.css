@@ -1,0 +1,74 @@
+/* HIG Avangard 1.0. Shared content roles, after the template sheets. */
+:root { --hig-action-pad:12px; --hig-copy-gap:16px; --hig-caption:1.125rem }
+#main label.av-consent {min-height:24px}
+#main :is(.company-map-actions,.b62-contact,.mc-page,.mc-summary,.mc-programme) :is(.button-secondary,.button-primary) {padding-inline:var(--hig-action-pad); white-space:normal}
+#main p + .v81-actions, #main .b62-steps p + .button-primary {margin-block-start:var(--hig-copy-gap)}
+#main .housing81-package section > a {border-bottom:0;text-decoration:underline;text-underline-offset:3px}
+#main .v81-article table th[scope=row] {text-align:left;font-weight:550}
+#main figcaption {font-size:.75rem}
+#main :is(.v81-asset-grid,.lp81-gallery-subjects) {column-gap:clamp(12px,2vw,24px)}
+#main .v81-stage + #leasing-offers {margin-top:clamp(40px,5vw,72px)}
+#main :is(.v81-category-copy,.news-redemption-payment,.tk81-contact,.tk81-foot,.sv81-security-issues,.fr81-help,.v81-mobile-service,.sv81-investor-questions,.sv81-supplier-contacts,.sv81-supplier-products,.ld81-checks) h2,
+#main .lp81-hero-copy #lp81-options-title, #main summary > h2 {font-size:var(--hig-caption);line-height:1.24}
+#main .issue81-compact-head h1,#main .issue81-compact-head ~ * h2 {font-weight:620}
+#main .issue81-compact-head h1 {font-size:clamp(1.625rem,4vw,3rem);line-height:1.14}
+#main .issue81-compact-head ~ * h2 {font-size:clamp(1.125rem,2.2vw,1.625rem);line-height:1.24}
+#main :is(#business-payment,#insurance-contact){font-size:clamp(1.5rem,3.2vw,2.625rem)}
+@media(max-width:760px){
+ #main :is(.sv81-profile-identity,.sv81-document-head,.sv81-deal-copy) h1 {font-size:clamp(1.625rem,6.8vw,2.125rem);line-height:1.12}
+}
+@media(min-width:1280px){
+ #main .v81-inner :is(.lp81-hero-copy,.lp81-index-heading,.sd81-head,.sv81-head) h1,
+ #main .v81-recovery h1,#main .mc-page h1,#main #direct-search-title {font-size:3.75rem}
+}
+
+
+#main .sv81-team-card h2 {font-size:clamp(1.125rem,1.8vw,1.5rem)}
+#main .news-story-head h1 {font-weight:620}
+#main #leasing-offers.al-categories .v81-asset-grid {column-gap:clamp(12px,2vw,24px)}
+#main .lp81-gallery .lp81-gallery-subjects .button-secondary,
+#main :is(.mc-choice-intro,.v81-product-hero) .v81-actions :is(.button-primary,.button-secondary){padding-inline:var(--hig-action-pad)}
+@media(min-width:1280px){
+ #main :is(.mc-choice-intro,.sv81-region-hero,.sd81-profile,.so-page) h1{font-size:3.75rem}
+}
+.lc81-schedule:has(.schedule-preview) > :not(.schedule-preview),body > .schedule-paper {display:none!important}
+.schedule-preview {padding:16px;min-width:0;overflow:auto;max-height:85dvh}
+.schedule-preview > div {overflow:auto}
+.schedule-preview button {min-height:44px;margin-right:20px}
+.schedule-paper {background:white;color:#171817;font:14px/1.45 Arial,sans-serif}
+.schedule-paper table {width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;display:table;min-width:680px}
+.schedule-paper :is(th,td){padding:5px;text-align:right;border-bottom:1px solid #ccc}
+@media print {
+ html:has(body > .schedule-paper),body:has(> .schedule-paper){overflow:visible!important;height:auto!important;position:static!important}
+ body:has(> .schedule-paper) > :not(.schedule-paper){display:none!important}
+ body > article.schedule-paper {display:block!important;font-size:10pt}
+ body > .schedule-paper table {min-width:0;font-size:8pt}
+ .schedule-paper tr {break-inside:avoid}
+}
+@media(max-width:760px) {
+ .v81 .v81-footer .v81-fold summary h2 {min-width:0;overflow-wrap:anywhere;hyphens:auto}
+ .v81 .v81-header .brand span:last-child {font-size:clamp(11px,3.2vw,14px)}
+ /* One row of actions. Only the label may wrap with enlarged type. */
+ .v81 .v81-mobile-destinations a {grid-template-columns:minmax(0,1fr);grid-template-rows:24px auto;align-items:center;align-content:start;padding-block:7px 5px}
+ .v81 .v81-mobile-destinations a span {max-width:100%;overflow-wrap:anywhere}
+ #main .lc-output {container:payment / inline-size}
+ @container payment (width < 14rem){
+  #main .calc81-schedule-toggle {grid-template-columns:1fr;display:grid;max-width:100%}
+  #main .calc81-schedule-toggle > * {min-width:0;white-space:normal;overflow-wrap:anywhere}
+ }
+}
+.lc81-schedule .schedule-preview > button, .lc81-schedule .lc81-schedule-actions > button.text-link {
+ border:none;background:transparent;color:var(--ink);font:inherit;font-size:14px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0 4px
+}
+.lc81-schedule .schedule-preview > button:nth-child(2) {background:var(--ink);color:white;text-decoration:none;border-radius:10px;padding:0 18px}
+.lc81-schedule .schedule-preview > button:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+.schedule-preview .schedule-paper h2 {font-size:20px;line-height:1.2}
+.schedule-preview table {font-variant-numeric:tabular-nums}
+
+body.variant.v81.av-brand {font-weight:var(--av-weight-text,440)}
+body.v81 #main :is(h1,h2) {font-weight:var(--av-weight-title,620)}
+body.v81 #main :is(.v81-lead,.lp81-lead) {font-weight:var(--av-weight-text,440)}
+@media(prefers-reduced-motion:reduce){
+ body.v81 *,body.v81 *::before,body.v81 *::after {transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
+ html:has(body.v81){scroll-behavior:auto!important}
+}

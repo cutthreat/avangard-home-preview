@@ -73,7 +73,7 @@
     submit.disabled = !!pending;
     submit.textContent = local ? (cooperation() ? 'Отправить предложение' : 'Отправить вопрос') : 'Открыть письмо';
     result.textContent = pending ? 'Отправляем обращение…' : receipt ?
-      'Номер обращения ' + receipt + '. Для связи со специалистом напишите или позвоните.' : failure || '';
+      'Демонстрационный номер обращения ' + receipt + '. Данные не переданы специалисту. Для связи напишите или позвоните.' : failure || '';
   }
   function focusOn(element) {
     element.focus({preventScroll:true});

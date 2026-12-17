@@ -1049,3 +1049,12 @@
     font-size: .875rem;
   }
 }
+
+@media screen and (max-width:760px) {
+ .v81 .calc81 .lc81-schedule .lc-payment-list summary {padding-inline:10px}
+ .v81 .calc81 .lc81-schedule .lc81-schedule-columns {padding-inline:10px}
+ .v81 .calc81 .lc81-schedule .lc-payment-list dl {padding:12px 10px;row-gap:8px}
+ .v81 .calc81 .lc81-schedule .lc-payment-list dt {font-weight:400;color:var(--muted)}
+ .v81 .calc81 .lc81-schedule .lc-payment-list dd {font-weight:600;font-variant-numeric:tabular-nums}
+ .v81 .calc81 .lc81-schedule .lc-payment-list details[open] > summary {background:var(--v81-panel);font-weight:600}
+}

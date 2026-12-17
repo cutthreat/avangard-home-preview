@@ -788,3 +788,46 @@
     heading.scrollIntoView({ block: 'start' });
   });
 })();
+
+// Printable schedule is derived from the selected live plan, including the last instalment.
+document.querySelectorAll('.lc81-schedule').forEach(dialog => {
+  const row=dialog.querySelector('.lc81-schedule-action-row');
+  if (!row) return;
+  const btn=(label,action)=>{
+    const el=document.createElement('button');
+    el.type='button'; el.className='text-link'; el.textContent=label;
+    el.addEventListener('click',action);return el;
+  };
+  const back=()=>{dialog.querySelector('.schedule-preview')?.remove();document.querySelector('.schedule-paper')?.remove();};
+  dialog.addEventListener('close',back);
+  const open=btn('Версия для печати',()=>{
+    const paper=document.createElement('article');
+    paper.className='schedule-paper';paper.lang='ru';
+    const line=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;paper.append(el)};
+    const get=s=>dialog.querySelector(s)?.textContent.trim()||'';
+    line('h2','АВАНГАРД ЛИЗИНГ · График платежей');
+    line('p',new Date().toLocaleDateString('ru-RU')+' · '+(dialog.querySelector('[name="schedule-mode"]:checked')?.parentElement.textContent.trim()||''));
+    line('p',get('#lc-schedule-summary'));
+    line('p',['Аванс '+get('[data-schedule-deposit]'),'Выкуп '+get('[data-schedule-buyout]'),'Всего '+get('[data-schedule-total]')].join(' · '));
+    line('p','Предварительный расчёт. Условия уточняются по заявке.');
+    const table=dialog.querySelector('table').cloneNode(true);
+    table.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    paper.append(table);
+    const view=document.createElement('section');view.className='schedule-preview';
+    const close=btn('К графику',()=>{back();open.focus()});
+    const print=btn('Печать',()=>{document.body.append(paper);window.print()});
+    const scroll=document.createElement('div');scroll.tabIndex=0;scroll.append(paper.cloneNode(true));
+    view.append(close,print,scroll);dialog.append(view);close.focus();
+  });
+  row.after(open);
+});
+
+// Reserve the actual bar height when enlarged text wraps within a destination.
+const destinationBar81 = document.querySelector('.v81-mobile-destinations');
+if (destinationBar81 && 'ResizeObserver' in window) {
+  new ResizeObserver(() => {
+    const root = document.documentElement.style;
+    if (destinationBar81.offsetHeight) root.setProperty('--v81-bottom-nav-space', destinationBar81.offsetHeight + 'px');
+    else root.removeProperty('--v81-bottom-nav-space');
+  }).observe(destinationBar81);
+}

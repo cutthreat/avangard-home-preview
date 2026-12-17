@@ -300,7 +300,8 @@
   .v81.av-brand .sv81-form input[type="number"] { font-size: max(16px, 1rem); }
 }
 @media (max-width: 365px) {
-  .v81 .v81-mobile-destinations { grid-template-columns: .78fr 1fr 1.13fr 1.09fr; }
+  .v81 .v81-mobile-destinations { display:flex; flex-wrap:nowrap; }
+  .v81 .v81-mobile-destinations a { flex:1 1 auto; min-width:44px; padding-inline:2px; }
   .v81 .v81-home .v81-asset-grid h3 { font-size: .875rem; }
   .v81 .calc81 .calc81-segment :is(label,.calc81-compare-label) { font-size: .75rem; }
   .v81 .calc81 .calc81-amount-value strong { line-height: 1.12; }
@@ -564,3 +565,7 @@
 .v81 .news-payout .v81-table-compact dd > span > br:first-child,
 .v81 .news-payout .v81-table-compact dd > p:first-child > span:first-child > br:first-child { display:none; }
 .v81 main .mc-count { margin-block:12px; line-height:1.45; }
+
+@media (max-width: 289px) {
+  .v81 .v81-mobile-destinations a { padding-inline:1px; letter-spacing:-.025em; }
+}

@@ -31,7 +31,7 @@ html.en81-root { scroll-behavior: auto; }
 .en81-actions a:not(.button-primary), .en81-publications .en81-follow-up { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 .en81 .button-primary { display: inline-flex; min-height: 46px; align-items: center; justify-content:center; padding: .65rem 1.2rem; border-radius: 11px; background: var(--brand-red, #c63c29); color: #fff; font-weight: 650; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
-  .en81 .button-primary:hover { background: #ad2b1e; }
+  .en81 .button-primary:hover { background: #a93122; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .en81 .button-primary { transition:background-color 150ms ease-out; }
@@ -40,7 +40,7 @@ html.en81-root { scroll-behavior: auto; }
   .en81 .en81-actions a { width:100%; text-align:center; justify-content:center; }
   .en81 .en81-actions .button-primary { min-height:48px; }
 }
-.en81 .button-primary:active { background: #902316; transition-duration:0s; }
+.en81 .button-primary:active { background: #8f2a1e; transition-duration:0s; }
 .en81 .button-primary:focus-visible { outline:3px solid #2e527b; outline-offset:3px; }
 @media (forced-colors:active) {
   .en81 .button-primary { border:1px solid ButtonText; }
