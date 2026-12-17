@@ -845,7 +845,8 @@
 .v81 .income81 { scroll-margin-top: 144px; }
 .v81 .income81 .income81-context { color: var(--muted); font-size: .875rem; margin: 8px 0 18px; }
 .v81 .income81 .income81-parameters { min-width: 0; padding-block: 9px; }
-.v81 .income81 .income81-period { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0 8px; }
+.v81 .income81 .income81-period { min-inline-size:0; padding:0; border:0; margin:18px 0 8px; }
+.v81 .income81 .income81-period .calc81-segment { grid-template-columns: repeat(4,minmax(0,1fr)); margin:0; }
 .v81 .income81 .income81-period legend { float: none; width: auto; margin: 0 0 6px; font-size: .875rem; font-weight: var(--av-weight-label); }
 .v81 .income81 .income81-error { color: var(--av-error); font-size: .8125rem; margin: 4px 0 0; }
 .v81 .income81 .income81-error:empty { display: none; }

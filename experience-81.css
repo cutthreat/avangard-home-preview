@@ -395,7 +395,7 @@
 .v81 .ld81 .ld81-symbols li { min-width:0;align-content:start; }
 .v81 .ld81 .ld81-symbols { align-items:start;align-content:center; display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); }
 .v81 .lp81 .lp81-diagram :is(li,.lp81-diagram-origin), .v81 .ld81 .ld81-symbols li span {
-  overflow-wrap:anywhere;hyphens:auto;text-wrap:balance;font-weight:570;line-height:1.36;
+  overflow-wrap:normal;hyphens:manual;text-wrap:wrap;font-weight:570;line-height:1.36;
 }
 .v81 .lp81 .lp81-diagram-path li:not(:last-child)::after {
   width:calc(100% + var(--lp81-diagram-gap) - var(--lp81-node-size) - 18px);
@@ -461,7 +461,7 @@
   .v81 .fr81-funding figure li dt { min-height:0;font-size:.825rem; }
   .v81 .fr81-funding figure li dd { margin:0; font-size:.9rem; }
 }
-@media(max-width:420px) {
+@media(max-width:420px), (min-width:761px) and (max-width:1100px) {
   .v81 .ld81 .ld81-symbols { grid-template-columns:minmax(0,1fr); gap:12px; padding:16px; }
   .v81 .ld81 .ld81-symbols li { grid-template-columns:38px minmax(0,1fr);align-items:center; justify-items:start;gap:14px; }
   .v81 .ld81 .ld81-symbols li span { font-size:.92rem;text-align:start; }

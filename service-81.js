@@ -35,11 +35,88 @@
     const choices = [...tokenTrade.querySelectorAll('[data-token-issue]')];
     const routes = [...tokenTrade.querySelectorAll('[data-flow]')];
     const panels = [...tokenTrade.querySelectorAll('.tk81-flow')];
-    tokenTrade.querySelector('[data-token-picker]').hidden = false;
+    const holder = tokenTrade.querySelector('[data-token-picker]');
+    const open = holder.querySelector('.ico-open');
+    const dialog = holder.querySelector('dialog');
+    const search = dialog.querySelector('input');
+    const currencies = dialog.querySelector('.ico-currencies');
+    const list = dialog.querySelector('.ico-list');
+    const clear = dialog.querySelector('[data-clear]');
+    const issues = choices.map(el => ({
+      number: el.dataset.tokenIssue,
+      currency: el.dataset.currency,
+      state: {closed:'Погашен', open:'В обращении', check:'Уточнить статус'}[el.dataset.state]
+    }));
+    holder.hidden = false;
+    if (typeof dialog.showModal === 'function') {
+      picker.hidden = true;
+      open.hidden = false;
+      open.id = 'ico-trigger';
+      holder.querySelector('label').htmlFor = open.id;
+      let currency = '';
+      function selectIssue(number) {
+        picker.value = number;
+        picker.dispatchEvent(new Event('change', {bubbles:true}));
+        dialog.close();
+      }
+      function filterIssues() {
+        const query = search.value.trim().replace(/^(?:ICO)?\s*№?\s*/i,'');
+        const visible = issues.filter(x => (!currency || x.currency === currency) && x.number.includes(query));
+        currencies.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b.value===currency)));
+        list.replaceChildren();
+        dialog.querySelector('[role="status"]').textContent = visible.length ?
+          'Найдено выпусков: ' + visible.length : 'Нет совпадений. Проверьте номер или выберите другую валюту.';
+        for (const x of visible) {
+          const row = document.createElement('button');
+          row.type = 'button';
+          const name = document.createElement('strong');
+          const state = document.createElement('span');
+          name.textContent = 'ICO № ' + x.number + ' · ' + x.currency;
+          state.textContent = x.state;
+          row.append(name,state);
+          if (picker.value === x.number) row.setAttribute('aria-current','true');
+          row.onclick = () => selectIssue(x.number);
+          list.append(row);
+        }
+        list.scrollTop = 0;
+      }
+      for (const code of ['', ...new Set(issues.map(x => x.currency))]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.value = code;
+        button.textContent = code || 'Все';
+        button.onclick = () => { currency = code; filterIssues(); };
+        currencies.append(button);
+      }
+      search.addEventListener('input',filterIssues);
+      search.addEventListener('keydown',e => {
+        if (e.key === 'Enter' && !e.isComposing && list.children.length === 1) {
+          e.preventDefault();
+          list.firstChild.click();
+        }
+        if (e.key === 'ArrowDown' && list.firstChild) {e.preventDefault();list.firstChild.focus();}
+      });
+      open.onclick = () => {
+        currency = '';
+        search.value = '';
+        clear.hidden = !picker.value;
+        filterIssues();
+        dialog.showModal();
+        search.focus();
+      };
+      clear.onclick = () => selectIssue('');
+      dialog.querySelector('[data-dismiss]').onclick = () => dialog.close();
+      dialog.addEventListener('click',e => {
+        const r = dialog.getBoundingClientRect();
+        if (e.target === dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) dialog.close();
+      });
+    }
     function renderTrade() {
       const numbers = new URLSearchParams(location.search).getAll('issue');
       const selected = numbers.length === 1 && choices.find(el => el.dataset.tokenIssue === numbers[0]);
       picker.value = selected ? numbers[0] : '';
+      open.textContent = selected ? picker.selectedOptions[0].textContent : 'Выбрать выпуск ICO';
+      open.setAttribute('aria-label',selected ? 'Изменить выпуск ' + open.textContent : open.textContent);
       tokenTrade.querySelector('[data-token-invalid]').hidden = !numbers.length || !!selected;
       tokenTrade.querySelector('[data-token-general]').hidden = !!selected;
       choices.forEach(el => el.hidden = el !== selected);

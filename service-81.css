@@ -970,3 +970,33 @@
 .v81 #general-feedback :is(input, textarea)[aria-invalid="true"] { border-color: #a52d1f; }
 .v81 #general-feedback .fb81-field-error[hidden] { display: none; }
 .v81 :is(#t-price, #ty81-payment-heading) { scroll-margin-block: 84px 76px; }
+
+.v81 #token-selection [hidden] {display:none}
+.v81 #token-selection .ico-open {
+ display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+ width:100%;min-height:48px;margin:12px 0 16px;padding:8px 12px;border-radius:10px;
+ background:white;color:var(--ink);border:1px solid #878783;font:inherit;font-weight:550
+}
+.ico-open::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.v81 #token-selection .ico-dialog {
+ width:min(470px,calc(100% - 24px));max-width:none;max-height:90dvh;padding:clamp(12px,4vw,24px);
+ background:white;color:var(--ink);margin:auto;border:0;border-radius:20px;overflow:auto;overscroll-behavior:contain
+}
+.ico-dialog::backdrop {background:rgb(0 0 0/.38);backdrop-filter:blur(3px)}
+html:has(.ico-dialog[open]){overflow:hidden}
+.v81 #token-selection .ico-head {display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.v81 #token-selection .ico-head h2 {font-size:clamp(18px,4.5vw,24px);margin:0}
+.v81 #token-selection .ico-head button {border:none;background:var(--warm);border-radius:50%;flex:0 0 44px;height:44px;font-size:22px}
+.v81 #token-selection .ico-dialog label {font-size:14px;margin-bottom:6px}
+.v81 #ico-search {font:inherit;font-size:16px;padding:10px 12px;min-height:46px;border:1px solid #777;border-radius:8px;width:100%;background:white;color:var(--ink)}
+.ico-currencies {display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}
+.v81 .ico-currencies button {background:var(--warm);border:0;min-width:44px;min-height:44px;flex:1;padding:4px;font-size:13px;font-weight:600;border-radius:9px}
+.v81 .ico-currencies [aria-pressed=true] {background:var(--brand-yellow);color:var(--ink);font-weight:700}
+.v81 #token-selection .ico-dialog [role=status] {font-size:14px;min-height:2.9em;margin-bottom:4px}
+.ico-list {height:min(40dvh,350px);overflow:auto;overscroll-behavior:contain}
+.v81 .ico-list button {width:100%;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;text-align:left;min-height:52px;border:0;border-top:var(--av-rule);background:white;color:var(--ink);padding:10px 8px;font:inherit;font-size:15px}
+.ico-list button span {color:var(--muted);font-size:13px}
+.v81 .ico-list button[aria-current] {background:#fff6d5;box-shadow:inset 3px 0 var(--brand-yellow)}
+.v81 .ico-list button:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+@media(hover:hover){.v81 .ico-list button:hover,.v81 .ico-currencies button[aria-pressed=false]:hover{background:#fff5cc}}
+@media(max-width:520px){.v81 #token-selection .ico-dialog{margin:auto 0 0;width:100%;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
