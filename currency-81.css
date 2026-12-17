@@ -1,0 +1,54 @@
+/* Tabular values keep their ISO text for clipboard, fallback and print. */
+:root {--money81-ready:1}
+.v81 .calc81 [data-range="price"][hidden] + #lc-price-limits {display:block;margin-top:8px}
+.v81 i.money81 {
+  display:inline-block;position:relative;vertical-align:baseline;
+  font:inherit;line-height:1;letter-spacing:0;color:inherit;white-space:nowrap;
+}
+.v81 i.money81 > em {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);font:inherit;
+}
+.v81 i.money81::before {content:attr(data-symbol)}
+.v81 i.money81[data-unit-code="BYN"]::before {
+  content:"";display:inline-block;width:.8em;height:.8em;vertical-align:-.04em;
+  background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDIuNjUgMi42NSI+DQogIDwhLS0gaHR0cHM6Ly9jb21tb25zLndpa2ltZWRpYS5vcmcvd2lraS9GaWxlOkJZTl9zeW1ib2wuc3ZnIC0tPg0KICA8cGF0aCBkPSJtLjU0MDAxOC0uMDAwMTd2MS43NjQyM2gtLjQyODM5N3YuMjQ5MDhoLjQyODM5N3YuNjMyNTJoMS4wMzYxMWMuMjgzOTcgMCAuNDg0NjMtLjAzNjY3LjYwMjU1LS4xMTAwN3MuMjA2NjUtLjE2NzY4LjI2NTYxLS4yODMxOGMuMDYwMTctLjExNjcxLjA4OTkyLS4yNDIxMy4wODk5Mi0uMzc1NjkgMC0uMTYzNjQtLjA0MTUxLS4zMDY3MS0uMTI0NTQtLjQyOTQzLS4wODMwMi0uMTIzOTItLjE5MzM5LS4yMDgyLS4zMzE3Ni0uMjUyNy0uMTM3MTctLjA0NDUtLjMyMjYxLS4wNjY2Ni0uNTU2MDQtLjA2NjY2aC0uNjMxNDg2di0uODE1OTdoMS4zNjYzM3YtLjMxMjEzaC0xLjcxNjY5em0uMzUwMzY2IDEuNDI5MzdoLjQ2NzE1NmMuMjMyMjMgMCAuMzk2NzMuMDEyMDcuNDkyOTkuMDM2MTcuMDk2MjYuMDI0MDYuMTcxMTYuMDcyODUuMjI1MzEuMTQ2MjUuMDU0MTUuMDczMzkuMDgxMTMuMTY0OS4wODExMy4yNzQ0IDAgLjE1NC0uMDQ3MDUuMjY5MjMtLjE0MjExLjM0NjIzLS4wOTM4NS4wNzcwMS0uMjM1MzUuMTE1NzYtLjQyNDI2LjExNTc2aC0uNzAwMjE2di0uMzM0ODdoLjYyMTE1NnYtLjI0OTA4aC0uNjIxMTU2di0uMzM0ODZ6IiBmaWxsPSJjdXJyZW50Q29sb3IiLz4NCjwvc3ZnPg0K") center / contain no-repeat;
+  mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDIuNjUgMi42NSI+DQogIDwhLS0gaHR0cHM6Ly9jb21tb25zLndpa2ltZWRpYS5vcmcvd2lraS9GaWxlOkJZTl9zeW1ib2wuc3ZnIC0tPg0KICA8cGF0aCBkPSJtLjU0MDAxOC0uMDAwMTd2MS43NjQyM2gtLjQyODM5N3YuMjQ5MDhoLjQyODM5N3YuNjMyNTJoMS4wMzYxMWMuMjgzOTcgMCAuNDg0NjMtLjAzNjY3LjYwMjU1LS4xMTAwN3MuMjA2NjUtLjE2NzY4LjI2NTYxLS4yODMxOGMuMDYwMTctLjExNjcxLjA4OTkyLS4yNDIxMy4wODk5Mi0uMzc1NjkgMC0uMTYzNjQtLjA0MTUxLS4zMDY3MS0uMTI0NTQtLjQyOTQzLS4wODMwMi0uMTIzOTItLjE5MzM5LS4yMDgyLS4zMzE3Ni0uMjUyNy0uMTM3MTctLjA0NDUtLjMyMjYxLS4wNjY2Ni0uNTU2MDQtLjA2NjY2aC0uNjMxNDg2di0uODE1OTdoMS4zNjYzM3YtLjMxMjEzaC0xLjcxNjY5em0uMzUwMzY2IDEuNDI5MzdoLjQ2NzE1NmMuMjMyMjMgMCAuMzk2NzMuMDEyMDcuNDkyOTkuMDM2MTcuMDk2MjYuMDI0MDYuMTcxMTYuMDcyODUuMjI1MzEuMTQ2MjUuMDU0MTUuMDczMzkuMDgxMTMuMTY0OS4wODExMy4yNzQ0IDAgLjE1NC0uMDQ3MDUuMjY5MjMtLjE0MjExLjM0NjIzLS4wOTM4NS4wNzcwMS0uMjM1MzUuMTE1NzYtLjQyNDI2LjExNTc2aC0uNzAwMjE2di0uMzM0ODdoLjYyMTE1NnYtLjI0OTA4aC0uNjIxMTU2di0uMzM0ODZ6IiBmaWxsPSJjdXJyZW50Q29sb3IiLz4NCjwvc3ZnPg0K") center / contain no-repeat;
+}
+.v81 .iv-row .iv-currency i.money81 {font-size:1.1em;font-weight:550}
+.v81 .calc81 .calc81-amount-value [data-result-unit]:has(.money81) {font-size:.68em}
+.v81 .calc81 .lc-value:has([data-money-picker]) {position:relative;padding-inline-end:0}
+.v81.av-brand .calc81 select#lc-currencies[data-money-picker] {
+  width:52px;min-width:52px;max-width:52px;min-height:44px;margin:0;padding:0;
+  appearance:none;background:none;color:transparent;border-radius:0 7px 7px 0;
+  border-inline-start:var(--av-rule);text-shadow:none;
+}
+.v81 .calc81 [data-money-picker] option {color:#171717;background:white;font-size:1rem}
+.v81 .calc81 .money81-face {
+  position:absolute;inset-inline-end:0;inset-block:0;width:52px;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  color:var(--ink);font:550 1.125rem/1 Montserrat,Arial,sans-serif;
+}
+.v81 .calc81 .money81-face::after {
+  content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.v81 .calc81 .money81-face .money81 {display:none}
+.v81 #lc-currencies:has(option[value=BYN]:checked) + .money81-face [data-unit-code=BYN],
+.v81 #lc-currencies:has(option[value=USD]:checked) + .money81-face [data-unit-code=USD],
+.v81 #lc-currencies:has(option[value=EUR]:checked) + .money81-face [data-unit-code=EUR],
+.v81 #lc-currencies:has(option[value=RUB]:checked) + .money81-face [data-unit-code=RUB] {display:inline-block}
+.v81 .calc81 #lc-currencies:is([hidden],:disabled) + .money81-face::after,
+.v81 .calc81 #lc-currencies[hidden] + .money81-face {display:none}
+.v81 .calc81 #lc-currencies:disabled + .money81-face {opacity:.65}
+.v81 .calc81 #lc-currencies:focus-visible {outline:2px solid var(--ink);outline-offset:-3px}
+@media(hover:hover) {
+  .v81.av-brand .calc81 #lc-currencies[data-money-picker]:enabled:hover {background-color:#f3f3f0}
+}
+@media print, (forced-colors:active) {
+  .v81 i.money81::before,.v81 .calc81 .money81-face {display:none}
+  .v81 i.money81 > em {position:static;clip-path:none;width:auto;height:auto}
+  .v81.av-brand .calc81 select#lc-currencies[data-money-picker] {
+    appearance:auto;color:inherit;min-width:78px;max-width:78px;width:78px;
+  }
+}

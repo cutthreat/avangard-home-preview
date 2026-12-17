@@ -1,3 +1,10 @@
+// Offline pages already carry a build query. Keep it and any fragment.
+function investmentDestination(path, values) {
+  const destination = new URL(path, document.baseURI);
+  for (const [key, value] of new URLSearchParams(values)) destination.searchParams.set(key, value);
+  return destination.href;
+}
+
 function rememberIncomeSelection(values) {
   try {
     history.replaceState({...history.state, incomeSelection: {...history.state?.incomeSelection, ...values}}, '');
@@ -62,7 +69,7 @@ function initializeIncomeCalculator(calculator) {
     if (issueLink) {
       const adjusted = quantity.value !== quantity.defaultValue || !period.defaultChecked;
       const parameters = new URLSearchParams({units: quantity.value, months: period.value});
-      issueLink.setAttribute('href', valid && adjusted ? `${issuePath}?${parameters}` : issuePath);
+      issueLink.setAttribute('href', valid && adjusted ? investmentDestination(issuePath, parameters) : issuePath);
     }
   }
 
@@ -115,76 +122,349 @@ if (issueSelector) {
   restoreIssue();
 }
 
-const issueFilter = document.getElementById('invest-issue-filter');
-if (issueFilter) {
-  const directory = issueFilter.closest('section');
-  const rows = Array.from(directory.querySelectorAll('[data-issue-number]'));
-  const more = directory.querySelector('[data-issue-more]');
-  const moreLabel = more.textContent;
-  const missing = directory.querySelector('[data-issue-missing]');
-  const status = directory.querySelector('[data-filter-result]');
-  const phone = matchMedia('(max-width: 760px)');
-  const previewCount = 4;
-  let expanded = false;
+function setupIssueDirectory(shelf) {
+  const find = s => shelf.querySelector(s);
+  const rows = Array.from(shelf.querySelectorAll('.iv-row'));
+  const fixed = shelf.dataset.fixed;
+  const filter = find('input');
+  const currency = find('[data-iv-cur]');
+  const state = find('[data-iv-state]');
+  const pager = find('[data-iv-pages]');
+  const perPage = 6;
+  let kind, page;
 
-  function renderIssues() {
-    const query = issueFilter.value.trim().toLocaleLowerCase('ru');
-    const numbers = query.match(/\d+/g);
-    const matches = !query ? rows : rows.filter(row => numbers?.length === 1
-      ? row.dataset.issueNumber.includes(numbers[0])
-      : row.textContent.toLocaleLowerCase('ru').includes(query));
-    const compactList = phone.matches || directory.classList.contains('income81-list--featured');
-    const limited = compactList && !query && !expanded;
-    const visible = new Set(limited ? matches.slice(0, previewCount) : matches);
-    rows.forEach(row => { row.hidden = !visible.has(row); });
-    more.hidden = !compactList || !!query || rows.length <= previewCount;
-    more.textContent = expanded ? 'Свернуть список' : moreLabel;
-    more.setAttribute('aria-expanded', String(expanded));
-    missing.hidden = !query || matches.length > 0;
-    // The sample belongs to a specific issue, while the filter only finds rows.
-    const filterActive = Boolean(query);
-    const example = document.getElementById('income-calculator');
-    if (example) example.hidden = filterActive;
-    for (const link of document.querySelectorAll('a[href="#income-calculator"]')) {
-      link.hidden = filterActive;
+  function setKind(value) {
+    kind = fixed || (value === 'tokens' ? 'tokens' : 'bonds');
+    const bonds = kind === 'bonds';
+    shelf.dataset.active = kind;
+    for (const link of shelf.querySelectorAll('[data-iv-kind]')) {
+      if (link.dataset.ivKind === kind) link.setAttribute('aria-current', fixed ? 'page' : 'true');
+      else link.removeAttribute('aria-current');
     }
-    status.textContent = !query ? '' : matches.length
-      ? 'Найдено выпусков — ' + matches.length : 'В этом списке такого выпуска нет.';
+    if (!fixed) {
+      find('[data-iv-guide]').hidden = !bonds;
+      find('[data-iv-token]').hidden = bonds;
+    }
+    find('[data-iv-rate]').textContent = bonds ? 'Номинальная доходность' : 'Доходность до погашения';
+    find('[data-iv-check]').hidden = bonds;
+    const currencies = new Set(rows.filter(r => r.dataset.kind === kind).map(r => r.dataset.currency));
+    currency.replaceChildren(new Option('Валюта',''), ...Array.from(currencies).sort().map(c => new Option(c,c)));
+    state.querySelector('[value="check"]').hidden = bonds;
+    state.value = '';
   }
 
-  function saveIssues() {
-    const url = new URL(location.href);
-    const value = issueFilter.value.trim();
-    if (value) url.searchParams.set('issue', value);
-    else url.searchParams.delete('issue');
-    try {
-      history.replaceState({...history.state, issueListExpanded: expanded}, '', url);
-    } catch {
-      // A file viewer can restrict same-file URL changes. Filtering still works.
+  const statuses = document.createElement('div');
+  statuses.className = 'iv-status-options';
+  statuses.setAttribute('role', 'group');
+  statuses.setAttribute('aria-label', state.getAttribute('aria-label'));
+  state.after(statuses);
+  for (const option of state.options) {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.textContent = option.text;
+    choice.onclick = () => {
+      state.value = option.value;
+      apply();
+    };
+    statuses.append(choice);
+  }
+
+  function draw(updateUrl = true) {
+    Array.from(statuses.children).forEach((choice, index) => {
+      choice.hidden = state.options[index].hidden;
+      choice.setAttribute('aria-pressed', String(index === state.selectedIndex));
+    });
+    const query = filter.value.trim().replace(/^(?:ICO|выпуск)?\s*№?\s*/i,'');
+    const found = rows.filter(({dataset:d}) => d.kind === kind &&
+      (!currency.value || d.currency === currency.value) && (!state.value || d.state === state.value) &&
+      d.issueNumber.includes(query));
+    const exact = found.find(r => r.dataset.issueNumber === query);
+    if (exact) found.unshift(...found.splice(found.indexOf(exact),1));
+    const example = document.querySelector('.iv-actions a[href="#income-calculator"]');
+    const sample = kind === 'bonds' ? '62' : '813';
+    const selected = exact || (found.length === 1 ? found[0] : null);
+    if (example) {
+      const label = kind === 'bonds' ? '№ 62' : 'ICO 813';
+      example.textContent = (selected?.dataset.issueNumber === sample ? 'Рассчитать доход · ' : 'Пример расчёта · ') + label;
+      example.onclick = syncExample;
+    }
+    const consult = document.querySelector('.iv-actions [data-invest-ask]');
+    if (consult) {
+      consult.dataset.defaultTopic ??= consult.dataset.investAsk;
+      consult.dataset.investAsk = selected?.querySelector('[data-invest-ask]')?.dataset.investAsk ?? consult.dataset.defaultTopic;
+      consult.toggleAttribute('data-issue-context', !!selected);
+      consult.textContent = selected ? 'Спросить о выпуске № ' + selected.dataset.issueNumber : 'Получить консультацию';
+    }
+    const total = Math.ceil(found.length / perPage);
+    page = Math.max(1, Math.min(page, total));
+    const first = (page-1)*perPage;
+    const shown = found.slice(first, first+perPage);
+    rows.forEach(row => {row.hidden = !shown.includes(row);});
+    find('.iv-empty').hidden = !!found.length;
+    find('.iv-labels').hidden = !found.length;
+    find('[data-iv-count]').textContent = found.length === 1 ? '1 выпуск' : found.length ? `${first+1}–${first+shown.length} из ${found.length}` : 'Нет совпадений';
+    pager.hidden = total < 2;
+    pager.replaceChildren();
+    function add(target, text, title) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.setAttribute('aria-label',title);
+      b.disabled = target < 1 || target > total;
+      if (target === page) b.setAttribute('aria-current','page');
+      b.onclick = () => {
+        if (target === page) return;
+        page = target;
+        draw();
+        shelf.focus({preventScroll:true});
+        shelf.scrollIntoView({block:'start'});
+      };
+      pager.append(b);
+    }
+    add(page-1, '‹', 'Предыдущая страница');
+    const start = Math.max(1,Math.min(page-1,total-2));
+    for(let p=start; p<=Math.min(total,start+2);p++) add(p, String(p), 'Страница '+p+' из '+total);
+    add(page+1, '›', 'Следующая страница');
+    if (updateUrl) {
+      const url = new URL(location.href);
+      const values = {instrument: !fixed && kind==='tokens' ? kind : '', issue: filter.value.trim(), currency: currency.value,
+        state: state.value, page: page>1 ? page : ''};
+      for (const [k,v] of Object.entries(values)) v ? url.searchParams.set(k,v) : url.searchParams.delete(k);
+      try { history.replaceState(history.state,'',url); } catch { /* File preview can disallow URL changes. */ }
     }
   }
 
-  function restoreIssues() {
-    issueFilter.value = new URLSearchParams(location.search).get('issue') || '';
-    expanded = history.state?.issueListExpanded === true;
-    renderIssues();
+  function syncExample() {
+    const option = issueSelector?.querySelector('input[value="'+kind+'"]');
+    if (option && !option.checked) {
+      option.checked = true;
+      option.dispatchEvent(new Event('change',{bubbles:true}));
+    }
   }
-  directory.querySelector('[data-issue-search]').hidden = false;
-  issueFilter.addEventListener('input', () => { saveIssues(); renderIssues(); });
-  directory.querySelector('[data-issue-reset]').addEventListener('click', () => {
-    issueFilter.value = '';
-    saveIssues();
-    renderIssues();
-    issueFilter.focus();
+  function restore() {
+    const args = new URLSearchParams(location.search);
+    setKind(args.get('instrument'));
+    filter.value = (args.get('issue') || '').slice(0,24);
+    currency.value = args.get('currency') || '';
+    state.value = args.get('state') || '';
+    if (currency.selectedIndex<0) currency.value='';
+    if (state.selectedIndex<0 || state.selectedOptions[0].hidden) state.value='';
+    page = parseInt(args.get('page'),10) || 1;
+    draw(false);
+    if (!history.state?.incomeSelection?.instrument) syncExample();
+  }
+  if (!fixed) shelf.querySelectorAll('[data-iv-kind]').forEach(link => {
+    link.onclick = e => {
+      if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (kind === link.dataset.ivKind) return;
+      setKind(link.dataset.ivKind);
+      filter.value = '';
+      page = 1;
+      draw();
+      syncExample();
+    };
   });
-  more.addEventListener('click', () => {
-    expanded = !expanded;
-    saveIssues();
-    renderIssues();
-    if (expanded) rows[previewCount]?.querySelector('a')?.focus();
-  });
-  phone.addEventListener('change', renderIssues);
-  window.addEventListener('pageshow', restoreIssues);
-  window.addEventListener('popstate', restoreIssues);
-  restoreIssues();
+  const apply = () => { page = 1; draw(); };
+  currency.onchange = state.onchange = apply;
+  filter.oninput = () => {
+    const number = filter.value.trim().replace(/^(?:ICO|выпуск)?\s*№?\s*/i,'');
+    const match = rows.find(r => r.dataset.kind === kind && r.dataset.issueNumber === number);
+    if (match && state.value !== match.dataset.state) state.value = '';
+    apply();
+  };
+  find('[data-iv-reset]').onclick = () => {
+    currency.value = state.value = filter.value = '';
+    apply();
+    filter.focus();
+  };
+  find('.iv-tools').hidden = false;
+  restore();
+  window.addEventListener('popstate',restore);
+  window.addEventListener('pageshow', () => requestAnimationFrame(restore));
 }
+
+function setupInvestorContact(dialog) {
+  const form = dialog.querySelector('form');
+  const status = dialog.querySelector('.iv-status');
+  const context = dialog.querySelector('.iv-context');
+  const submit = form.querySelector('[type=submit]');
+  const local = false;
+  let requestId, lastBody, pending = false;
+  for (const button of document.querySelectorAll('[data-invest-ask]')) {
+    button.hidden = false;
+    button.onclick = () => {
+      if(pending) return;
+      const calc = button.closest('[data-income-kind]');
+      const row = button.closest('.iv-row');
+      let subject = button.dataset.investAsk;
+      if (button.dataset.intent && !subject.endsWith(button.dataset.intent)) subject += ' · '+button.dataset.intent;
+      if (calc) {
+        const qty = calc.querySelector('[data-income-quantity]');
+        if (!qty.value || !qty.validity.valid) { qty.focus(); return; }
+        const period = calc.querySelector('.income81-period input:checked').value;
+        subject = (calc.dataset.incomeKind === 'bonds' ? 'Облигации · ' : 'Токены · ')+subject+' · '+qty.value+' шт. · '+period+' мес. · '+calc.querySelector('[data-income-dates]').textContent;
+        subject += (calc.dataset.incomeKind === 'bonds' ? ' · Купоны по расчёту ' : ' · Доход по расчёту ')+calc.querySelector('[data-income-payment]').textContent;
+      } else if (button.closest('.b62')) {
+        const units = document.querySelector('.b62 [data-income-quantity]');
+        if (units.value && units.validity.valid && units.value !== units.defaultValue) subject += ' · '+units.value+' шт.';
+      } else if (!row) {
+        const shelf = document.querySelector('.iv-shelf');
+        if (shelf && !button.hasAttribute('data-issue-context')) {
+          subject = shelf.dataset.active === 'tokens' ? 'Токены' : 'Облигации';
+          const number = shelf.querySelector('input').value.trim();
+          const filters = Array.from(shelf.querySelectorAll('select')).filter(s => s.value);
+          if (!shelf.dataset.fixed && !number && !filters.length && shelf.dataset.active !== 'tokens') subject = 'Облигации и токены';
+          if (number) subject += ' · Поиск по номеру «'+number+'»';
+          for (const select of filters) subject += ' · '+select.selectedOptions[0].textContent;
+        }
+      }
+      if (context.textContent !== subject) form.elements.message.value = '';
+      context.textContent = subject;
+      status.textContent = '';
+      form.hidden = !local;
+      dialog.querySelector('.iv-mail').hidden = !!local;
+      form.elements.consent.checked = false;
+      clearError();
+      const to = 'mailto:invest@avangard.by?subject='+encodeURIComponent('Вопрос об инвестициях')+
+        '&body='+encodeURIComponent('Здравствуйте! Меня интересует консультация.\n'+subject+'\n\n');
+      dialog.querySelectorAll('a[href^="mailto:"]').forEach(a => {a.href = to;});
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+  }
+  dialog.querySelector('.iv-close').onclick = () => dialog.close();
+  function clearError() {
+    form.querySelector('.iv-error')?.remove();
+    form.querySelectorAll('[aria-invalid]').forEach(el => {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    });
+  }
+  form.oninput = () => {clearError();status.textContent='';};
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!local || pending) return;
+    clearError();
+    const f = form.elements;
+    const invalid = (field, message) => {
+      field.setAttribute('aria-invalid','true');
+      const error = document.createElement('span');
+      error.className = 'iv-error';
+      error.id = 'iv-error';
+      error.textContent = message;
+      field.closest('label').after(error);
+      field.setAttribute('aria-describedby',error.id);
+      field.focus();
+    };
+    const name = f.namedItem('name').value.trim();
+    const phone = f.phone.value.trim();
+    if (!name) return invalid(f.namedItem('name'),'Укажите, как к вам обращаться.');
+    if (!/^\+?[\d ()-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g,'')))
+      return invalid(f.phone,'Проверьте номер телефона. Нужно от 7 до 15 цифр.');
+    if (!f.consent.checked) return invalid(f.consent,'Для обратного звонка нужно согласие на обработку данных.');
+    const body = JSON.stringify({name, phone, company:'', email:'', topic:'Консультация',
+      message:'Инвестиции · '+context.textContent+'\n'+f.message.value.trim(), consent:true});
+    if(body !== lastBody) { requestId = crypto.randomUUID(); lastBody = body; }
+    pending = submit.disabled = true;
+    status.textContent = 'Отправляем…';
+    try {
+      const res = await fetch('/api/demo-feedback',{method:'POST', headers:{'Content-Type':'application/json','Idempotency-Key':requestId},body});
+      if (!res.ok || !(await res.json()).id) throw new Error();
+      lastBody = '';
+      form.reset();
+      form.hidden = true;
+      status.textContent = 'Обращение сохранено. Для связи с отделом инвестиций напишите на invest@avangard.by.';
+      status.focus();
+    } catch {
+      status.textContent = 'Не удалось подтвердить отправку. Попробуйте ещё раз или напишите нам.';
+    } finally { pending = submit.disabled = false; }
+  };
+}
+document.querySelectorAll('.iv-shelf').forEach(setupIssueDirectory);
+document.querySelectorAll('.iv-dialog:not(.iv-sheet)').forEach(setupInvestorContact);
+function setupIssueSheet(shelf) {
+  const sheet = document.querySelector('.iv-sheet');
+  const title = sheet.querySelector('h2');
+  const details = sheet.querySelector('dl');
+  const source = sheet.querySelector('a');
+  const trade = sheet.querySelector('[data-iv-trade]');
+  const tradePath = trade.getAttribute('href');
+  const contact = sheet.querySelector('.iv-contact');
+  sheet.querySelector('.iv-close').onclick = () => sheet.close();
+  for (const row of shelf.querySelectorAll('.iv-row')) {
+    const link = row.querySelector('.iv-name a');
+    if (link.hostname !== 'avangard.by') continue;
+    link.setAttribute('aria-haspopup','dialog');
+    link.onclick = e => {
+      if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const ask = row.querySelector('.iv-question');
+      const bonds = row.dataset.kind === 'bonds';
+      const state = row.dataset.state;
+      title.textContent = ask.dataset.investAsk.split(' · ')[0];
+      details.replaceChildren();
+      const fields = [
+        ['Статус',row.querySelector('.iv-name small').textContent],
+        ['Валюта номинала',row.dataset.currency],
+        [bonds ? 'Номинальная доходность' : 'Доходность до погашения',row.querySelector('.iv-rate-value').innerText],
+        ['Выплата дохода',row.querySelector('.iv-period').textContent],
+        [state === 'closed' ? 'Погашение' : 'Начало погашения',row.querySelector('.iv-date span').textContent],
+      ];
+      for (const [label,value] of fields) {
+        if (value === '—') continue;
+        const name = document.createElement('dt');
+        const description = document.createElement('dd');
+        name.textContent = label;
+        description.textContent = value;
+        details.append(name,description);
+      }
+      source.href = link.href;
+      trade.hidden = bonds || state === 'closed';
+      if (!trade.hidden) trade.href = investmentDestination(tradePath, {issue:row.dataset.issueNumber});
+      const action = {open:'Уточнить наличие', closed:'Вопрос о выплатах', check:'Уточнить статус'}[state];
+      contact.textContent = action;
+      contact.onclick = () => {
+        sheet.close();
+        ask.dataset.intent = action;
+        ask.click();
+        delete ask.dataset.intent;
+      };
+      sheet.showModal();
+    };
+  }
+}
+document.querySelectorAll('.iv-shelf').forEach(setupIssueSheet);
+
+// Keep the issue page on the same calculation and history path as the catalogue.
+function setupBondPage(page) {
+  const field = page.querySelector('[data-income-quantity]');
+  const controls = page.querySelectorAll('[data-delta]');
+  function syncButtons() {
+    for (const btn of controls) btn.disabled = !field.value || !field.validity.valid ||
+      (btn.dataset.delta === '-1' ? field.valueAsNumber <= Number(field.min) : field.valueAsNumber >= Number(field.max));
+  }
+  for (const btn of controls) btn.onclick = () => {
+    field.stepUp(Number(btn.dataset.delta));
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  field.addEventListener('input',syncButtons);
+  window.addEventListener('pageshow',()=>requestAnimationFrame(syncButtons));
+  syncButtons();
+
+  const year = page.querySelector('.b62-calendar select');
+  year.parentElement.hidden = false;
+  function showYear() {
+    for(const rows of page.querySelectorAll('[data-bond-year]')) rows.hidden = rows.dataset.bondYear !== year.value;
+  }
+  year.onchange = showYear;
+  showYear();
+  window.addEventListener('pageshow',()=>requestAnimationFrame(showYear));
+  const buyback = page.querySelector('#issue-buyback');
+  function revealOffer() {
+    if(location.hash === '#issue-buyback') buyback.open = true;
+  }
+  window.addEventListener('hashchange',revealOffer);
+  revealOffer();
+}
+document.querySelectorAll('.b62').forEach(setupBondPage);

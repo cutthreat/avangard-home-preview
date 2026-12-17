@@ -221,6 +221,91 @@
     });
     form.addEventListener('reset', () => queueMicrotask(updateAttachment));
   }
+  let housingExample = null;
+  const exampleTemplate = page.querySelector('#lp81-example-review');
+  if (exampleTemplate) {
+    const contact = container.closest('#contact');
+    const intro = contact.querySelector('.lp81-inquiry-intro');
+    const note = intro.querySelector('p');
+    const parts = exampleTemplate.content.cloneNode(true);
+    const review = parts.querySelector('.lp81-example-review');
+    const mail = parts.querySelector('.lp81-example-mail');
+    const change = review.querySelector('[data-change-example]');
+    const remove = review.querySelector('[data-remove-example]');
+    const triggers = page.querySelectorAll('.lp81-example-cta');
+    let originalSubject;
+    let picked;
+    review.hidden = mail.hidden = true;
+    const hotline = intro.querySelector('a[href^="tel:"]');
+    intro.insertBefore(review, hotline);
+    if (offline) container.append(mail);
+
+    function clearExample(restoreSubject = true) {
+      if (!housingExample) return;
+      if (restoreSubject && subject) subject.value = originalSubject;
+      housingExample = null;
+      picked.removeAttribute('aria-current');
+      review.hidden = mail.hidden = true;
+      note.hidden = form.hidden = false;
+      mail.querySelector('a').removeAttribute('href');
+      contact.classList.remove('lp81-has-example');
+    }
+    remove.addEventListener('click', () => {
+      if (form.getAttribute('aria-busy') === 'true') return;
+      clearExample();
+      focusSection(contact);
+    });
+    subject?.addEventListener('change', () => clearExample(false));
+    form.addEventListener('reset', () => clearExample(false));
+    change.addEventListener('click', () => {
+      const card = picked.closest('article');
+      const hash = '#' + card.id;
+      revealFragment(hash);
+      if (location.hash !== hash) history.pushState(history.state, '', hash);
+      picked.focus({preventScroll:true});
+      card.scrollIntoView({block:'start'});
+    });
+
+    for (const button of triggers) {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        if (form.getAttribute('aria-busy') === 'true') return;
+        const card = button.closest('article');
+        const name = card.querySelector('h3').textContent.trim();
+        const {price, advance, term, client} = button.dataset;
+        if (!housingExample) originalSubject = subject?.value;
+        if (subject) subject.value = card.id === 'example-townhouse' ? 'Дом или таунхаус' : 'Квартира или апартаменты';
+        // These are reference inputs only. Never attribute a quoted price or an approved payment to the applicant.
+        housingExample = {'Программа': 'По примеру · ' + name, 'Клиент': client,
+          'Стоимость': price + ' (пример)', 'Аванс': advance, 'Срок': term};
+        picked?.removeAttribute('aria-current');
+        picked = button;
+        picked.setAttribute('aria-current', 'true');
+        review.querySelector('[data-example-name]').textContent = name;
+        const keep = text => text.replaceAll(' ', '\u00a0');
+        review.querySelector('[data-example-terms]').replaceChildren(
+          client + ' · ' + keep(price), document.createElement('br'),
+          'Аванс ' + advance.replace(/\([^)]+\)/, keep) + ' · ' + keep(term)
+        );
+        review.hidden = false;
+        note.hidden = true;
+        contact.classList.add('lp81-has-example');
+        container.querySelector('.av-request-status').textContent = '';
+        container.querySelector('[data-mail-retry]').hidden = true;
+        if (offline) {
+          // The static edition has no receiver. Only public example data goes into the draft.
+          const body = ['Прошу рассчитать лизинг жилья по примеру «' + name + '».', client,
+            'Стоимость в примере: ' + price, 'Аванс: ' + advance, 'Срок: ' + term].join('\r\n');
+          mail.querySelector('a').href = 'mailto:info@avangard.by?subject=' + encodeURIComponent('Расчёт лизинга жилья') + '&body=' + encodeURIComponent(body);
+          form.hidden = true;
+          mail.hidden = false;
+        }
+        if (location.hash !== '#contact') history.pushState(history.state, '', '#contact');
+        focusSection(contact);
+        contact.scrollIntoView({block:'start'});
+      });
+    }
+  }
   initApplication(container, () => {
     const client = form.elements.audience?.value ||
       (audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП');
@@ -233,6 +318,7 @@
       'Стоимость': container.dataset.propertyPrice || 'Уточняется по объекту', 'Срок': 'По согласованию',
       'Источник': applicationSourcePage(),
       ...(tireFacts ? JSON.parse(tireFacts) : {}),
+      ...housingExample,
     };
   });
 

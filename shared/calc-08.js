@@ -57,6 +57,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   const asset = root.querySelector('#lc-asset');
   const subjectSelect = root.querySelector('#lc-general-subject');
   if (subjectSelect && root.dataset.subjectKind) subjectSelect.value = root.dataset.subjectKind;
+  let catalogueSubject = root.dataset.catalogueSubject;
   const currencies = root.querySelector('#lc-currencies');
   const currencySelect = currencies?.matches('select') ? currencies : null;
   const resultMode = compactResult?.querySelector('[data-result-mode]');
@@ -114,7 +115,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     const details = {
       'Программа': objectContext || subjectSelect ? subjects[program] : root.dataset.subject || subjects[program],
       ...(objectContext ? {'Имущество': root.dataset.subject}
-        : subjectSelect ? {'Имущество': subjectSelect.selectedOptions[0].textContent}
+        : subjectSelect ? {'Имущество': catalogueSubject || subjectSelect.selectedOptions[0].textContent}
         : asset ? {'Имущество': asset.selectedOptions[0].textContent}
         : state.example ? {'Имущество': state.example.label} : {}),
       'Клиент': state.client === 'physical' ? 'Физическое лицо' : 'Юридическое лицо или ИП',
@@ -229,30 +230,29 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     const choosingTarget = Boolean(targetDraft);
     const units = {price: state.currency, advance: '%', term: 'мес.'};
     for (const [name, field] of Object.entries(inputs)) {
-      const [min, max, step] = limits[name];
+      const [autoMin, max, step] = limits[name];
+      const manualAdvance = individualAdvance && name === 'advance' && autoMin > 0 && autoMin < max;
+      const min = manualAdvance && !choosingTarget ? 0 : autoMin;
       const lockedPrice = priceLocked && name === 'price';
       const acceptsIndividualPrice = programPrice && name === 'price';
       const requested = state[name];
       const priceMissing = priceCanBeBlank && name === 'price' && requested === null;
-      const manualAdvance = individualAdvance && name === 'advance';
-      const entryMinimum = manualAdvance ? 0 : min;
-      if (!priceMissing) state[name] = Math.max(entryMinimum, acceptsIndividualPrice ? requested : Math.min(max, requested));
-      field.number.min = entryMinimum;
+      if (!priceMissing) state[name] = Math.max(min, acceptsIndividualPrice ? requested : Math.min(max, requested));
+      field.number.min = min;
       if (!acceptsIndividualPrice) field.number.max = max;
       field.number.readOnly = min === max || lockedPrice;
       field.number.value = state[name];
       const sliderValue = Math.min(max, state[name] ?? min);
       // The slider must be able to represent every whole amount in the input.
       Object.assign(field.range, {min, max, step: 1, value: sliderValue,
-        hidden: field.number.readOnly || priceMissing || state[name] > max || (manualAdvance && state.advance < min)});
+        hidden: field.number.readOnly || priceMissing || state[name] > max});
       field.range.setAttribute('aria-valuetext', number.format(sliderValue) + ' ' + units[name]);
       field.range.style.setProperty('--filled', (min === max ? 0 : (sliderValue - min) / (max - min) * 100) + '%');
       field.unit.textContent = units[name];
       field.limits.textContent = lockedPrice ? 'Стоимость зафиксирована' : min === max ? 'Фиксированное значение программы'
         : number.format(min) + ' — ' + number.format(max) + ' ' + units[name];
-      if (manualAdvance && state.advance < min) {
-        field.feedback.textContent = 'Аванс ' + state.advance + '% передадим на индивидуальное рассмотрение.';
-        continue;
+      if (manualAdvance && min < autoMin) {
+        field.limits.textContent = 'До ' + autoMin + '% — по запросу, от ' + autoMin + ' до ' + max + '% — онлайн';
       }
       field.feedback.textContent = requested === state[name] ? '' :
         (requested < min ? 'Значение ниже минимума. ' : 'Значение выше максимума. ') +
@@ -694,6 +694,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   });
   asset?.addEventListener('change', render);
   subjectSelect?.addEventListener('change', () => {
+    catalogueSubject = undefined;
     keepShownCalculation();
     priceLocked = false;
     confirmedTarget = undefined;
@@ -853,6 +854,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     if (asset && program === 'general') asset.value = generalAssets[index];
     if (category) state.example = {category, label};
     if (subjectSelect) {
+      catalogueSubject = undefined;
       const byCategory = {
         car: 'auto', cars: 'auto', commercial: 'transport', cargo: 'transport', special: 'transport',
         'home-flat': 'housing', 'home-house': 'housing', 'corp-housing': 'housing',
@@ -971,6 +973,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       if (subject) {
         calculator.dataset.subject = subject;
         if (trigger.dataset.calcKind) calculator.dataset.subjectKind = trigger.dataset.calcKind;
+        if (trigger.hasAttribute('data-catalogue-subject')) calculator.dataset.catalogueSubject = subject;
         if (!calculator.classList.contains('calc81')) {
           calculator.querySelector('#lc-heading').textContent = 'Расчёт платежей · ' + subject;
         }

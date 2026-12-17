@@ -36,7 +36,7 @@
   outline: 2px solid var(--ink);
   outline-offset: -3px;
 }
-.v81.av-brand :is(.v81-lease-types dt, .v81-investor-routes, .lp81-choice, .sd81-dealers, .sd81-categories) a:focus-visible {
+.v81.av-brand :is(.v81-lease-types dt, .v81-investor-routes, .v81-task-routes, .lp81-choice, .sd81-dealers, .sd81-categories) a:focus-visible {
   box-shadow: none;
   outline: none;
 }
@@ -99,8 +99,7 @@
 .v81 .v81-investor-routes > div:has(a:active),
 .v81 .v81-lease-types dl > div:has(a:active),
 .v81 :is(.sd81-categories li,.sd81-dealers li,.lp81-choice):has(a:active) { background-color: var(--av-pressed); }
-.v81 .v81-mobile-destinations a:active,
-.v81 .v81-mobile-first-deal:active { background-color: var(--av-pressed); }
+.v81 .v81-mobile-destinations a:active { background-color: var(--av-pressed); }
 .v81 .calc81 #lc-scenarios > button[data-scenario] {
   align-items: start;
   align-content: stretch;
@@ -181,10 +180,10 @@
 @media (min-width: 1050px) {
   .v81 .v81-desktop-nav .menu-calc > .nav-calculator::before {
     content: ""; width: 20px; height: 20px; margin-inline-end: 7px; flex: none;
-    background: url("assets/pictograms/calculator.png") center / contain no-repeat;
+    background: url("assets/al81/web/calc.svg") center / contain no-repeat;
   }
   .v81 .v81-desktop-nav .menu-calc > .nav-calculator[href="#issue-terms"]::before {
-    background-image: url("assets/pictograms/file-text.png");
+    background-image: url("assets/al81/web/902.svg");
   }
 }
 @media (min-width: 761px) and (max-height: 800px) {
@@ -250,17 +249,17 @@
   }
   .v81 .v81-mobile-destinations a[aria-current]::before {
     position: absolute;
-    z-index: -1;
-    top: calc(50% - 22px);
-    width: 48px;
-    height: 26px;
-    border-radius: 15px;
+    top: 0;
+    width: 32px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
     content: "";
-    background: var(--brand-yellow);
+    pointer-events: none;
+    background: #e53a24;
   }
   .v81 .v81-mobile-destinations a:active { background-color: var(--av-pressed); }
   .v81 .v81-mobile-destinations a span { line-height: 1.25; }
-  .v81 .v81-mobile-destinations a img { --av-symbol-size: 21px; }
+
   .v81 .v81-header .brand { min-height: 44px; }
   .v81 .lo81-section > a:not(.lo81-case-link),
   .v81 .v81-article :is(a[href^="tel:"], a[href^="mailto:"], a[href*="maps.yandex"], a[href*="/maps/"], a[href*="yandex.by/maps"], a[href*="maps.app.goo.gl/"], a[href^="https://www.google.com/search?"], a:only-child:not(.button-primary, .button-secondary, .av-file-link):is(.news-prose div > a, .v81-article > p > a)) {
@@ -352,8 +351,8 @@
   @media (hover: hover) and (pointer: fine) {
     .v81 :is(.v81-asset-link, .lp81-choice:has(a), .v81-tile a) .v81-media img { transition: transform 230ms ease-out; }
     .v81 :is(.v81-asset-link, .lp81-choice:has(a), .v81-tile a):hover .v81-media img { transform: scale(1.028); }
-    .v81 :is(.v81-asset-link h3 span[aria-hidden], .lp81-choice-arrow) { transition: translate var(--v81-fast); }
-    .v81 .v81-asset-link:hover h3 span[aria-hidden], .v81 .lp81-choice:has(a):hover .lp81-choice-arrow { translate: 2px 0; }
+    .v81 :is(.v81-task-routes > li > span[aria-hidden], .lp81-choice-arrow) { transition: translate var(--v81-fast); }
+    .v81 .v81-task-routes > li:hover > span[aria-hidden], .v81 .lp81-choice:has(a):hover .lp81-choice-arrow { translate: 2px 0; }
   }
 }
 @media (prefers-reduced-motion: reduce) {

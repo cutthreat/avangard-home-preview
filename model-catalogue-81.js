@@ -74,35 +74,55 @@
   const empty = document.querySelector('.mc-empty');
   const count = document.querySelector('.mc-count');
   const rows = Array.from(grid.children);
+  const more = document.querySelector('.mc-more');
+  const phone = matchMedia('(max-width: 620px)');
+  const previewCount = 8;
+  const selected = document.getElementById(location.hash.slice(1));
+  let expanded = Boolean(history.state?.modelsExpanded);
   const normal = text => text.toLocaleLowerCase('ru').replace(/[-‐‑–]/g,' ').trim();
   const collator = new Intl.Collator('ru', {numeric:true});
   function render() {
-    const terms = normal(query.value).split(/\s+/);
-    let matches = 0;
-    for (const row of rows) {
-      const searchable = normal(row.innerText || row.textContent);
-      row.hidden = !terms.every(term => searchable.includes(term));
-      if (!row.hidden) matches++;
-    }
+    const value = query.value.trim();
+    const terms = normal(value).split(/\s+/);
     rows.sort((a,b) => collator.compare(a.dataset.name, b.dataset.name) * (sort.value === 'desc' ? -1 : 1));
+    const matches = rows.filter(row => terms.every(term => normal(row.textContent).includes(term)));
+    const selectedIndex = matches.indexOf(selected?.closest('li'));
+    const canExpand = phone.matches && !value && matches.length > previewCount;
+    const showAll = expanded || selectedIndex >= previewCount;
+    const shown = canExpand && !showAll ? matches.slice(0, previewCount) : matches;
+    const visible = new Set(shown);
+    for (const row of rows) row.hidden = !visible.has(row);
     grid.append(...rows);
-    count.textContent = 'Найдено моделей: ' + matches;
-    empty.hidden = matches !== 0;
-    grid.querySelectorAll('[data-model-link]').forEach(link => carryFilter(link, query.value.trim(), sort.value));
-    if (query.value.trim()) current.searchParams.set('q', query.value.trim());
+    count.textContent = canExpand && !showAll ? `Показано ${shown.length} из ${matches.length} моделей` : `Найдено моделей: ${matches.length}`;
+    more.hidden = !canExpand || selectedIndex >= previewCount;
+    more.textContent = showAll ? 'Свернуть список' : `Ещё модели (${matches.length - previewCount})`;
+    more.setAttribute('aria-expanded', String(showAll));
+    empty.hidden = matches.length !== 0;
+    const ask = empty.querySelector('[data-model-question]');
+    if (ask) {
+      ask.dataset.askSubject = 'Подбор BYD · ' + query.value.trim().slice(0,100);
+      ask.dataset.askDraft = 'Интересует модель ' + query.value.trim().slice(0,100) + '. Подскажите, можно ли оформить её в лизинг?';
+    }
+    grid.querySelectorAll('[data-model-link]').forEach(link => carryFilter(link, value, sort.value));
+    if (value) current.searchParams.set('q', value);
     else current.searchParams.delete('q');
     if (sort.value === 'desc') current.searchParams.set('sort', 'desc');
     else current.searchParams.delete('sort');
-    try { history.replaceState(history.state, '', current); } catch { /* Локальная копия может запретить замену URL. */ }
+    try { history.replaceState({...history.state, modelsExpanded: expanded}, '', current); } catch { /* Локальная копия может запретить замену URL. */ }
   }
   query.value = current.searchParams.get('q') || '';
   sort.value = current.searchParams.get('sort') === 'desc' ? 'desc' : 'asc';
   query.addEventListener('input', render);
   sort.addEventListener('change', render);
+  phone.addEventListener('change', render);
+  more.addEventListener('click', () => {
+    expanded = !expanded;
+    render();
+    if (expanded) grid.querySelectorAll('li:not([hidden])')[previewCount]?.focus({preventScroll: false});
+  });
   empty.querySelector('button').addEventListener('click', () => {query.value = ''; render(); query.focus();});
   document.querySelector('.mc-controls').hidden = false;
   render();
-  const selected = document.getElementById(location.hash.slice(1));
   if (selected && grid.contains(selected) && !selected.closest('[hidden]')) {
     selected.focus({preventScroll: true});
     selected.scrollIntoView({block: 'center', behavior: 'instant'});

@@ -1,0 +1,62 @@
+.v81 main .fr81-help a[data-ask-topic] {margin-block:.45rem}
+.v81 .ask81 [data-ask-again] {border:0;background:none;font:inherit;padding:0;cursor:pointer;min-height:44px}
+.v81 main .ask81-entry {margin:1rem 0 0;display:flex;align-items:center;gap:.75rem}
+.v81 main #lease-faq .ask81-entry {grid-column:1/-1}
+.v81 main .news-payout .news-facts>.news-actions:has([data-ask-payout]) {justify-self:start;margin-top:.5rem}
+@media(min-width:901px) {
+ .v81 main .news-payout .news-facts>.news-actions:has([data-ask-payout]) {grid-column:2}
+}
+.v81 #after-redemption .news-actions {margin-top:1.25rem}
+.v81 #after-redemption a.button-primary {min-height:46px;padding:.8rem 1.3rem;text-decoration:none}
+html:has(#ask81[open]),body:has(#ask81[open]) {overflow:hidden}
+.v81 dialog.ask81 {
+ position:fixed;inset:0;margin:auto;padding:0;border:0;background:white;color:#1c1c1c;
+ width:min(34rem,calc(100% - 32px));max-width:none;max-height:calc(100vh - 40px);
+ max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;
+ border-radius:20px;box-shadow:0 18px 70px rgb(0 0 0 / .16);--ask-pad:clamp(20px,3vw,32px)
+}
+.ask81::backdrop {background:rgb(0 0 0 / .48)}
+.v81 .ask81 [hidden],.v81 .ask81 :is(small,p):empty {display:none}
+.v81 .ask81 header {display:flex;align-items:center;gap:8px;justify-content:space-between;
+ position:sticky;top:0;z-index:1;background:white;padding:20px var(--ask-pad) 12px}
+.v81 .ask81 h2 {margin:0;font-weight:600;letter-spacing:-.035em;line-height:1.15;font-size:clamp(1.38rem,3vw,1.75rem);outline:none}
+.v81 .ask81 .ask81-close {display:grid;place-items:center;flex:none;padding:0;width:44px;height:44px;
+ background:#f5f5f3;border:none;border-radius:50%;cursor:pointer;color:inherit}
+@media(hover:hover){.v81 .ask81 .ask81-close:hover{background:#e7e7e3}}
+.v81 .ask81 .ask81-close:active {background:#ddd}
+.v81 .ask81-body {padding:0 var(--ask-pad) 20px}
+.v81 .ask81 #ask81-subject {margin:0 0 20px;line-height:1.45;color:#484846;padding-left:12px;
+ border-left:3px solid #f5c518;overflow-wrap:anywhere;font-size:1rem}
+.v81 .ask81 form {display:grid;gap:18px;margin:0}
+.v81 .ask81 .ask81-field {display:grid;gap:7px;min-width:0}
+.v81 .ask81 label {margin:0;line-height:1.4;font-size:.94rem;font-weight:550}
+.v81 .ask81 :is(textarea,input:not([type=checkbox])) {width:100%;min-width:0;min-height:46px;
+ border:1px solid #858583;border-radius:8px;background:#fff;box-sizing:border-box;
+ font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;color:inherit;margin:0;scroll-margin:90px 0 28px}
+.v81 .ask81 textarea {resize:vertical}
+.v81 .ask81 small {font-size:.84rem;line-height:1.42;color:#565656}
+.v81 .ask81-contact {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.v81 .ask81 .av-consent-field {margin:0;display:grid;gap:3px}
+.v81 .ask81 .ask81-consent {display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:400;font-size:.9rem}
+.v81 .ask81 input[type=checkbox] {flex:none;width:20px;height:20px;margin:0;accent-color:#212121}
+.v81 .ask81 .av-consent-field a {font-size:.85rem;justify-self:start;margin-left:30px;min-height:28px}
+.v81 .ask81 form .button-primary {justify-self:start;min-height:46px}
+.v81 .ask81 .ask81-result {margin:1rem 0 0;font-size:1rem;line-height:1.5}
+.v81 .ask81 .ask81-channels {margin-top:20px;padding-top:8px;border-top:1px solid var(--line);
+ display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;font-size:.91rem}
+.v81 .ask81-channels a {display:inline-flex;align-items:center;min-height:44px}
+.v81 .ask81 [aria-invalid=true] {border-color:#ae2616!important}
+.v81 .ask81 .ask81-error {color:#ac2414;font-size:.85rem}
+.v81 .ask81 :is(input,textarea,button,a):focus-visible {outline:2px solid #242424;outline-offset:2px}
+@media(max-width:600px) {
+ .v81 dialog.ask81 {width:100%;margin:auto 0 0;max-height:calc(100dvh - env(safe-area-inset-top) - 12px);
+  border-radius:18px 18px 0 0;--ask-pad:18px}
+ .v81 .ask81 header {padding-block:12px 10px}
+ .v81 .ask81-body {padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ .v81 .ask81 #ask81-subject {margin-bottom:16px;font-size:.92rem}
+ .v81 .ask81 form {gap:14px}
+ .v81 .ask81-contact {grid-template-columns:1fr}
+ .v81 .ask81 form .button-primary {width:100%}
+ .v81 .ask81 .ask81-channels {margin-top:16px;font-size:.85rem}
+}
+@media print {.v81 .ask81,.v81 a[data-ask-topic] {display:none!important}}

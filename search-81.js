@@ -4,6 +4,8 @@
     if (!offlineRoot || !path.startsWith('/') || path.startsWith('//')) return new URL(path, location.href);
     const url = new URL(path.slice(1), new URL(offlineRoot.content, location.href));
     if (location.protocol === 'file:' && url.pathname.endsWith('/')) url.pathname += 'index.html';
+    const version = document.querySelector('meta[name="av-prototype-version"]')?.content;
+    if (version && url.pathname.endsWith('.html')) url.searchParams.set('av',version);
     return url;
   }
   function recoverPage(section) {

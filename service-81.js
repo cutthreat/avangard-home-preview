@@ -31,15 +31,55 @@
   const tradeGuide = document.querySelector('.sv81-bond-guide');
   const tokenTrade = document.querySelector('.sv81-token-trade');
   if (tokenTrade) {
-    const requested = new URLSearchParams(location.search).getAll('issue');
-    const issue = requested.length === 1 && Array.from(tokenTrade.querySelectorAll('[data-token-issue]'))
-      .find(section => section.dataset.tokenIssue === requested[0]);
-    if (issue) {
-      issue.hidden = false;
-      tokenTrade.querySelector('[data-token-general]').hidden = true;
-    } else if (requested.length) {
-      tokenTrade.querySelector('[data-token-invalid]').hidden = false;
+    const picker = tokenTrade.querySelector('select');
+    const choices = [...tokenTrade.querySelectorAll('[data-token-issue]')];
+    const routes = [...tokenTrade.querySelectorAll('[data-flow]')];
+    const panels = [...tokenTrade.querySelectorAll('.tk81-flow')];
+    tokenTrade.querySelector('[data-token-picker]').hidden = false;
+    function renderTrade() {
+      const numbers = new URLSearchParams(location.search).getAll('issue');
+      const selected = numbers.length === 1 && choices.find(el => el.dataset.tokenIssue === numbers[0]);
+      picker.value = selected ? numbers[0] : '';
+      tokenTrade.querySelector('[data-token-invalid]').hidden = !numbers.length || !!selected;
+      tokenTrade.querySelector('[data-token-general]').hidden = !!selected;
+      choices.forEach(el => el.hidden = el !== selected);
+      const route = routes.find(el => el.hash === location.hash) || routes[0];
+      routes.forEach(el => {
+        if (el === route) el.setAttribute('aria-current','true');
+        else el.removeAttribute('aria-current');
+      });
+      const closed = selected && selected.dataset.state === 'closed';
+      const current = tokenTrade.querySelector('.tk81-current');
+      current.hidden = !selected;
+      current.textContent = selected ? picker.selectedOptions[0].textContent + ' · Изменить' : '';
+      tokenTrade.querySelector('.tk81-closed').hidden = !closed;
+      panels.forEach(el => el.hidden = !!closed || el.id !== route.dataset.flow);
+      const topic = selected ? picker.selectedOptions[0].textContent : 'Токены';
+      const action = closed ? 'Вопрос о выплатах' : panels.find(el => !el.hidden).querySelector('h2').textContent;
+      tokenTrade.querySelectorAll('[data-invest-ask]').forEach(el => {
+        el.dataset.investAsk = topic + ' · ' + action;
+        el.setAttribute('aria-label',el.textContent+' · '+el.dataset.investAsk);
+      });
     }
+    picker.addEventListener('change', () => {
+      const url = new URL(location.href);
+      if (picker.value) url.searchParams.set('issue',picker.value);
+      else url.searchParams.delete('issue');
+      try { history.replaceState(history.state,'',url); }
+      catch { location.assign(url); return; }
+      renderTrade();
+    });
+    routes.forEach(el => el.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (location.hash !== el.hash) history.pushState({...history.state,tradeReturnTo:null},'',el.hash);
+      renderTrade();
+    }));
+    window.addEventListener('popstate',renderTrade);
+    window.addEventListener('hashchange',renderTrade);
+    window.addEventListener('pageshow',renderTrade);
+    renderTrade();
   }
   const issueOperations = document.querySelector('a[data-token-operations]');
   const issueEvidence = document.querySelector('a[data-issue-evidence]');
@@ -207,7 +247,7 @@
       : '.sv81-deal-feature a, .sv81-deal-list a, .sv81-deal-copy .text-link, .sv81-deal-all a, a[data-report-route]';
     returnScope.addEventListener('click', event => {
       const link = event.target.closest(selector);
-      if (link && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      if (link && !link.hasAttribute('data-ask-topic') && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         const href = link.getAttribute('href');
         const target = corporatePage
           ? {href, index: Array.from(returnScope.querySelectorAll(selector)).indexOf(link)}
@@ -234,7 +274,7 @@
     });
   }
   const sectionActions = document.querySelectorAll(
-    '.sv81-region-list a[data-region], :is(.sv81-region-intro, .sv81-deal-hero) .v81-actions a[href^="#"], :is(.fr81-fragments, .sv81-token-trade) a[href^="#"], :is(a[data-issue-evidence], a[data-company-visit-link], a[data-disclosure-link], a[data-corporate-link], a[data-pos-jump], a[data-fee-jump], a[data-consent-jump])[href^="#"]',
+    '.sv81-region-list a[data-region], :is(.sv81-region-intro, .sv81-deal-hero) .v81-actions a[href^="#"], .fr81-fragments a[href^="#"], :is(a[data-issue-evidence], a[data-company-visit-link], a[data-disclosure-link], a[data-corporate-link], a[data-pos-jump], a[data-fee-jump], a[data-consent-jump])[href^="#"]',
   );
   if (sectionActions.length) {
     const origins = new Map();

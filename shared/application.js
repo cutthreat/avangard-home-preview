@@ -2,7 +2,7 @@
 function initApplication(container, calculateSnapshot, readyToOpen = () => true, renderReview) {
   const form = container.querySelector('form');
   const launch = container.querySelector('[data-apply]');
-  const status = container.querySelector('[role="status"]');
+  const status = container.querySelector(':scope > .av-request-status');
   const retryMail = container.querySelector('[data-mail-retry]');
   const summary = form.querySelector('.av-request-summary');
   const brief = form.querySelector('.av-request-brief');

@@ -74,24 +74,32 @@
       else if (!mobile.matches && undo) { undo(); undo = null; }
     });
   }
-  function fold(nodes, title, kind = '') {
+  function fold(nodes, title, kind = '', permanent = false) {
     const items = Array.from(nodes).filter(Boolean);
     if (!items.length) return;
-    onPhone(() => {
+    const setupFold = () => {
       const box = document.createElement('details');
       const summary = document.createElement('summary');
       box.className = ('v81-fold ' + kind).trim();
       items[0].before(box);
       box.append(summary);
       if (typeof title === 'string') summary.textContent = title;
-      else summary.append(title);
+      else {
+        summary.setAttribute('aria-label', title.textContent.trim());
+        summary.append(title);
+      }
       box.append(...items.filter(node => node !== title));
       return () => {
         const focused = summary === document.activeElement;
         box.replaceWith(...items);
-        if (focused) items[0].querySelector('a,button')?.focus({preventScroll: true});
+        if (focused) {
+          const next = items.map(node => node.matches('a,button') ? node : node.querySelector('a,button')).find(Boolean);
+          next?.focus({preventScroll: true});
+        }
       };
-    });
+    };
+    if (permanent) setupFold();
+    else onPhone(setupFold);
   }
 
   // Direct contact, service actions and legal links stay visible on every page.
@@ -107,8 +115,8 @@
       ? 'С дополнительным обеспечением' : name.textContent, 'v81-program-fold');
   });
   for (const [selector, label] of [
-    ['.v81-landing #about-company', 'Опыт и проекты компании'],
-    ['.v81-landing #offer-details-block > div:last-child', 'Что учесть при выборе'],
+    ['.v81-landing:not(.mc-programme) #about-company', 'Опыт и проекты компании'],
+    ['.v81-landing:not(.mc-programme) #offer-details-block > div:last-child', 'Что учесть при выборе'],
     ['#leasing-fl-page #about-section', 'Как работает возвратный лизинг'],
     ['#leasing-fl-page #scheme-section', 'Схема передачи имущества и расчётов'],
     ['#leasing-fl-page #benefits-section', 'Дополнительные преимущества'],
@@ -116,9 +124,9 @@
     ['.news-payout #income-table', 'Таблица выплат по всем выпускам'],
   ]) {
     const item = document.querySelector(selector);
-    if (item) fold([item], label);
+    if (item) fold([item], label, '', item.id === 'about-company');
   }
-  const terms = document.querySelector('.issue81-terms')?.closest('.v81-table-frame');
+  const terms = document.querySelector('dl#issue-terms') || document.querySelector('.issue81-terms')?.closest('.v81-table-frame');
   if (terms) {
     const heading = terms.previousElementSibling;
     fold([heading?.matches('h2') ? heading : null, terms], 'Полные условия выпуска');
@@ -143,7 +151,7 @@
     const titles = ['Регистрация, адрес и контакты', 'Устав', 'Виды сделок', 'Как оценивают клиента и имущество',
       'Типовые условия договора', 'Региональная сеть и дочерние компании', 'Годовая отчётность',
       'Уставный фонд', 'Уведомление Нацбанка о лизинге жилья'];
-    if (sections.length === titles.length) sections.forEach((nodes, i) => fold(nodes, titles[i]));
+    if (sections.length === titles.length) sections.forEach((nodes, i) => fold(nodes, titles[i], 'rd81-detail', true));
   }
 
   // Archive searches always cover the whole list, including older records.
@@ -217,37 +225,6 @@
     if (label && checks && label.nextElementSibling === checks) fold([label, checks], label, 'v81-preparation');
   }
 
-  // No long intervening bank instructions when the visitor only wants an ERIP code.
-  const payment = document.querySelector('.v81-pay-shortcuts');
-  if (payment) {
-    const bank = document.getElementById('pay-bank');
-    const post = document.getElementById('pay-post');
-    const erip = document.getElementById('pay-erip');
-    function range(start, end) {
-      const nodes = [];
-      for (let node = start; node && node !== end; node = node.nextElementSibling) nodes.push(node);
-      return nodes;
-    }
-    const sequence = erip?.parentElement.querySelector(':scope > ol');
-    if (bank && post && erip && sequence && bank.parentNode === erip.parentNode) {
-      const transfer = range(bank, post);
-      const office = range(post, erip);
-      const online = range(erip, sequence.nextElementSibling);
-      fold(transfer, 'Оплата в банке и реквизиты');
-      fold(office, 'Оплата на почте');
-      fold(online, 'Пошаговая оплата через ЕРИП');
-      const article = bank.closest('article');
-      onPhone(() => {
-        const instructions = article.querySelector(':scope > .inner-section');
-        const details = erip.closest('details');
-        const position = document.createComment('ERIP');
-        details.before(position);
-        instructions.after(details);
-        return () => position.replaceWith(details);
-      });
-    }
-  }
-
   // The company evidence page contains short facts followed by twelve full records.
   const facts = document.querySelector('#av-proof-page > div > section:first-child > div:last-child');
   if (facts && facts.children.length > 2) {
@@ -262,7 +239,7 @@
     'ap-panel-11': 'Номинация «Лучший эмитент»', 'ap-panel-12': 'Проект ПРООН'
   };
   document.querySelectorAll('#apWidgetGrid > article > [id]').forEach(panel => {
-    if (evidenceLabels[panel.id]) fold([panel], evidenceLabels[panel.id]);
+    if (evidenceLabels[panel.id]) fold([panel], evidenceLabels[panel.id], 'rd81-detail', true);
   });
 
   // Keep a full article readable. Only group independent background material.
@@ -344,17 +321,41 @@
         item.name.replaceWith(box);
         item.box = box;
       }
+      const alphabet = document.createElement('div');
+      alphabet.className = 'rd81-letters';
+      alphabet.setAttribute('role','group');
+      alphabet.setAttribute('aria-label','Первая буква термина');
+      let initial = '';
+      const letters = [...new Set(rows.map(item => item.key[0]))].sort((a,b)=>a.localeCompare(b,'ru'));
+      for (const letter of ['', ...letters]) {
+        const key = document.createElement('button');
+        key.type = 'button';
+        key.value = letter;
+        key.textContent = letter.toUpperCase() || 'Все';
+        key.addEventListener('click', () => {
+          initial = letter;
+          input.value = '';
+          filterTerms();
+        });
+        alphabet.append(key);
+      }
+      search.after(alphabet);
       function filterTerms() {
         const query = clean(input.value);
-        const exact = rows.filter(item => item.key.includes(query));
-        const results = exact.length ? exact : rows.filter(item => item.text.includes(query));
+        alphabet.hidden = Boolean(query);
+        const exact = rows.filter(item => item.key.startsWith(initial) && item.key.includes(query));
+        const results = exact.length || initial ? exact : rows.filter(item => item.text.includes(query));
+        const visible = new Set(results);
+        for (const key of alphabet.children)
+          key.setAttribute('aria-pressed',String(!query && initial === key.value));
         for (const item of rows) {
-          item.row.hidden = !results.includes(item);
-          item.box.open = !item.row.hidden && (results.length === 1 || item.key === query);
+          item.row.hidden = !visible.has(item);
+          item.box.open = visible.has(item) && (results.length === 1 || item.key === query);
         }
-        status.textContent = !query ? '' : results.length ? 'Найдено: ' + results.length : 'Попробуйте часть слова или другое название.';
+        status.textContent = results.length ? (query || initial ? 'Найдено ' : 'Всего терминов ') + results.length : 'Попробуйте часть слова или другое название.';
       }
-      input.addEventListener('input', filterTerms);
+      input.addEventListener('input', () => {initial = ''; filterTerms();});
+      filterTerms();
       window.addEventListener('pageshow', e => { if (!e.persisted && input.value) filterTerms(); });
     }
   }
@@ -450,7 +451,7 @@
 
   // Only index long pages without an existing outline. Use stable fragment targets.
   const reading = document.querySelector('main .news-prose, main article.v81-landing');
-  if (reading && !reading.querySelector('nav, .v81-outline')) {
+  if (reading && !document.querySelector('main .news-toc') && !reading.querySelector('nav, .v81-outline')) {
     const topics = [...reading.querySelectorAll('h2')].filter(h =>
       h.textContent.trim() && !h.closest('.v81-landing-cta, [hidden], #about-company, #stats-block, #contact, form'));
     if (topics.length >= 3 && reading.textContent.length > 3000) {
