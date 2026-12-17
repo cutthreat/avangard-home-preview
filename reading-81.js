@@ -1,6 +1,13 @@
 (() => {
   const page = document.querySelector('.py81');
   const copyIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></svg>';
+  let activeCopy;
+  function clearCopy() {
+    if (!activeCopy) return;
+    clearTimeout(activeCopy.timer);
+    activeCopy.status.textContent = '';
+    activeCopy = undefined;
+  }
   function enableCopy(value, label, target, caption='') {
     const button = document.createElement('button');
     button.type = 'button';
@@ -13,16 +20,20 @@
     status.setAttribute('role','status');
     status.className = 'rd81-notice';
     target.append(button, status);
-    let timer;
-    button.addEventListener('click',async () => {
-      clearTimeout(timer);
+    button.addEventListener('click', async () => {
+      clearCopy();
+      const attempt = {status};
+      activeCopy = attempt;
+      let message;
       try {
         await navigator.clipboard.writeText(value());
-        status.textContent = 'Скопировано';
+        message = 'Скопировано';
       } catch {
-        status.textContent = 'Выделите и скопируйте вручную';
+        message = 'Выделите и скопируйте вручную';
       }
-      timer = setTimeout(()=>status.textContent='',3500);
+      if (activeCopy !== attempt) return;
+      status.textContent = message;
+      attempt.timer = setTimeout(clearCopy, 3500);
     });
   }
   document.querySelectorAll('.py81-fields dd,.rd81-number').forEach(field=>{
@@ -72,7 +83,7 @@
       const i = Math.max(0,radios.findIndex(el=>el.checked));
       action.href = links[i].href;
       action.setAttribute('aria-label','Перейти в ЕРИП · '+radios[i].nextElementSibling.textContent);
-      go.querySelector('.rd81-notice').textContent = '';
+      clearCopy();
     }
     enableCopy(()=>group.querySelector(':checked').value,'код услуги ЕРИП',go,'Копировать код');
     group.addEventListener('change',sync);

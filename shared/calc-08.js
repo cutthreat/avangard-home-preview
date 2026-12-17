@@ -1,4 +1,4 @@
-function initLeasingCalculator(root, preferredExample, preferredClient) {
+function initLeasingCalculator(root, preferredExample, preferredClient, slot = "inline") {
   const program = root.dataset.program;
   const firstDeal = program === 'first';
   const leaseback = program === 'leaseback';
@@ -83,6 +83,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   const decimal = new Intl.NumberFormat('ru-BY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const dateFormat = new Intl.DateTimeFormat('ru-BY', {day: '2-digit', month: '2-digit', year: 'numeric'});
   const state = {client, currency: 'BYN'};
+  const historyKey = JSON.stringify([location.pathname, program, slot, client]);
   const individualAdvance = root.hasAttribute('data-individual-advance');
   const priceCanBeBlank = Boolean(compactResult);
   const currencyNote = root.querySelector('.calc81-currency-note');
@@ -620,6 +621,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     markExamples();
     if (dialog.open && result) renderSchedule();
     application.refresh();
+    rememberCalculation();
   }
 
   function markExamples() {
@@ -772,6 +774,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     renderCompactResult();
     markExamples();
     application.refresh();
+    rememberCalculation();
   }
 
   function setComparison(expanded) {
@@ -980,7 +983,94 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     }
     render();
   });
+  // Keep only calculation parameters in the history entry. Contact details and
+  // the generated letter belong to the current form, outside browser history.
+  function rememberCalculation() {
+    if (targetDraft) return;
+    const snapshot = {
+      client: state.client, currency: state.currency, price: state.price,
+      advance: state.advance, term: state.term, longTerm: !!extendedTerm?.checked,
+      asset: asset?.value, subject: subjectSelect?.value,
+      catalogue: !!catalogueSubject, example: state.example,
+      mode: selectedResultMode(), compare: comparison?.hidden === false,
+      priceOrigin: objectPriceOrigin, priceLocked, paymentLocked, confirmedTarget,
+      enteredPrices: [...enteredPrices], priceBeforeCurrencyChange
+    };
+    const previous = history.state?.avLeasingCalculations?.[historyKey];
+    if (JSON.stringify(previous) === JSON.stringify(snapshot)) return;
+    try {
+      history.replaceState({
+        ...history.state,
+        avLeasingCalculations: {...history.state?.avLeasingCalculations, [historyKey]: snapshot}
+      }, '');
+    } catch { /* The browser may restrict History API use in local file previews. */ }
+  }
+
+  function restoreCalculation() {
+    const saved = history.state?.avLeasingCalculations?.[historyKey];
+    if (!saved || !['physical', 'legal'].includes(saved.client) ||
+        !Object.hasOwn(rates, saved.currency) || saved.currency === 'physical' ||
+        (!Number.isSafeInteger(saved.price) && !(priceCanBeBlank && saved.price === null)) ||
+        !Number.isSafeInteger(saved.advance) || !Number.isSafeInteger(saved.term)) return false;
+    state.client = saved.client;
+    state.currency = saved.currency;
+    state.price = saved.price;
+    state.advance = saved.advance;
+    state.term = saved.term;
+    state.example = saved.example;
+    selectClient();
+    for (const option of root.querySelectorAll('input[name="client"],input[name="currency"]')) {
+      option.checked = option.value === state[option.name];
+    }
+    if (currencySelect) currencySelect.value = state.currency;
+    if (extendedTerm) extendedTerm.checked = saved.longTerm;
+    if (asset && Array.from(asset.options).some(option => option.value === saved.asset && !option.disabled)) {
+      asset.value = saved.asset;
+    }
+    if (subjectSelect && Array.from(subjectSelect.options).some(option => option.value === saved.subject)) {
+      subjectSelect.value = saved.subject;
+    }
+    catalogueSubject = saved.catalogue ? root.dataset.catalogueSubject : undefined;
+    objectPriceOrigin = Object.hasOwn(objectPriceOrigins, saved.priceOrigin) ? saved.priceOrigin : undefined;
+    enteredPrices.clear();
+    for (const [currency, price] of saved.enteredPrices || []) {
+      if (Object.hasOwn(rates, currency) && Number.isSafeInteger(price)) enteredPrices.set(currency, price);
+    }
+    priceBeforeCurrencyChange = saved.priceBeforeCurrencyChange;
+    priceLocked = !!saved.priceLocked;
+    paymentLocked = !!saved.paymentLocked;
+    confirmedTarget = saved.confirmedTarget;
+
+    const mode = saved.mode === 'diff' ? 'diff' : 'annuity';
+    if (resultMode) resultMode.querySelector(`input[value="${mode}"]`).checked = true;
+    if (comparison) {
+      comparison.hidden = !saved.compare;
+      const label = saved.compare ? 'Свернуть сравнение' : 'Сравнить расчёты';
+      compareToggle.setAttribute('aria-expanded', String(!!saved.compare));
+      compareToggle.setAttribute('aria-label', label);
+      compareToggle.title = label;
+    }
+    renderExamples();
+    render();
+    return true;
+  }
+
+  // History traversal can restore native input values after pageshow. Reapply
+  // the calculation after that restoration, including on a new document.
+  function afterHistoryTraversal() {
+    setTimeout(() => {
+      if (targetDraft) {
+        syncInputs();
+        return;
+      }
+      if (!restoreCalculation()) render();
+    }, 0);
+  }
+  window.addEventListener('pageshow', afterHistoryTraversal);
+  window.addEventListener('popstate', afterHistoryTraversal);
+
   const initialExample = examplesForClient()[0];
+  if (restoreCalculation()) return application;
   if (objectContext) {
     const listing = root.dataset.objectPrice.match(/^([\d ]+) (BYN|USD|EUR|RUB)$/);
     const [, , advance, term] = scenarios[0];
@@ -1051,7 +1141,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       }
       const preferred = trigger.dataset.calculatorClient;
       if (trigger.hasAttribute('data-individual-advance')) calculator.setAttribute('data-individual-advance', '');
-      const application = initLeasingCalculator(calculator, trigger.dataset.calcExample, preferred);
+      const application = initLeasingCalculator(calculator, trigger.dataset.calcExample, preferred, slot);
       mounted.set(slot, {calculator, application});
     }
     return mounted.get(slot);

@@ -272,7 +272,10 @@ function prepareWrittenPreview(form, button, channel, compose) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (!form.reportValidity()) return;
+    if (!form.reportValidity()) {
+      form.querySelector(':invalid')?.focus();
+      return;
+    }
     text.value = compose();
     if (!text.value) return;
     draft.hidden = false;

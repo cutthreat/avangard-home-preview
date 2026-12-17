@@ -86,16 +86,16 @@ function initializeIncomeCalculator(calculator) {
       }
     }
     const period = periods.find(option => option.value === values?.months);
-    if (period) {
-      quantity.value = values.units;
-      period.checked = true;
-    }
+    quantity.value = period ? values.units : quantity.defaultValue;
+    const selectedPeriod = period || periods.find(option => option.defaultChecked);
+    if (selectedPeriod) selectedPeriod.checked = true;
     render();
   }
 
   quantity.addEventListener('input', change);
   calculator.querySelector('.income81-period').addEventListener('change', change);
   window.addEventListener('pageshow', () => requestAnimationFrame(restore));
+  window.addEventListener('popstate', restore);
   restore();
 }
 
@@ -169,7 +169,7 @@ function setupIssueDirectory(shelf) {
     statuses.append(choice);
   }
 
-  function draw(updateUrl = true) {
+  function draw(updateUrl = true, newInstrument = false) {
     Array.from(statuses.children).forEach((choice, index) => {
       choice.hidden = state.options[index].hidden;
       choice.setAttribute('aria-pressed', String(index === state.selectedIndex));
@@ -186,7 +186,7 @@ function setupIssueDirectory(shelf) {
     if (example) {
       const label = kind === 'bonds' ? '№ 62' : 'ICO 813';
       example.textContent = (selected?.dataset.issueNumber === sample ? 'Рассчитать доход · ' : 'Пример расчёта · ') + label;
-      example.onclick = syncExample;
+      example.onclick = () => syncExample();
     }
     const consult = document.querySelector('.iv-actions [data-invest-ask]');
     if (consult) {
@@ -230,12 +230,19 @@ function setupIssueDirectory(shelf) {
       const values = {instrument: !fixed && kind==='tokens' ? kind : '', issue: filter.value.trim(), currency: currency.value,
         state: state.value, page: page>1 ? page : ''};
       for (const [k,v] of Object.entries(values)) v ? url.searchParams.set(k,v) : url.searchParams.delete(k);
-      try { history.replaceState(history.state,'',url); } catch { /* File preview can disallow URL changes. */ }
+      try {
+        if (newInstrument) {
+          const incomeSelection = {...history.state?.incomeSelection, instrument: kind};
+          history.pushState({...history.state, incomeSelection}, '', url);
+        } else {
+          history.replaceState(history.state, '', url);
+        }
+      } catch { /* File preview can disallow URL changes. */ }
     }
   }
 
-  function syncExample() {
-    const option = issueSelector?.querySelector('input[value="'+kind+'"]');
+  function syncExample(instrument = kind) {
+    const option = Array.from(issueSelector?.querySelectorAll('input') || []).find(input => input.value === instrument);
     if (option && !option.checked) {
       option.checked = true;
       option.dispatchEvent(new Event('change',{bubbles:true}));
@@ -251,7 +258,7 @@ function setupIssueDirectory(shelf) {
     if (state.selectedIndex<0 || state.selectedOptions[0].hidden) state.value='';
     page = parseInt(args.get('page'),10) || 1;
     draw(false);
-    if (!history.state?.incomeSelection?.instrument) syncExample();
+    syncExample(history.state?.incomeSelection?.instrument || kind);
   }
   if (!fixed) shelf.querySelectorAll('[data-iv-kind]').forEach(link => {
     link.onclick = e => {
@@ -261,7 +268,7 @@ function setupIssueDirectory(shelf) {
       setKind(link.dataset.ivKind);
       filter.value = '';
       page = 1;
-      draw();
+      draw(true, true);
       syncExample();
     };
   });

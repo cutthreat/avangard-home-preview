@@ -311,3 +311,25 @@ html:has(> body.v81 dialog[open]) { overflow:hidden; overscroll-behavior:none; }
  .v81 #main .tk81-flow li::before {width:min(1.8rem,42px);height:min(1.8rem,42px)}
  .v81 #main #token-selection {padding:min(1.1rem,20px)}
 }
+
+.v81 .v81-home-audience {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:16px 24px}
+.v81 .v81-home-audience a {display:flex;flex-direction:column;gap:4px;min-height:56px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);text-decoration:none;overflow-wrap:anywhere}
+.v81 .v81-home-audience a strong {font-weight:650;text-decoration:underline;text-underline-offset:.2em}
+.v81 .v81-home-audience a span {color:var(--muted);font-size:.875rem;line-height:1.4}
+.v81 .v81-home-audience a:hover {background:#fff6d5}
+.v81 .v81-home-audience a:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.v81 .v81-home-categories-label {margin-block:0 10px;font-size:1rem;font-weight:650}
+@media(max-width:420px){
+  .v81 .v81-home-audience {grid-template-columns:minmax(0,1fr);gap:8px}
+}
+
+.v81 .company-main-contact {column-gap:16px;align-items:center}
+.v81 .company-main-contact > a {min-height:44px;display:inline-flex;align-items:center}
+.v81 .v81-contract-help {margin-block:16px 32px}
+.v81 .issue81-buyback dl {display:grid;gap:12px;margin:12px 0 16px}
+.v81 .issue81-buyback dl > div {padding-block-start:8px;border-top:1px solid var(--line)}
+.v81 .issue81-buyback dd {margin:3px 0 0}
+.v81 .issue81-buyback-links {display:flex;flex-wrap:wrap;gap:8px 20px}
+.v81 .issue81-buyback-links a {display:inline-flex;align-items:center;min-height:44px}
+.v81 .news-reading-lead p,.v81 .news-reading-case p {margin-block:0 12px}
+@media(min-width:680px){ .v81 .issue81-buyback dl {grid-template-columns:repeat(3,minmax(0,1fr))} }
