@@ -20,6 +20,32 @@
 .v81 .v81-desktop-nav .menu-bar > li:first-child summary { padding-inline-start: 0; }
 .v81 .v81-desktop-nav .menu-bar > .menu-calc > a { padding-inline-end: 0; }
 .v81 .v81-desktop-nav .menu-calc > a[aria-current="page"] { background: var(--av-selection-on-white); }
+/* Keep the scrim below the sticky header (5), above page actions and section navigation.
+   A click on it reaches the outside-click handler, never the underlying link. */
+@media screen and (min-width: 841px) {
+  body.v81::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: rgb(19 21 24 / 30%);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 150ms ease-out, visibility 0s linear 150ms;
+  }
+  body.v81:has(.v81-desktop-nav .site-disclosure[open])::before {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  body.v81::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .v81 .v81-desktop-nav .menu-grid { padding-inline-end: 54px; }
 .v81 .v81-desktop-nav .menu-column > h3 {
   margin: 0 0 4px;
@@ -30,7 +56,19 @@
   letter-spacing: .075em;
   text-transform: uppercase;
 }
-.v81 #panel-leasing .menu-intro .menu-overview { display: flex; width: fit-content; }
+.v81 .v81-desktop-nav .menu-intro:not(:has(> p)) > .menu-overview {
+  display: flex; width: fit-content; max-width: 100%; min-height: 44px;
+  text-decoration: underline; text-underline-offset: .22em;
+}
+@media (min-width: 841px) and (max-width: 979px) {
+  .v81 .v81-desktop-nav .menu-intro:not(:has(> p)) {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px; padding-inline-end: 0;
+  }
+  .v81 .v81-desktop-nav .menu-grid:has(> .menu-intro > h2 + .menu-overview) { --intro-inset: 20px; padding-block-start: var(--intro-inset); }
+  .v81 .v81-desktop-nav .menu-grid:has(> .menu-intro > h2 + .menu-overview) .menu-close { top: var(--intro-inset); }
+  .v81 .v81-desktop-nav .menu-intro:not(:has(> p)) > h2 { margin: 0 auto 0 0; }
+  .v81 .v81-desktop-nav .menu-intro:not(:has(> p)) > .menu-overview { margin: 0; font-size: .875rem; }
+}
 .v81 .v81-desktop-nav .menu-close { right: 0; }
 .v81 .v81-article :is(#business-payment, #insurance-contact, #settlement-accounts, #all-inclusive, [id^="pay-"]) { width: fit-content; scroll-margin-top: 76px; }
 .v81 [data-feedback-topic][hidden] { display: none; }
@@ -849,6 +887,43 @@
 .v81 .v81-inline-search #search-results li { padding-block: .75rem; }
 .v81 .v81-inline-search #search-results li p { margin: 0; }
 .v81 .v81-inline-search #search-results a { min-height: 2rem; }
+/* Search scopes are mutually exclusive. Keep a full touch target around each tag. */
+.v81 #search-scope { min-inline-size: 0; padding: 0; border: 0; margin: 3px 0 0; container-type: inline-size; }
+.v81 #search-scope legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.v81 .v81-scopes { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.v81 .v81-scopes label { position: relative; display: flex; align-items: center; min-height: 44px; max-width: 100%; cursor: pointer; }
+.v81 #search-scope input[type="radio"] {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer;
+}
+.v81 .v81-scopes span {
+  display: block; padding: 8px 12px; border-radius: 24px; background: var(--warm);
+  color: var(--ink); font: 600 13px/1.35 var(--font); overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .v81 .v81-scopes label:hover span { background: var(--av-pressed); }
+}
+.v81 .v81-scopes input:checked + span { background: var(--brand-yellow); -webkit-text-stroke: .35px; }
+@media (max-height: 460px) {
+  .v81 .search-drawer[open] { overflow-y: auto; overscroll-behavior: contain; }
+  .v81 .search-drawer > .site-drawer-header {
+    position: sticky; top: 0; z-index: 1; background: var(--paper); padding-block: 4px;
+  }
+  .v81 .search-drawer > * { flex: none; }
+  .v81 .search-drawer .search-content { flex: none; overflow: visible; }
+}
+.v81 .v81-scopes input:focus-visible + span { outline: 2px solid var(--av-focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .v81 .v81-scopes input:checked + span { outline: 2px solid Highlight; text-decoration: underline; }
+}
+@container (max-width: 520px) {
+  .v81 .v81-scopes span { padding-inline: 9px; }
+}
+.v81 .search-content #search-suggestions > div { gap: 0 18px; margin-top: 4px; }
+.v81 #search-suggestions button {
+  background: transparent; border: 0; padding-inline: 0; border-radius: 0;
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--av-field-border);
+}
+.v81 #search-suggestions button:hover { color: var(--av-action-hover); text-decoration-color: currentColor; }
 .v81 .search-form .v81-query { min-width: 0; position: relative; }
 .v81 .v81-query #search-query { padding-inline: 12px 44px; height: 100%; }
 .v81 #search-query::-webkit-search-cancel-button { -webkit-appearance: none; }
@@ -1169,4 +1244,40 @@
  .v81 #main .lease-payment-stages dd {margin-top:2px}
  .v81 .calc81 .calc81-request-details .av-request-summary > div:not([hidden]) {display:block}
  .v81 .calc81 .calc81-request-details .av-request-summary dd {text-align:start;margin:2px 0 0}
+}
+
+/* Investor reading paths */
+.v81 .av-invest-channel {display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:clamp(16px,2vw,28px);border-radius:16px;background:var(--canvas);margin-block:24px 48px}
+.v81 .av-invest-channel strong {font-size:1.125rem;font-weight:650}
+.v81 .av-invest-channel p {color:var(--muted);font-size:.9375rem;margin:6px 0 0;line-height:1.5}
+.v81 .av-invest-channel a {display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 18px;border-radius:10px;background:var(--ink);color:white;font-size:.9375rem;font-weight:600;text-decoration:none}
+.v81 .av-invest-channel a:hover {background:#373835}
+.v81 .av-invest-channel a span {font-size:18px}
+@media(max-width:520px){.v81 .av-invest-channel a{width:100%}}
+@media print{.av-invest-channel{display:none!important}}
+#main .av-bond-state {display:inline-block;background:#fff1bb;color:var(--ink);font-size:.875rem;font-weight:650;border-radius:7px;padding:5px 10px}
+#main .av-bond-stamp,#main .av-bond-meta {font-size:.875rem;color:var(--muted)}
+#main .av-bond-meta {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:22px}
+#main .av-bond-meta>span:last-child {margin-left:auto}
+#main .b62 h1 {margin:12px 0;font-size:clamp(28px,3.1vw,48px);text-wrap:balance}
+#main .av-coupon {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;font-size:.875rem;padding:16px;border-radius:12px;margin-top:16px;background:var(--canvas);color:var(--ink);text-decoration:none}
+#main .av-coupon strong,#main .av-coupon u {text-align:right}
+#main .av-coupon u {text-underline-offset:4px}
+#main .av-coupon:hover u {color:var(--brand-red)}
+#coupon-calendar {scroll-margin-top:130px}
+#main .news-redeemed-issue .news-redemption-payment .news-actions {display:block;margin-top:18px}
+#main .news-redeemed-issue .news-redemption-record {padding-top:8px}
+#main .news-redeemed-issue details {margin-top:16px}
+#main .av-paid:not([hidden]) {display:grid;grid-template-columns:1fr auto;gap:14px 10px;border-top:1px solid var(--line);padding-block:18px 8px;align-items:center;font-size:.9375rem}
+#main .av-paid input {width:92px;min-height:46px;background:white;border:1px solid var(--av-field-border);border-radius:8px;padding:8px;font:600 16px var(--font);text-align:right}
+#main .av-paid output {font-weight:650;text-align:right}
+#main .av-paid input[aria-invalid=true]~output {grid-column:1/-1;color:var(--av-error);text-align:left}
+#main .av-paid input[aria-invalid=true]+span {display:none}
+@media(max-width:1050px){
+ #main .av-coupon {grid-template-columns:1fr;gap:4px}
+ #main .av-coupon strong,#main .av-coupon u {text-align:left}
+ #main .av-coupon strong {font-size:1.25rem}
+ #main .av-bond-meta>span:last-child {width:100%}
+ #main .av-paid output {grid-column:1/-1;text-align:left;font-size:1.125rem}
+ #main .av-paid span {grid-column:1/-1;margin-bottom:-10px}
 }

@@ -5,6 +5,35 @@
   const navigation = header.querySelector('.v81-mobile-nav');
   const trigger = header.querySelector('.v81-mobile-menu-trigger');
   const menu = document.getElementById('mobile-menu-81');
+  const desktop = document.querySelector('.v81-desktop-nav');
+  if (desktop) {
+    let timer, hovered;
+    const cancel = () => clearTimeout(timer);
+    const clearHover = () => {
+      cancel();
+      if (hovered && !hovered.contains(document.activeElement)) hovered.open = false;
+      hovered = null;
+    };
+    for (const link of desktop.querySelectorAll('.av-section')) {
+      const section = link.nextElementSibling;
+      link.parentElement.addEventListener('pointerenter', e => {
+        cancel();
+        if (e.pointerType !== 'mouse' || !matchMedia('(hover:hover) and (min-width:841px)').matches) return;
+        timer = setTimeout(() => {
+          if (section.open || !link.offsetWidth || desktop.querySelector('.menu-sheet :focus-visible')) return;
+          hovered = section;
+          section.open = true;
+        }, 230);
+      });
+      link.parentElement.addEventListener('pointerleave', () => {
+        cancel();
+        if (hovered === section) timer = setTimeout(clearHover, 260);
+      });
+    }
+    desktop.addEventListener('pointerdown', () => { cancel(); hovered = null; });
+    document.addEventListener('keydown', () => { cancel(); hovered = null; });
+    window.addEventListener('pagehide', clearHover);
+  }
   const calculator = document.getElementById('leasing-calculator-panel');
 
   const shortcuts = document.querySelector('.v81-mobile-destinations');
@@ -13,7 +42,9 @@
     const links = [...shortcuts.querySelectorAll('a')];
     const resting = links.map(link => link.getAttribute('aria-current'));
     function updateShortcut() {
-      const anchor = location.hash && links.find(link => link.getAttribute('href') === location.hash);
+      const anchor = location.hash && links.find(link =>
+        link.getAttribute('href') === location.hash ||
+        (link.hasAttribute('data-tires-calc-jump') && ['#t-price', '#ty81-payment-heading'].includes(location.hash)));
       links.forEach((link, i) => {
         const current = anchor ? (anchor === link ? 'location' : null) : resting[i];
         if (current) link.setAttribute('aria-current', current);
@@ -127,7 +158,7 @@
     if (item) fold([item], label, '', item.id === 'about-company');
   }
   const terms = document.querySelector('dl#issue-terms') || document.querySelector('.issue81-terms')?.closest('.v81-table-frame');
-  if (terms) {
+  if (terms && !terms.closest('.iv-record')) {
     const heading = terms.previousElementSibling;
     fold([heading?.matches('h2') ? heading : null, terms], 'Полные условия выпуска');
     // Separate the exchange programme from the instrument the investor opened.
@@ -722,15 +753,23 @@
     });
     document.documentElement.classList.add('v81-mobile-ready');
 
+    let previousMenu = history.state?.avMenu;
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) previousMenu = history.state?.avMenu;
+    });
     trigger.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!compactNavigation.matches || menu.open) return;
       event.preventDefault();
       menu.querySelector('[data-mobile-navigation]').append(navigation);
       menu.showModal();
-      menu.scrollTop = 0;
+      const restore = previousMenu && Array.from(navigation.querySelectorAll('summary')).find(s => s.id === previousMenu.id);
+      if (restore) restore.parentElement.open = true;
+      menu.scrollTop = previousMenu?.top || 0;
       trigger.setAttribute('aria-expanded', 'true');
-      close.focus({ preventScroll: true });
+      (restore || close).focus({ preventScroll: true });
+      previousMenu = null;
+      try { history.replaceState({...history.state, avMenu:null}, ''); } catch {}
     });
 
     close.addEventListener('click', () => menu.close());
@@ -743,6 +782,10 @@
     menu.addEventListener('click', (event) => {
       const link = event.target.closest('a[href]');
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!event.defaultPrevented && !link.target && link.origin === location.origin && link.pathname !== location.pathname) {
+        const id = navigation.querySelector('details[open] summary')?.id;
+        try { history.replaceState({...history.state, avMenu:{id, top:menu.scrollTop}}, ''); } catch {}
+      }
       returnFromCalculator = calculator.open;
       if (!event.defaultPrevented && !link.target && link.hash &&
           link.origin === location.origin && link.pathname === location.pathname && link.search === location.search) {
@@ -772,6 +815,14 @@
 
     compactNavigation.addEventListener('change', () => {
       if (!compactNavigation.matches && menu.open) menu.close();
+      if (compactNavigation.matches) {
+        const expanded = header.querySelector('.v81-desktop-nav .site-disclosure[open]');
+        if (expanded) {
+          const hadFocus = expanded.contains(document.activeElement);
+          expanded.open = false;
+          if (hadFocus) trigger.focus({preventScroll: true});
+        }
+      }
     });
   }
 

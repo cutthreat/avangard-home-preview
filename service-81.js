@@ -443,8 +443,8 @@
       for (const link of resultLink) link.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const target = link.hash === '#ty81-payment-heading' ? resultHeading : priceInput;
-        if (target === priceInput && !priceInput.value.trim()) error.textContent = 'Укажите стоимость комплекта.';
-        if (location.hash !== link.hash) history.replaceState(history.state, '', link.href);
+        // Use native fragment history so Back restores the previous position and shortcut.
+        if (location.hash !== link.hash) location.hash = link.hash;
         event.preventDefault();
         target.focus({preventScroll: true});
         target.scrollIntoView({block: 'center'});
@@ -454,7 +454,14 @@
         event.preventDefault();
         saveTires();
       });
-      window.addEventListener('popstate', readTires);
+      window.addEventListener('popstate', () => {
+        readTires();
+        // Returning from a fragment must also dismiss the keyboard and reveal navigation.
+        if (!location.hash && document.activeElement === priceInput) {
+          priceInput.blur();
+          document.querySelector('.v81-mobile-destinations [data-tires-calc-jump]')?.focus({preventScroll: true});
+        }
+      });
       readTires();
     } else {
       const saved = new URLSearchParams(location.search);

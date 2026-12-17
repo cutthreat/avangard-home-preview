@@ -24,7 +24,7 @@
       dismiss(section, true);
     }
   });
-  document.addEventListener('pointerdown', (event) => {
+  document.addEventListener('click', (event) => {
     if (!navigation.contains(event.target)) dismiss(openSection());
   });
   navigation.addEventListener('click', (event) => {

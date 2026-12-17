@@ -96,6 +96,10 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   let confirmedTarget;
   let targetDraft;
   let priceLocked = false;
+  let paymentLocked = false;
+  let unlockSource;
+  const confirmHome = priceConfirm?.parentElement;
+  const confirmNext = priceConfirm?.nextSibling;
   let opener;
   let applyFromSchedule = false;
   const subjects = {general: 'Общий расчёт', home: 'Жильё', personal_car: 'Легковой автомобиль',
@@ -240,7 +244,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       if (!priceMissing) state[name] = Math.max(min, acceptsIndividualPrice ? requested : Math.min(max, requested));
       field.number.min = min;
       if (!acceptsIndividualPrice) field.number.max = max;
-      field.number.readOnly = min === max || lockedPrice;
+      field.number.readOnly = min === max || lockedPrice || paymentLocked;
       field.number.value = state[name];
       const sliderValue = Math.min(max, state[name] ?? min);
       // The slider must be able to represent every whole amount in the input.
@@ -260,7 +264,26 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     }
     if (targetPanel) {
       if (currencySelect) currencySelect.disabled = priceLocked;
-      root.querySelectorAll('input[name="client"]').forEach(input => { input.disabled = choosingTarget; });
+      for (const control of [asset, subjectSelect, extendedTerm, ...root.querySelectorAll('input[name="currency"]')]) {
+        if (!control) continue;
+        if (paymentLocked && !control.disabled) {
+          control.disabled = true;
+          control.dataset.lockedByPayment = '';
+        } else if (!paymentLocked && control.hasAttribute('data-locked-by-payment')) {
+          control.disabled = false;
+          delete control.dataset.lockedByPayment;
+        }
+      }
+      root.toggleAttribute('data-payment-locked', paymentLocked);
+      const unlockLabel = 'Снять фиксацию стоимости и платежа';
+      priceUnlock.setAttribute('aria-label', paymentLocked ? unlockLabel : 'Разблокировать стоимость имущества');
+      targetOpen.title = paymentLocked ? unlockLabel : 'Указать желаемый платёж';
+      targetOpen.querySelector('.visually-hidden').textContent = targetOpen.title;
+      targetOpen.setAttribute('aria-controls', paymentLocked ? 'lc-price-confirm' : 'lc-target-payment');
+      targetOpen.querySelector('.calc81-pencil').hidden = paymentLocked;
+      targetOpen.querySelector('[data-payment-lock]').hidden = !paymentLocked;
+      compactResult.querySelector('[data-payment-note]').hidden = !paymentLocked;
+      root.querySelectorAll('input[name="client"]').forEach(input => { input.disabled = choosingTarget || paymentLocked; });
     }
     if (priceUnlock) {
       priceUnlock.hidden = !priceLocked;
@@ -367,7 +390,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   function showPriceConfirmation(open) {
     if (!priceConfirm) return;
     priceConfirm.hidden = !open;
-    priceUnlock.setAttribute('aria-expanded', String(open));
+    priceUnlock.setAttribute('aria-expanded', String(open && unlockSource === priceUnlock));
+    if (paymentLocked) targetOpen.setAttribute('aria-expanded', String(open && unlockSource === targetOpen));
+    if (!open && priceConfirm.parentElement !== confirmHome) confirmHome.insertBefore(priceConfirm, confirmNext);
   }
 
   function closeTargetEditor(restore) {
@@ -532,7 +557,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   }
 
   function render() {
-    if (priceLocked && !canEditTarget()) {
+    if (priceLocked && !paymentLocked && !canEditTarget()) {
       if (targetDraft && (selectedResultMode() !== 'annuity' || comparison?.hidden === false)) {
         closeTargetEditor(false);
         confirmedTarget = undefined;
@@ -740,7 +765,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     inputs.price.number.focus();
   });
   function refreshResultMode() {
-    if (priceLocked && !canEditTarget()) {
+    if (priceLocked && !paymentLocked && !canEditTarget()) {
       render();
       return;
     }
@@ -750,6 +775,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   }
 
   function setComparison(expanded) {
+    if (paymentLocked) showPriceConfirmation(false);
     const label = expanded ? 'Свернуть сравнение' : 'Сравнить расчёты';
     comparison.hidden = !expanded;
     compareToggle.setAttribute('aria-expanded', String(expanded));
@@ -767,7 +793,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
   compareToggle?.addEventListener('click', () => setComparison(comparison.hidden));
   if (targetPanel) {
     targetOpen.addEventListener('click', () => {
-      if (!canEditTarget()) return;
+      if (paymentLocked || !canEditTarget()) return;
       targetDraft = {
         advance: state.advance, term: state.term, longTerm: extendedTerm?.checked, priceLocked, edited: false,
       };
@@ -806,6 +832,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       } else if (state.advance !== targetDraft.advance || state.term !== targetDraft.term) {
         confirmedTarget = undefined;
       }
+      paymentLocked = true;
       finishTarget(false);
     });
     targetPanel.querySelector('[data-target-cancel]').addEventListener('click', () => finishTarget(true));
@@ -820,13 +847,44 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       const keepPrice = priceConfirm.querySelector('[data-price-keep]');
       const hideConfirmation = () => {
         showPriceConfirmation(false);
-        priceUnlock.focus();
+        unlockSource.focus();
       };
-      price.closest('.lc-value').addEventListener('click', () => {
-        if (!priceLocked) return;
+      function askUnlock(source) {
+        unlockSource = source;
+        priceConfirm.querySelector('p').textContent = paymentLocked
+          ? 'Снять фиксацию стоимости и ежемесячного платежа?' : 'Разблокировать стоимость?';
+        if (source === targetOpen) targetOpen.after(priceConfirm);
+        else if (source === priceUnlock) confirmHome.insertBefore(priceConfirm, confirmNext);
+        else if (resultMode?.contains(source)) resultMode.after(priceConfirm);
+        else inputs.term.number.closest('[data-calc-field]').after(priceConfirm);
         showPriceConfirmation(true);
         keepPrice.focus();
+      }
+      price.closest('.lc-value').addEventListener('click', () => {
+        if (priceLocked) askUnlock(priceUnlock);
       });
+      targetOpen.addEventListener('click', () => {
+        if (paymentLocked) askUnlock(targetOpen);
+      });
+      for (const name of ['advance', 'term']) {
+        const field = inputs[name].number;
+        field.closest('.lc-value').addEventListener('click', () => {
+          if (paymentLocked) askUnlock(field);
+        });
+        field.addEventListener('keydown', event => {
+          if (paymentLocked && event.key === 'Enter') {
+            event.preventDefault();
+            askUnlock(field);
+          }
+        });
+      }
+      resultMode?.addEventListener('click', event => {
+        if (paymentLocked && event.target.matches('input[value="diff"]')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          askUnlock(event.target);
+        }
+      }, true);
       keepPrice.addEventListener('click', hideConfirmation);
       priceConfirm.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
@@ -836,9 +894,13 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
       });
       priceConfirm.querySelector('[data-price-confirm]').addEventListener('click', () => {
         if (targetDraft) closeTargetEditor(true);
+        const source = unlockSource;
+        paymentLocked = false;
         priceLocked = false;
+        confirmedTarget = undefined;
         render();
-        price.focus();
+        if (resultMode?.contains(source)) source.click();
+        (source === priceUnlock ? price : source).focus();
       });
     }
   }

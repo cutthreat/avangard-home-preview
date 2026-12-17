@@ -96,6 +96,8 @@
   const clear = panel.querySelector('[data-search-clear]');
   const group = panel.querySelector('#search-scope');
   const content = panel.querySelector('.search-content');
+  // On short screens the whole dialog scrolls, including the scope choices.
+  const scroller = () => !inline && panel.open && getComputedStyle(panel).overflowY === 'auto' ? panel : content;
   const suggestions = panel.querySelector('#search-suggestions');
   const examples = [...suggestions.querySelectorAll('[data-search-suggestion]')];
   const status = panel.querySelector('#search-status');
@@ -162,27 +164,20 @@
     summaryWords: tokenize(item.description),
     intentKeys: new Set(item.intents?.map(phrase => intentKey(searchTerms(phrase)))),
   }));
-  const byAudience = group.hasAttribute('data-audience-scopes');
-  if (!byAudience && available()) {
-    for (const name of new Set(entries().map(item => item.group))) {
-      group.add(new Option(name, name));
-    }
-  }
-  const scopes = new Map([...group.options].map(option => [option.value, option.textContent]));
+  const choices = [...group.querySelectorAll('input[name="scope"]')];
+  const scopes = new Map(choices.map(option => [option.value, option.dataset.section]));
   const legacyLabels = new Map();
-  if (byAudience) {
-    for (const option of group.options) {
-      if (!option.value) continue;
-      legacyLabels.set(option.textContent, option.value);
-      for (const label of (option.dataset.legacyScopes || '').split('|').filter(Boolean)) {
-        legacyLabels.set(label, option.value);
-      }
+  for (const option of choices) {
+    if (!option.value) continue;
+    legacyLabels.set(option.dataset.section, option.value);
+    for (const label of (option.dataset.legacyScopes || '').split('|').filter(Boolean)) {
+      legacyLabels.set(label, option.value);
     }
   }
 
   function resolveScope(requested) {
     if (scopes.has(requested)) return requested;
-    if (!byAudience || !requested) return '';
+    if (!requested) return '';
     if (legacyLabels.has(requested)) return legacyLabels.get(requested);
     if (!available()) return '';
     const oldSection = entries().filter(item => item.group === requested);
@@ -215,7 +210,7 @@
     const meta = document.createElement('p');
     meta.className = 'search-result-meta';
     const audience = item.audiences?.length === 1 ? item.audiences[0] : '';
-    const section = (byAudience && (scope || audience) && scopes.get(scope || audience)) || item.group;
+    const section = ((scope || audience) && scopes.get(scope || audience)) || item.group;
     meta.textContent = [...new Set([item.context || section, item.kind !== 'Страница' && item.kind]
       .filter(Boolean))].join(' · ');
     const heading = document.createElement('h3');
@@ -262,7 +257,8 @@
     // Reassigning the normalized string while typing loses the next word's space and the caret.
     if (!editing) field.value = query;
     clear.hidden = !field.value;
-    group.value = scope;
+    choices.find(option => option.value === scope).checked = true;
+    promptForScope();
     const terms = searchTerms(query);
     const requestIntent = intentKey(terms);
     const symbol = tokenize(query).join(' ').match(/\bavangard (?:usd|eur|byn|rub) \d+\b/)?.[0];
@@ -282,9 +278,8 @@
           return;
         }
         render(nextQuery, nextScope, count, editing);
-        promptForScope();
         if (panel.open && lastResult) {
-          content.scrollTop = resultScroll;
+          scroller().scrollTop = resultScroll;
           if (document.activeElement === status) selectedResult()?.focus({preventScroll:true});
         }
         remember();
@@ -292,7 +287,7 @@
       return;
     }
     matches = !terms.length || incomplete ? [] : entries()
-      .filter(item => !scope || (byAudience ? item.audiences?.includes(scope) : item.group === scope))
+      .filter(item => !scope || item.audiences?.includes(scope))
       .filter(item => !symbol || !item.issueSymbols || item.issueSymbols.some(value => tokenize(value).join(' ') === symbol))
       .map(item => {
         const score = matchScore(item, terms);
@@ -310,9 +305,7 @@
     empty.hidden = !query || incomplete || Boolean(matches.length);
     wider.hidden = !scope;
     suggestions.hidden = Boolean(query) && !incomplete;
-    if (byAudience) {
-      for (const example of examples) example.hidden = example.dataset.searchScope !== scope;
-    }
+    for (const example of examples) example.hidden = example.dataset.searchScope !== scope;
     status.textContent = !query ? ''
       : incomplete ? 'Продолжайте ввод или нажмите «Найти»'
       : matches.length ? 'Результатов: ' + matches.length
@@ -344,7 +337,7 @@
     opener = trigger;
     originPosition = {left: window.scrollX, top: window.scrollY};
     panel.showModal();
-    content.scrollTop = resultScroll;
+    scroller().scrollTop = resultScroll;
     const result = restoreResult && selectedResult();
     (result || (restoreResult && query ? status : field)).focus({preventScroll: true});
     remember();
@@ -352,7 +345,7 @@
 
   function dismiss() {
     flushInput();
-    resultScroll = content.scrollTop;
+    resultScroll = scroller().scrollTop;
     panel.close();
   }
 
@@ -370,15 +363,18 @@
       else url.searchParams.delete('scope');
       history.replaceState(history.state, '', url);
     }
-    content.scrollTop = 0;
-    if (focusResults && query) status.focus({preventScroll: true});
+    scroller().scrollTop = 0;
+    if (focusResults && query) {
+      status.focus({preventScroll: true});
+      if (scroller() === panel) status.scrollIntoView({block: 'center'});
+    }
     else if (focusResults) field.focus({preventScroll: true});
     remember();
   }
 
   let inputTimer;
   function flushInput() {
-    if (inputTimer !== undefined) search(field.value, group.value, false, true);
+    if (inputTimer !== undefined) search(field.value, scope, false, true);
   }
   function preview() {
     ++renderId;
@@ -386,7 +382,7 @@
     inputTimer = undefined;
     clear.hidden = !field.value;
     if (!normalize(field.value)) {
-      search('', group.value, false, true);
+      search('', scope, false, true);
       return;
     }
     // No stale links during the debounce interval. Never move focus on live updates.
@@ -398,7 +394,7 @@
   field.addEventListener('compositionend', preview);
   clear.addEventListener('click', () => {
     field.focus({preventScroll:true});
-    search('', group.value, false);
+    search('', scope, false);
   });
   render(saved?.draft ?? saved?.query ?? params.get('q'), saved?.scope ?? params.get('scope'),
     saved?.shown || pageSize, false);
@@ -417,18 +413,16 @@
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    search(field.value, group.value);
+    search(field.value, scope);
   });
   function promptForScope() {
-    field.placeholder = 'Например, ' + ({personal: 'квартира', invest: 'облигации', clients: 'ЕРИП'}[group.value] || 'офис');
+    field.placeholder = 'Например, ' + ({personal: 'квартира', invest: 'облигации', clients: 'ЕРИП'}[scope] || 'офис');
   }
-  promptForScope();
-  group.addEventListener('change', () => {
-    search(field.value, group.value, false);
-    promptForScope();
+  group.addEventListener('change', event => {
+    search(field.value, event.target.value, false);
   });
   for (const example of examples) {
-    example.addEventListener('click', () => search(example.textContent, group.value));
+    example.addEventListener('click', () => search(example.textContent, scope));
   }
   more.addEventListener('click', () => {
     const firstNew = shown;
@@ -436,12 +430,12 @@
     results.children[firstNew]?.querySelector('a')?.focus();
     remember();
   });
-  wider.addEventListener('click', () => { search(query, ''); promptForScope(); });
+  wider.addEventListener('click', () => search(query, ''));
   results.addEventListener('click', event => {
     const link = event.target.closest('[data-search-result]');
     if (!link) return;
     lastResult = link.dataset.searchResult;
-    resultScroll = content.scrollTop;
+    resultScroll = scroller().scrollTop;
     remember();
   });
   if (inline) {

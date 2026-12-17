@@ -305,6 +305,9 @@ function setupInvestorContact(dialog) {
         const period = calc.querySelector('.income81-period input:checked').value;
         subject = (calc.dataset.incomeKind === 'bonds' ? 'Облигации · ' : 'Токены · ')+subject+' · '+qty.value+' шт. · '+period+' мес. · '+calc.querySelector('[data-income-dates]').textContent;
         subject += (calc.dataset.incomeKind === 'bonds' ? ' · Купоны по расчёту ' : ' · Доход по расчёту ')+calc.querySelector('[data-income-payment]').textContent;
+      } else if (button.closest('.news-redeemed-issue')) {
+        const count = document.getElementById('paid-count');
+        if (count.value && count.validity.valid && count.value !== count.defaultValue) subject += ' · '+count.value+' шт.';
       } else if (button.closest('.b62')) {
         const units = document.querySelector('.b62 [data-income-quantity]');
         if (units.value && units.validity.valid && units.value !== units.defaultValue) subject += ' · '+units.value+' шт.';
@@ -382,60 +385,7 @@ function setupInvestorContact(dialog) {
   };
 }
 document.querySelectorAll('.iv-shelf').forEach(setupIssueDirectory);
-document.querySelectorAll('.iv-dialog:not(.iv-sheet)').forEach(setupInvestorContact);
-function setupIssueSheet(shelf) {
-  const sheet = document.querySelector('.iv-sheet');
-  const title = sheet.querySelector('h2');
-  const details = sheet.querySelector('dl');
-  const source = sheet.querySelector('a');
-  const trade = sheet.querySelector('[data-iv-trade]');
-  const tradePath = trade.getAttribute('href');
-  const contact = sheet.querySelector('.iv-contact');
-  sheet.querySelector('.iv-close').onclick = () => sheet.close();
-  for (const row of shelf.querySelectorAll('.iv-row')) {
-    const link = row.querySelector('.iv-name a');
-    if (link.hostname !== 'avangard.by') continue;
-    link.setAttribute('aria-haspopup','dialog');
-    link.onclick = e => {
-      if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      const ask = row.querySelector('.iv-question');
-      const bonds = row.dataset.kind === 'bonds';
-      const state = row.dataset.state;
-      title.textContent = ask.dataset.investAsk.split(' · ')[0];
-      details.replaceChildren();
-      const fields = [
-        ['Статус',row.querySelector('.iv-name small').textContent],
-        ['Валюта номинала',row.dataset.currency],
-        [bonds ? 'Номинальная доходность' : 'Доходность до погашения',row.querySelector('.iv-rate-value').innerText],
-        ['Выплата дохода',row.querySelector('.iv-period').textContent],
-        [state === 'closed' ? 'Погашение' : 'Начало погашения',row.querySelector('.iv-date span').textContent],
-      ];
-      for (const [label,value] of fields) {
-        if (value === '—') continue;
-        const name = document.createElement('dt');
-        const description = document.createElement('dd');
-        name.textContent = label;
-        description.textContent = value;
-        details.append(name,description);
-      }
-      source.href = link.href;
-      trade.hidden = bonds || state === 'closed';
-      if (!trade.hidden) trade.href = investmentDestination(tradePath, {issue:row.dataset.issueNumber});
-      const action = {open:'Уточнить наличие', closed:'Вопрос о выплатах', check:'Уточнить статус'}[state];
-      contact.textContent = action;
-      contact.onclick = () => {
-        sheet.close();
-        ask.dataset.intent = action;
-        ask.click();
-        delete ask.dataset.intent;
-      };
-      sheet.showModal();
-    };
-  }
-}
-document.querySelectorAll('.iv-shelf').forEach(setupIssueSheet);
-
+document.querySelectorAll('.iv-dialog').forEach(setupInvestorContact);
 // Keep the issue page on the same calculation and history path as the catalogue.
 function setupBondPage(page) {
   const field = page.querySelector('[data-income-quantity]');
@@ -468,3 +418,20 @@ function setupBondPage(page) {
   revealOffer();
 }
 document.querySelectorAll('.b62').forEach(setupBondPage);
+
+(() => {
+  const block = document.querySelector('.av-paid');
+  if (!block) return;
+  const count = block.querySelector('input');
+  const amount = block.querySelector('output');
+  const fmt = new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2});
+  function update() {
+    const n = count.valueAsNumber;
+    const valid = Number.isInteger(n) && count.validity.valid;
+    count.setAttribute('aria-invalid', String(!valid));
+    amount.textContent = valid ? fmt.format(n * 101644 / 100) + ' BYN' : 'Введите целое число от 1 до 2 000';
+  }
+  count.addEventListener('input',update);
+  update();
+  block.hidden = false;
+})();

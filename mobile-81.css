@@ -323,8 +323,6 @@
   .v81 .v81-catalogue-tiles .v81-tile a > span { font-size: .875rem; }
 
   .v81 :is(.embedded-calc, .search-drawer) :is(input:not([type="range"]), select, textarea) { font-size: 16px; }
-  .v81 .search-scope { grid-template-columns: minmax(0, 1fr); margin-top: 2px; }
-  .v81 .search-scope > label { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
   .v81 .search-form { padding-block: 10px; }
   .v81 .search-form .search-field { gap: 6px; }
   .v81 .search-form .search-field > button { padding-inline: 12px; }

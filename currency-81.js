@@ -12,7 +12,7 @@
   const areas = [
     '.calc81', '.lc81-schedule', '.ty81', '[data-tires-payment]',
     '.iv-currency', '.iv-sheet', '.inv81-example', '.b62-calc', '.b62-yield',
-    '.news-facts', '.news-redemption-value', '.news-redemption-breakdown',
+    '.news-facts', '.news-redemption-value', '.news-redemption-breakdown', '.av-paid', '.av-coupon',
     '.news-issue-event', '.news-redemption-record', '.issue81-summary',
     '.lp81-facts', '.ld81-facts', '.so-terms', '.v81-article li strong', '.v81-article li span', '.lp81-example-values', '.sv81-property-price', '.sv81-lot-price',
     '.sv81-facts', '.v81-mobile-first-deal', '.v81-first-terms', '.so-directory-list',
@@ -93,7 +93,7 @@
     }
   });
   // Observe only blocks that redraw money, including lazily mounted calculators.
-  for (const section of document.querySelectorAll('main .calc81,.b62-calc,.calc-drawer-content,.iv-sheet,.ty81-request,.ty81,.lc81-schedule')) {
+  for (const section of document.querySelectorAll('main .calc81,.av-paid,.b62-calc,.calc-drawer-content,.iv-sheet,.ty81-request,.ty81,.lc81-schedule')) {
     observer.observe(section,{childList:true,subtree:true});
   }
 })();
