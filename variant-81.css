@@ -22,7 +22,7 @@
 .v81 .v81-desktop-nav .menu-calc > a[aria-current="page"] { background: var(--av-selection-on-white); }
 /* Keep the scrim below the sticky header (5), above page actions and section navigation.
    A click on it reaches the outside-click handler, never the underlying link. */
-@media screen and (min-width: 841px) {
+@media screen and (width > 840px) {
   body.v81::before {
     content: "";
     position: fixed;
@@ -60,7 +60,7 @@
   display: flex; width: fit-content; max-width: 100%; min-height: 44px;
   text-decoration: underline; text-underline-offset: .22em;
 }
-@media (min-width: 841px) and (max-width: 979px) {
+@media (width > 840px) and (width < 980px) {
   .v81 .v81-desktop-nav .menu-intro:not(:has(> p)) {
     display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px; padding-inline-end: 0;
   }
@@ -83,12 +83,12 @@
 @media (min-width: 761px) {
   .v81 .v81-header .header-phone { padding-inline-end: 0; }
 }
-@media (max-width: 1199px) {
+@media (width < 1200px) {
   .v81 .v81-desktop-nav .menu-bar { justify-content: space-between; gap: 4px; }
   .v81 .v81-desktop-nav .menu-bar > .menu-calc { margin-inline-start: 0; }
   .v81 .v81-desktop-nav .menu-bar :is(summary, .nav-calculator) { gap: 5px; padding-inline: 0; }
 }
-@media (max-width: 979px) {
+@media (width < 980px) {
   .v81 .v81-desktop-nav .menu-bar :is(summary, .nav-calculator) { font-size: .8rem; }
   /* G08: the introduction now spans both groups. */
   .v81 .v81-desktop-nav .menu-intro > p { max-width: 78ch; }

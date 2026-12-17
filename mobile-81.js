@@ -18,7 +18,7 @@
       const section = link.nextElementSibling;
       link.parentElement.addEventListener('pointerenter', e => {
         cancel();
-        if (e.pointerType !== 'mouse' || !matchMedia('(hover:hover) and (min-width:841px)').matches) return;
+        if (e.pointerType !== 'mouse' || !matchMedia('(hover:hover) and (width > 840px)').matches) return;
         timer = setTimeout(() => {
           if (section.open || !link.offsetWidth || desktop.querySelector('.menu-sheet :focus-visible')) return;
           hovered = section;

@@ -1,7 +1,5 @@
 .v81 .calc81 {
   --lc-accent: var(--ink);
-  --calc81-positive: #176346;
-  --calc81-positive-bg: #edf6ef;
 }
 .v81 .v81-calc-hero h1 { font-size: clamp(2rem, 3.9vw, 3.625rem); }
 .v81 .v81-calc-hero .v81-lead { max-width: 70ch; }
@@ -331,7 +329,7 @@
 .v81 .calc81 .calc81-amount-value strong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .38em; font-size: clamp(1.65rem, 3.1vw, 2.625rem); }
 .v81 .calc81 .calc81-amount-value [data-result-unit] { font-size: .45em; letter-spacing: 0; font-weight: var(--av-weight-label); }
 .v81 .calc81 .calc81-target > label { font-size: .875rem; font-weight: var(--av-weight-label); }
-.v81 .calc81 .calc81-target-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 6px; margin-top: 6px; }
+.v81 .calc81 .calc81-target-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 8px; margin-top: 8px; }
 .v81 .calc81 .calc81-target-entry input { font-size: clamp(1.35rem, 2.45vw, 1.875rem); font-variant-numeric: tabular-nums; }
 .v81 .calc81 .calc81-target-entry .calc81-target-action {
   display: grid;
@@ -342,9 +340,10 @@
 }
 .v81 .calc81 .calc81-target-entry button[type="submit"] {
   padding-inline: 10px;
-  color: var(--calc81-positive);
-  border-color: var(--calc81-positive);
-  background: var(--calc81-positive-bg);
+  color: var(--ink);
+  border-color: transparent;
+  background: var(--brand-yellow);
+  font-weight: 700;
   font-size: .8125rem;
 }
 .v81 .calc81 .calc81-target-entry [data-target-cancel] {
@@ -540,8 +539,8 @@
   .v81 .calc81 .calc81-segment label:has(input:not(:checked)):hover { background: var(--av-hover); }
   .v81 .calc81 .calc81-compare-button[aria-expanded="false"]:hover,
   .v81 .calc81 .calc81-amount-button:hover .calc81-pencil { background: var(--av-hover); }
-  .v81 .calc81 .calc81-target-entry button[type="submit"]:hover { color: white; background: var(--calc81-positive); }
-  .v81 .calc81 .calc81-target-entry [data-target-cancel]:hover { color: white; background: var(--av-error); }
+  .v81 .calc81 .calc81-target-entry button[type="submit"]:hover { color: var(--ink); background: #ffdb55; }
+  .v81 .calc81 .calc81-target-entry [data-target-cancel]:hover { color: var(--ink); background: var(--warm); border-color: var(--ink); }
   .v81 .calc81 .calc81-request-back:hover { text-decoration-thickness: 2px; }
 }
 
@@ -1067,3 +1066,11 @@
 
 .v81 .calc81 .calc81-amount:has(.calc81-price-confirm:not([hidden])) [data-payment-note] { display:none; }
 .v81 .calc81 .lc-inputs > .calc81-price-confirm { grid-column:1/-1; }
+
+.v81 .calc81 .calc81-target { container-type: inline-size; }
+@container (max-width: 365px) {
+  .v81 .calc81 .calc81-target-entry { grid-template-columns: minmax(0,1fr) 44px; gap: 12px 8px; }
+  .v81 .calc81 .calc81-target-entry .lc-value { grid-column: 1 / -1; width: 100%; }
+}
+.v81 .calc81 .calc81-target-entry button[type="submit"]:active { background: #e3b417; color: var(--ink); }
+.v81 .calc81 .calc81-target-entry button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
