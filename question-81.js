@@ -71,7 +71,7 @@
     again.hidden = !receipt;
     for (const field of inputs) if (local || field === question) field.disabled = !!pending;
     submit.disabled = !!pending;
-    submit.textContent = local ? (cooperation() ? 'Отправить предложение' : 'Отправить вопрос') : 'Открыть письмо';
+    submit.textContent = local ? (cooperation() ? 'Отправить предложение' : 'Отправить вопрос') : 'Скопировать текст и открыть почту';
     result.textContent = pending ? 'Отправляем обращение…' : receipt ?
       'Демонстрационный номер обращения ' + receipt + '. Данные не переданы специалисту. Для связи напишите или позвоните.' : failure || '';
   }
@@ -94,7 +94,7 @@
     address = link.hasAttribute('data-ask-invest') ? 'invest@avangard.by' : 'info@avangard.by';
     mail.textContent = address;
     mail.href = 'mailto:'+address+'?subject='+encodeURIComponent(title);
-    hint.textContent = [data.askHint || '',local ? '' : 'Отправьте подготовленное письмо в почтовом приложении.'].filter(Boolean).join(' ');
+    hint.textContent = [data.askHint || '',local ? 'Тестовая форма. Используйте вымышленные данные.' : 'Вставьте скопированный текст в письмо и отправьте его из своей почты.'].filter(Boolean).join(' ');
     form.querySelector('[for="ask81-question"]').textContent = cooperation() ? 'Ваше предложение' : 'Ваш вопрос';
     for (const field of inputs) error(field,'');
     question.value = current.question ?? data.askDraft ?? '';
@@ -139,7 +139,14 @@
     if (first) { focusOn(first); track('invalid'); return; }
     if (!local) {
       track('email-intent');
-      location.href=mail.href+'&body='+encodeURIComponent(question.value.trim());
+      try {
+        await navigator.clipboard.writeText(question.value.trim());
+        result.textContent = 'Текст скопирован. Вставьте его в письмо и отправьте самостоятельно.';
+        location.href = mail.href;
+      } catch {
+        question.select();
+        result.textContent = 'Скопируйте текст и отправьте его на ' + address + '.';
+      }
       return;
     }
     track('submit');

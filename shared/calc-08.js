@@ -971,7 +971,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient) {
     if (applyFromSchedule) {
       applyFromSchedule = false;
       application.open(requestMode(scheduleMode.querySelector('input:checked').value));
-    } else opener?.focus();
+    } else opener?.focus({preventScroll:true});
   });
   scheduleMode.addEventListener('change', () => {
     if (resultMode) {

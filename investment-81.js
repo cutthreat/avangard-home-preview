@@ -318,7 +318,7 @@ function setupInvestorContact(dialog) {
           const number = shelf.querySelector('input').value.trim();
           const filters = Array.from(shelf.querySelectorAll('select')).filter(s => s.value);
           if (!shelf.dataset.fixed && !number && !filters.length && shelf.dataset.active !== 'tokens') subject = 'Облигации и токены';
-          if (number) subject += ' · Поиск по номеру «'+number+'»';
+          if (/^\d{1,4}$/.test(number)) subject += ' · Поиск по номеру «'+number+'»';
           for (const select of filters) subject += ' · '+select.selectedOptions[0].textContent;
         }
       }
@@ -373,11 +373,12 @@ function setupInvestorContact(dialog) {
     status.textContent = 'Отправляем…';
     try {
       const res = await fetch('/api/demo-feedback',{method:'POST', headers:{'Content-Type':'application/json','Idempotency-Key':requestId},body});
-      if (!res.ok || !(await res.json()).id) throw new Error();
+      const receipt = res.ok && await res.json();
+      if (!receipt?.id) throw new Error();
       lastBody = '';
       form.reset();
       form.hidden = true;
-      status.textContent = 'Обращение сохранено. Для связи с отделом инвестиций напишите на invest@avangard.by.';
+      status.textContent = 'Тестовый номер ' + receipt.id + '. Данные не переданы специалисту. Для связи напишите на invest@avangard.by.';
       status.focus();
     } catch {
       status.textContent = 'Не удалось подтвердить отправку. Попробуйте ещё раз или напишите нам.';

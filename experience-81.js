@@ -113,3 +113,56 @@
     modal.addEventListener('close', () => { startingPointer = null; });
   }
 })();
+
+// Touch browsers may leave focus on the previous field after a button tap.
+// Preserve the origin for ordinary dismissals and respect intentional navigation.
+(() => {
+  const origins = new WeakMap();
+  let pressed;
+  document.addEventListener('click', event => {
+    const item = event.target.closest('a,button,summary');
+    pressed = item;
+    queueMicrotask(() => { if (pressed === item) pressed = null; });
+  }, true);
+  document.addEventListener('beforetoggle', event => {
+    const dialog = event.target;
+    if (dialog.tagName !== 'DIALOG' || event.newState !== 'open') return;
+    const trigger = pressed || document.activeElement;
+    origins.set(dialog, { trigger, x:scrollX, y:scrollY, url:location.href });
+  },true);
+  document.addEventListener('close', event => {
+    const dialog = event.target;
+    const saved = origins.get(dialog);
+    if (!saved || dialog.open) return;
+    origins.delete(dialog);
+    if (saved.url !== location.href || dialog.matches('#mobile-menu-81,#site-search-panel,#leasing-calculator-panel')) return;
+    const {trigger,x,y} = saved;
+    const parent = trigger?.closest('dialog[open]');
+    if (document.querySelector('dialog[open]') && !parent) return;
+    if (!trigger?.isConnected || !trigger.getClientRects().length) return;
+    // Applying from the schedule can deliberately focus a newly visible form.
+    if (document.activeElement.closest('form.av-request') && !trigger.closest('form.av-request')) return;
+    if (document.activeElement === document.body || dialog.contains(document.activeElement))
+      trigger.focus({preventScroll:true});
+    if (scrollX !== x || scrollY !== y) window.scrollTo({left:x, top:y, behavior:'instant'});
+  },true);
+})();
+
+(() => {
+  const nav = document.querySelector('.catalogue-audience');
+  if (!nav) return;
+  const personal = document.getElementById('personal-offers');
+  const business = document.getElementById('leasing-offers');
+  const choices = [...nav.querySelectorAll('a')];
+  function update() {
+    const self = location.hash === '#for-self';
+    personal.hidden = !self;
+    business.hidden = self;
+    nav.parentNode.querySelector('.mc-section').hidden = self;
+    choices.forEach((a,i) => a.setAttribute('aria-current',String(self === (i===0))));
+  }
+  choices.forEach((a,i) => { a.href = i ? '#for-business' : '#for-self'; });
+  window.addEventListener('hashchange',update);
+  window.addEventListener('pageshow',update);
+  update();
+})();

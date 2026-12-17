@@ -2,7 +2,7 @@
   const page = document.querySelector('.lp81') || document.querySelector('[data-lp81-application]')?.closest('main');
   if (!page) return;
   const offline = document.querySelector('meta[name="av-offline-root"]') || location.protocol === 'file:';
-  const phoneOnly = offline && page.querySelector('[data-lp81-application] input[name="attachment"]');
+
 
   function focusSection(target) {
     const heading = document.getElementById(target.getAttribute('aria-labelledby')) ||
@@ -23,8 +23,8 @@
     const application = nav.querySelector('ul a[href="#contact"]');
     const destination = application && sections.get(application);
     let shortcut;
-    const contactLabel = phoneOnly ? 'Связаться' : 'К заявке';
-    if (phoneOnly && application) application.textContent = 'Связаться';
+    const contactLabel = 'К заявке';
+
     if (destination?.querySelector('form') && page.classList.contains('lp81')) {
       shortcut = application.cloneNode(true);
       shortcut.className = 'lp81-shortcut';
@@ -167,34 +167,22 @@
     const remove = upload.querySelector('[data-lp81-remove-file]');
     const fileName = upload.querySelector('[data-lp81-file-name]');
     attachment.disabled = !canUpload;
-    if (offline) {
-      const inquiry = container.closest('.lp81-inquiry');
-      const intro = inquiry.querySelector('.lp81-inquiry-intro');
-      intro.querySelector('h2').textContent = 'Обсудить предложение';
-      const note = intro.querySelector('p');
-      note.textContent = 'Подготовьте ссылку, цену или файл предложения. По телефону подскажем, как его передать.';
-      intro.querySelectorAll('a[href^="tel:"]:not(details a)').forEach(link => { link.hidden = true; });
-      const hotline = document.createElement('a');
-      hotline.href = 'tel:+375173710000';
-      hotline.className = 'button-primary';
-      hotline.textContent = 'Позвонить +375 17 371-00-00';
-      container.replaceChildren(hotline);
-      for (const trigger of page.querySelectorAll('a[href="#lease-offer"], a[href="#lp81-offer-url"]')) {
-        trigger.href = '#contact';
-        trigger.textContent = 'Обсудить предложение';
-      }
-      if (['#lease-offer', '#lp81-offer-url'].includes(location.hash)) location.replace('#contact');
-      return;
-    }
     if (!canUpload) {
       (upload.closest('[data-optional-attachment]') || upload).hidden = true;
       const intro = container.closest('.lp81-inquiry')?.querySelector('.lp81-inquiry-intro > p');
-      if (intro) intro.textContent = 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
-      for (const trigger of page.querySelectorAll('a[href="#lease-offer"]')) {
-        trigger.href = '#lp81-offer-url';
-        trigger.textContent = 'Передать ссылку на предложение';
+      if (offline && intro) {
+        const fallback = document.createElement('div');
+        fallback.className = 'preview-alternatives';
+        for (const el of intro.parentNode.querySelectorAll(':scope > details, :scope > a[href^="tel:"]')) fallback.append(el);
+        if (fallback.childElementCount) intro.closest('.lp81-inquiry').append(fallback);
+        if (form.elements.objectDescription) form.elements.objectDescription.placeholder = 'Модель или задача';
       }
-      if (location.hash === '#lease-offer') location.replace('#lp81-offer-url');
+      if (intro) intro.textContent = offline ? 'Для запроса достаточно названия. Если есть файл, приложите его к письму.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
+      for (const trigger of page.querySelectorAll('a[href="#lease-offer"]')) {
+        trigger.href = '#contact';
+        trigger.textContent = 'Подготовить запрос';
+      }
+      if (location.hash === '#lease-offer') location.replace('#contact');
     }
 
     function updateAttachment() {
@@ -249,6 +237,7 @@
       note.hidden = form.hidden = false;
       mail.querySelector('a').removeAttribute('href');
       contact.classList.remove('lp81-has-example');
+      request.refresh();
     }
     remove.addEventListener('click', () => {
       if (form.getAttribute('aria-busy') === 'true') return;
@@ -278,6 +267,7 @@
         // These are reference inputs only. Never attribute a quoted price or an approved payment to the applicant.
         housingExample = {'Программа': 'По примеру · ' + name, 'Клиент': client,
           'Стоимость': price + ' (пример)', 'Аванс': advance, 'Срок': term};
+        request.refresh();
         picked?.removeAttribute('aria-current');
         picked = button;
         picked.setAttribute('aria-current', 'true');
@@ -306,9 +296,9 @@
       });
     }
   }
-  initApplication(container, () => {
+  const request = initApplication(container, () => {
     const client = form.elements.audience?.value ||
-      (audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП');
+      (audience === 'both' ? '' : audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП');
     const selected = subject?.value ?? container.dataset.selectedSubject;
     const description = form.elements.objectDescription?.value.trim();
     const program = region?.value ? subjectProgram + ' · ' + region.value : subjectProgram;
@@ -322,6 +312,12 @@
     };
   });
 
+  form.addEventListener('change', request.refresh);
+  form.addEventListener('reset', () => queueMicrotask(() => {
+    if (!form.hidden) form.querySelector('.request-identity').textContent =
+      [subject?.value || container.dataset.selectedSubject, form.elements.audience?.value ||
+        (audience === 'both' ? '' : audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП')].filter(Boolean).join(' · ');
+  }));
   for (const link of document.querySelectorAll('[data-lp81-inquiry]:is([data-subject], [data-region])')) {
     const field = link.dataset.region ? region : subject;
     if (!field) continue;

@@ -120,7 +120,7 @@
 }
 .v81 .v81-mobile-drawer .v81-menu [aria-current] { box-shadow:none;background:transparent; }
 .v81 .v81-mobile-drawer .v81-nav-leaf::after, .v81 .v81-mobile-drawer .v81-open-branch::after,
-.v81 .v81-mobile-first-deal > span:last-child, .v81 .v81-home .v81-asset-grid h3 > span {
+.v81 .v81-mobile-first-deal > span:last-child, .v81 .al-categories .v81-asset-grid h3 > span {
   content:"";display:block; width:21px;height:21px;color:inherit;background:currentColor;
   mask:var(--av-icon-arrow) center / contain no-repeat;font-size:0;flex:none;
 }

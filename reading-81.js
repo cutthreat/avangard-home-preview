@@ -52,6 +52,10 @@
     action.className = 'button-primary';
     action.textContent = 'Перейти в ЕРИП';
     go.append(action);
+    const help = document.createElement('p');
+    help.className = 'erip-destination';
+    help.textContent = 'Откроется сервис ЕРИП. Перед оплатой сверьте услугу и сумму.';
+    go.after(help);
     const radios = links.map((link,index)=>{
       const label = document.createElement('label');
       const input = document.createElement('input');

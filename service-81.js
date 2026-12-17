@@ -643,7 +643,12 @@
   let lastPayload, requestId;
   const status = form.querySelector('[role=status]');
   const button = form.querySelector('button');
-  if (offlineFeedback) button.disabled = true;
+  if (offlineFeedback) {
+    prepareWrittenPreview(form,button,form.querySelector('.av-channel'),
+      () => [selectedTopic().textContent, prefix().trim(),message.value.trim()].filter(Boolean).join('\n'));
+  } else {
+    status.textContent = 'Тестовая форма. Используйте вымышленные данные.';
+  }
   const phone = form.elements.phone;
   const fields = [...form.querySelectorAll('input, textarea')];
   const invalidMessages = {
@@ -734,7 +739,7 @@
       const receipt=await result.json();
       if (!receipt.id) throw Error('receipt');
       form.reset(); updateTopic(); lastPayload=null;
-      status.textContent='Обращение принято. Номер '+receipt.id+'.';
+      status.textContent='Тестовый номер '+receipt.id+'. Обращение не отправлено специалисту.';
       status.focus();
     } catch {
       status.textContent='Не удалось подтвердить отправку. Проверьте соединение и повторите. Введённые данные сохранены.';
