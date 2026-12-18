@@ -567,6 +567,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     }
     syncInputs();
     const missingPrice = priceCanBeBlank && state.price === null;
+    const exampleNote = root.querySelector('[data-calc-example-price]');
+    if (exampleNote) exampleNote.hidden = missingPrice || objectPriceOrigin !== 'example' || !!objectContext;
     if (!missingPrice) inputs.price.number.removeAttribute('aria-invalid');
     if (formattedPrice) formattedPrice.textContent = missingPrice ? '' : number.format(state.price);
     if (priceCanBeBlank) {
@@ -671,7 +673,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       if (value === null) enteredPrices.delete(state.currency);
       else inputs.price.number.removeAttribute('aria-invalid');
     }
-    if (objectContext && name === 'price' && value !== state.price) objectPriceOrigin = undefined;
+    if (name === 'price' && value !== state.price) objectPriceOrigin = undefined;
     state[name] = value;
     render();
   }
@@ -746,7 +748,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   }
   function clearPriceForCurrency(previousCurrency) {
     if (state.price !== null) {
-      enteredPrices.set(previousCurrency, state.price);
+      enteredPrices.set(previousCurrency, {price: state.price, origin: objectPriceOrigin});
       priceBeforeCurrencyChange = money(state.price, 0, previousCurrency);
     }
     state.price = null;
@@ -760,7 +762,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     state.currency = currencySelect.value;
     clearPriceForCurrency(previousCurrency);
     if (enteredPrices.has(state.currency)) {
-      state.price = enteredPrices.get(state.currency);
+      const saved = enteredPrices.get(state.currency);
+      state.price = saved.price;
+      objectPriceOrigin = saved.origin;
       priceBeforeCurrencyChange = undefined;
     }
     render();
@@ -929,7 +933,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     }
     if (mode && resultMode) resultMode.querySelector(`input[value="${mode}"]`).checked = true;
     resetCurrency();
-    if (objectContext) objectPriceOrigin = 'example';
+    objectPriceOrigin = 'example';
     setFields(price, advance, term);
   }
   function renderExamples() {
@@ -1033,8 +1037,10 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     catalogueSubject = saved.catalogue ? root.dataset.catalogueSubject : undefined;
     objectPriceOrigin = Object.hasOwn(objectPriceOrigins, saved.priceOrigin) ? saved.priceOrigin : undefined;
     enteredPrices.clear();
-    for (const [currency, price] of saved.enteredPrices || []) {
-      if (Object.hasOwn(rates, currency) && Number.isSafeInteger(price)) enteredPrices.set(currency, price);
+    for (const [currency, entry] of saved.enteredPrices || []) {
+      const price = typeof entry === 'number' ? entry : entry?.price;
+      const origin = Object.hasOwn(objectPriceOrigins, entry?.origin) ? entry.origin : undefined;
+      if (Object.hasOwn(rates, currency) && Number.isSafeInteger(price)) enteredPrices.set(currency, {price, origin});
     }
     priceBeforeCurrencyChange = saved.priceBeforeCurrencyChange;
     priceLocked = !!saved.priceLocked;
@@ -1080,7 +1086,10 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       setFields(Number(listing[1].replaceAll(' ', '')), advance, term);
     } else setFields(null, advance, term);
   } else if (preferredExample && initialExample?.[0] === preferredExample) applyExample(initialExample, 0);
-  else setFields(...scenarios[0].slice(1));
+  else {
+    objectPriceOrigin = 'example';
+    setFields(...scenarios[0].slice(1));
+  }
   return application;
 }
 
@@ -1167,10 +1176,33 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       }
       title.textContent = calculator.querySelector('#lc-heading').textContent;
       content.append(calculator);
+      if (trigger.hasAttribute('data-calc-business-only')) {
+        const privateOption = calculator.querySelector('input[name="client"][value="physical"]');
+        if (privateOption) {
+          privateOption.disabled = true;
+          privateOption.closest('label')?.setAttribute('hidden', '');
+        }
+      }
+      if (trigger.closest('#model-audience')) {
+        const client = trigger.dataset.calculatorClient;
+        const option = Array.from(calculator.querySelectorAll('input[name="client"]')).find(input => input.value === client);
+        if (option && !option.checked && !option.disabled) option.click();
+      }
       drawer.showModal();
       content.scrollTop = 0;
       close.focus({preventScroll: true});
     });
+  }
+
+  // Context links remain on the object page and can be reopened directly.
+  const shared = new URLSearchParams(location.search);
+  const requestedCalculator = shared.get('av-calc');
+  const requestedClient = shared.get('client') || '';
+  if (requestedCalculator) {
+    const trigger = Array.from(document.querySelectorAll('a[data-calculator-open][href*="av-calc="]'))
+      .find(link => link.dataset.calculatorOpen === requestedCalculator &&
+        (link.dataset.calculatorClient || '') === requestedClient && link.getClientRects().length);
+    if (trigger) trigger.click();
   }
 
   content.addEventListener('click', event => {

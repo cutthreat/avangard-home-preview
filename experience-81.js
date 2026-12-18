@@ -156,10 +156,14 @@
   const choices = [...nav.querySelectorAll('a')];
   function update() {
     const self = location.hash === '#for-self';
-    personal.hidden = !self;
+    const legal = location.hash === '#for-business';
+    personal.hidden = legal;
     business.hidden = self;
     nav.parentNode.querySelector('.mc-section').hidden = self;
-    choices.forEach((a,i) => a.setAttribute('aria-current',String(self === (i===0))));
+    choices.forEach((link, index) => {
+      if (index === 0 ? self : legal) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
   }
   choices.forEach((a,i) => { a.href = i ? '#for-business' : '#for-self'; });
   window.addEventListener('hashchange',update);

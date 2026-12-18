@@ -229,7 +229,12 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
 }
 
 function applicationSourcePage() {
-  return location.protocol === 'file:' ? location.pathname.split('/').pop() : location.pathname;
+  const offlineRoot = document.querySelector('meta[name="av-offline-root"]');
+  const offlinePath = offlineRoot && new URL(offlineRoot.content, location.href).pathname;
+  const path = offlinePath && location.pathname.startsWith(offlinePath)
+    ? '/' + location.pathname.slice(offlinePath.length)
+    : location.pathname.replace(/^\/avangard-home-preview(?=\/|$)/, '');
+  return new URL(path.replace(/index\.html$/, '') || '/', 'https://avangard.by').href;
 }
 
 function prepareWrittenPreview(form, button, channel, compose) {

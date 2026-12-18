@@ -242,7 +242,7 @@ html:has(> body.v81 dialog[open]) { overflow:hidden; overscroll-behavior:none; }
 
 .v81 .catalogue-audience { display:flex; max-width:28rem; margin-block:20px; padding:4px; background:#f2f2f0; border-radius:12px; }
 .v81 .catalogue-audience a { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; min-height:44px; line-height:1.35; padding:6px; border-radius:9px; font-size:.9375rem; text-decoration:none; }
-.v81 .catalogue-audience a[aria-current=true] { background:var(--yellow,#f2c422); font-weight:600; color:#171717 }
+.v81 .catalogue-audience a[aria-current] { background:var(--yellow,#f2c422); font-weight:600; color:#171717 }
 .v81 .mc-page .catalogue-audience ~ section[hidden] { display:none!important }
 .v81 .iv-guide-entry { margin-block:8px 16px; line-height:1.55 }
 .v81 #owner-actions { scroll-margin-top:100px }
@@ -333,3 +333,8 @@ html:has(> body.v81 dialog[open]) { overflow:hidden; overscroll-behavior:none; }
 .v81 .issue81-buyback-links a {display:inline-flex;align-items:center;min-height:44px}
 .v81 .news-reading-lead p,.v81 .news-reading-case p {margin-block:0 12px}
 @media(min-width:680px){ .v81 .issue81-buyback dl {grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+.v81 .v81-home-catalogue-links { display:flex; flex-wrap:wrap; gap:0 20px; margin-block:4px 20px; }
+.v81 .v81-home-catalogue-links > a { display:inline-flex; align-items:center; min-height:44px; }
+.v81 .lp81-related-audience { margin-block:20px 24px; }
+.v81 .lp81-family-guide p { max-width:66ch; }
