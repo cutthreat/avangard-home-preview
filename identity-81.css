@@ -29,7 +29,7 @@
 }
 :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link h3 > span {
   position:absolute; right:var(--inset); top:var(--inset); width:21px; height:21px; margin:0;
-  transform:rotate(-45deg); background:currentColor; font-size:0;
+  transform:none; background:currentColor; font-size:0;
 }
 @media (min-width:761px){
   .v81 #main .v81-home .v81-stage {--v81-split-inset:clamp(26px,3vw,44px)}
@@ -59,14 +59,14 @@
 }
 @media (hover:hover){
   :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link:hover {background:#fff3ce}
-  :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link:hover h3 > span {transform:translate(2px,-2px) rotate(-45deg)}
+  :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link:hover h3 > span {transform:translateX(2px)}
   :is(#leasing-offers,#personal-offers).al-categories .v81-asset-link:hover .al-scene {transform:translateY(-3px)}
 }
 :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link:active {background:#f9eab9}
 @media(prefers-reduced-motion:reduce){
   :is(#leasing-offers,#personal-offers).al-categories .v81-asset-link .al-scene,:is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link h3 > span {transition:none;translate:none}
   :is(#leasing-offers,#personal-offers).al-categories .v81-asset-link:hover .al-scene {transform:none}
-  :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link:hover h3 > span {transform:rotate(-45deg)}
+  :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link:hover h3 > span {transform:none}
 }
 @media(forced-colors:active){
   :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link {border:1px solid LinkText;color:LinkText}

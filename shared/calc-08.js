@@ -278,8 +278,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       root.toggleAttribute('data-payment-locked', paymentLocked);
       const unlockLabel = 'Снять фиксацию стоимости и платежа';
       priceUnlock.setAttribute('aria-label', paymentLocked ? unlockLabel : 'Разблокировать стоимость имущества');
-      targetOpen.title = paymentLocked ? unlockLabel : 'Указать желаемый платёж';
-      targetOpen.querySelector('.visually-hidden').textContent = targetOpen.title;
+      targetOpen.title = paymentLocked ? unlockLabel : 'Подобрать по платежу';
+      targetOpen.querySelector('[data-target-label]').textContent = targetOpen.title;
       targetOpen.setAttribute('aria-controls', paymentLocked ? 'lc-price-confirm' : 'lc-target-payment');
       targetOpen.querySelector('.calc81-pencil').hidden = paymentLocked;
       targetOpen.querySelector('[data-payment-lock]').hidden = !paymentLocked;
@@ -478,7 +478,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     const savedAmount = editable ? confirmedTarget : undefined;
     targetOpen.hidden = choosingTarget || !editable;
     targetOpen.setAttribute('aria-expanded', String(choosingTarget));
-    readonlyPayment.hidden = choosingTarget || editable || comparing;
+    readonlyPayment.hidden = choosingTarget || comparing;
     amountBlock.hidden = comparing;
     const heading = compactResult.querySelector('#lc-payment-results');
     const headingText = comparing ? 'Сравнение платежей' : 'Платежи по лизингу';
@@ -516,7 +516,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     if (compactSchedule) {
       const subject = subjectSelect ? subjectSelect.selectedOptions[0].textContent + ' · ' : '';
       summary.textContent = subject + state.term + ' мес. · Суммы в ' + state.currency;
-      dialog.querySelector('[data-apply-schedule]').textContent = requestMode(mode) === 'both'
+      dialog.querySelector('[data-apply-schedule]').textContent = root.querySelector('[data-apply][data-draft]') ? 'Подготовить письмо с расчётом' : requestMode(mode) === 'both'
         ? 'Оставить заявку с двумя графиками' : 'Оставить заявку с графиком';
       const metrics = {
         deposit: result.deposit, buyout: result.buyout, total: plan.total[0],
@@ -592,7 +592,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         : 'Специалист рассчитает платежи для выбранного автомобиля.';
       root.toggleAttribute('data-individual-price', individual);
       individualInfo.hidden = !individual;
-      const label = individual ? 'Запросить условия' : 'Оставить заявку';
+      const label = requestButton.hasAttribute('data-draft') ? (individual ? 'Подготовить запрос условий' : 'Подготовить письмо с расчётом') : individual ? 'Запросить условия' : 'Оставить заявку';
       if (requestButton.textContent !== label) requestButton.textContent = label;
       if (individual) {
         const heading = compactResult.querySelector('#lc-payment-results');

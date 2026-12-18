@@ -7,7 +7,7 @@
     EUR: ['€', 'Евро'],
     RUB: ['₽', 'Российский рубль']
   };
-  const codePattern = /\b(BYN|USD|EUR|RUB)\b(?!\.[a-zA-Z]|\/[A-Z])/g;
+  const codePattern = /\b(BYN|USD|EUR|RUB)(\.sc)?\b(?!\.[a-zA-Z]|\/[A-Z])/g;
   const currencyPicker = 'select#lc-currencies';
   const areas = [
     '.calc81', '.lc81-schedule', '.ty81', '[data-tires-payment]',
@@ -19,8 +19,8 @@
     '.v81-wide-table td', '.v81-table-compact dd'
   ].join(',');
   const isolated = '[data-result-unit],[data-unit="price"],.lc-table-unit,.iv-currency,.news-redemption-value span,.ty81-monthly span,.b62-yield span';
-  const skip = 'select,textarea,script,style,template,noscript,.money81,.visually-hidden,[data-result-live],.calc81-currency-note,[data-feedback],dfn,code';
-  function sign(code) {
+  const skip = 'svg,.money81-amount,select,textarea,script,style,template,noscript,.money81,.visually-hidden,[data-result-live],.calc81-currency-note,[data-feedback],dfn,code';
+  function sign(code, attached = false) {
     const el = document.createElement('i');
     el.className = 'money81';
     el.dataset.unitCode = code;
@@ -29,7 +29,7 @@
     el.setAttribute('role','img');
     el.setAttribute('aria-label',el.title);
     const raw = document.createElement('em');
-    raw.textContent = code;
+    raw.textContent = (attached ? '\u00a0' : '') + code;
     el.append(raw);
     return el;
   }
@@ -53,16 +53,38 @@
 
   function format(node) {
     const el = node.parentElement;
-    const text = node.nodeValue;
+    let text = node.nodeValue;
+    if (!el || !text || el.closest(skip)) return;
+    if (el.closest('main,footer') && !el.closest('form,[contenteditable]')) {
+      const glued = text.replace(/№[ \t]+(?=\d)/g,'№\u00a0')
+        .replace(/(\d) +(?=м²|кг(?![а-я])|м³|шт\.|мес\.)/gu,'$1\u00a0')
+        .replace(/\b(\d{1,2}) (января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря) (\d{4})\b/gu,'$1\u00a0$2\u00a0$3');
+      if (glued !== text) node.nodeValue = text = glued;
+    }
     if (!el || !text || !/(BYN|USD|RUB|EUR)/.test(text) || el.closest(skip)) return;
     const single = el.matches(isolated);
+    const compact = !!el.closest(areas);
     const output = document.createDocumentFragment();
     let from = 0;
     for (const match of text.matchAll(codePattern)) {
-      const before = text.slice(0, match.index);
-      // Keep codes in running copy, indexation clauses, account details and token tickers.
-      if (!single && !/\d\s*(?:(?:тыс\.?|млн|млрд)\s+)?$/.test(before)) continue;
-      output.append(text.slice(from,match.index).replace(/ $/,'\u00a0'), sign(match[1]));
+      const before = text.slice(from,match.index);
+      const amount = before.match(/(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?(?:[ \u00a0\u202f]+(?:тыс\.?|млн|млрд))?[ \u00a0\u202f]*$/);
+      if (amount) {
+        output.append(before.slice(0,amount.index));
+        const pair = document.createElement('span');
+        pair.className = 'money81-amount';
+        pair.append(amount[0].trimEnd());
+        if (compact && !match[2]) {
+          const attached = match[1] === 'BYN';
+          if (!attached) pair.append('\u00a0');
+          pair.append(sign(match[1],attached));
+        } else pair.append('\u00a0'+match[0]);
+        output.append(pair);
+      } else if (single && !match[2]) {
+        const joined = el.matches('.calc81-amount-value [data-result-unit]') || el.previousElementSibling?.matches('[data-result-payment]');
+        const attached = joined && match[1] === 'BYN';
+        output.append(joined ? (attached ? '' : '\u00a0') : before,sign(match[1],attached));
+      } else continue;
       from = match.index + match[0].length;
     }
     if (from) {
@@ -73,27 +95,25 @@
 
   function scan(root) {
     if (root.nodeType === Node.TEXT_NODE) {
-      if (root.parentElement?.closest(areas)) format(root);
+      format(root);
       return;
     }
-    if (root.nodeType !== Node.ELEMENT_NODE || root.matches('.money81,.money81-face')) return;
+    if (root.nodeType !== Node.ELEMENT_NODE || root.matches('.money81,.money81-face,.money81-amount')) return;
     if (root.matches(currencyPicker)) picker(root);
     root.querySelectorAll(currencyPicker).forEach(picker);
     const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     const changes = [];
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
-      if (/BYN|USD|RUB|EUR/.test(t.nodeValue) && t.parentElement.closest(areas)) changes.push(t);
+      if (/BYN|USD|RUB|EUR|№|\d +[а-я]/.test(t.nodeValue)) changes.push(t);
     }
     changes.forEach(format);
   }
+  if (!document.body) return;
   scan(document.body);
   const observer = new MutationObserver(records => {
     for (const record of records) for (const node of record.addedNodes) {
       if (node.isConnected) scan(node);
     }
   });
-  // Observe only blocks that redraw money, including lazily mounted calculators.
-  for (const section of document.querySelectorAll('main .calc81,.av-paid,.b62-calc,.calc-drawer-content,.iv-sheet,.ty81-request,.ty81,.lc81-schedule')) {
-    observer.observe(section,{childList:true,subtree:true});
-  }
+  observer.observe(document.body,{childList:true,subtree:true});
 })();

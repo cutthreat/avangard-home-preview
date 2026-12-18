@@ -52,3 +52,11 @@
     appearance:auto;color:inherit;min-width:78px;max-width:78px;width:78px;
   }
 }
+.v81 span.money81-amount {
+  display: inline; white-space: nowrap; overflow-wrap: normal; word-break: normal;
+  font: inherit; color: inherit; letter-spacing: inherit;
+}
+.v81 :is(.news-redemption-value,.b62-yield strong,.ty81-monthly strong) {white-space:nowrap}
+@media screen {
+  .v81 .calc81 .calc81-amount-value strong:has([data-unit-code="BYN"]) {word-spacing:0;}
+}

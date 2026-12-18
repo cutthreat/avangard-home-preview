@@ -130,6 +130,12 @@ function setupIssueDirectory(shelf) {
   const currency = find('[data-iv-cur]');
   const state = find('[data-iv-state]');
   const pager = find('[data-iv-pages]');
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'text-link iv-clear';
+  clear.textContent = 'Сбросить фильтры';
+  clear.hidden = true;
+  find('.iv-tools').after(clear);
   const perPage = 6;
   let kind, page;
 
@@ -145,11 +151,12 @@ function setupIssueDirectory(shelf) {
       find('[data-iv-guide]').hidden = !bonds;
       find('[data-iv-token]').hidden = bonds;
     }
-    find('[data-iv-rate]').textContent = bonds ? 'Номинальная доходность' : 'Доходность до погашения';
-    find('[data-iv-check]').hidden = bonds;
     const currencies = new Set(rows.filter(r => r.dataset.kind === kind).map(r => r.dataset.currency));
     currency.replaceChildren(new Option('Валюта',''), ...Array.from(currencies).sort().map(c => new Option(c,c)));
-    state.querySelector('[value="check"]').hidden = bonds;
+    const needsCheck = rows.some(row => row.dataset.kind === kind && row.dataset.state === 'check');
+    const check = state.querySelector('[value="check"]');
+    check.hidden = check.disabled = !needsCheck;
+    find('[data-iv-check]').hidden = !needsCheck;
     state.value = '';
   }
 
@@ -191,18 +198,34 @@ function setupIssueDirectory(shelf) {
     const consult = document.querySelector('.iv-actions [data-invest-ask]');
     if (consult) {
       consult.dataset.defaultTopic ??= consult.dataset.investAsk;
-      consult.dataset.investAsk = selected?.querySelector('[data-invest-ask]')?.dataset.investAsk ?? consult.dataset.defaultTopic;
+      consult.dataset.investAsk = selected?.dataset.issueTopic ?? consult.dataset.defaultTopic;
+      consult.removeAttribute('aria-label');
       consult.toggleAttribute('data-issue-context', !!selected);
       consult.textContent = selected ? 'Спросить о выпуске № ' + selected.dataset.issueNumber : 'Получить консультацию';
     }
+    const download = find('[data-iv-export]');
+    download.hidden = !found.length;
+    download.onclick = () => {
+      const header = ['Выпуск','Валюта','Статус','Тип ставки','Ставка','Условия ставки',
+        'Выплата дохода','Тип даты','Погашение','Примечание','Источник'];
+      const csv = [header, ...found.map(row => JSON.parse(row.dataset.export))]
+        .map(fields => fields.map(field => '"' + field.replaceAll('"', '""') + '"').join(';')).join('\r\n');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'}));
+      link.download = 'avangard-' + kind + '.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    };
     const total = Math.ceil(found.length / perPage);
     page = Math.max(1, Math.min(page, total));
     const first = (page-1)*perPage;
     const shown = found.slice(first, first+perPage);
     rows.forEach(row => {row.hidden = !shown.includes(row);});
+    clear.hidden = !found.length || !(filter.value || state.value || currency.value);
     find('.iv-empty').hidden = !!found.length;
     find('.iv-labels').hidden = !found.length;
-    find('[data-iv-count]').textContent = found.length === 1 ? '1 выпуск' : found.length ? `${first+1}–${first+shown.length} из ${found.length}` : 'Нет совпадений';
+    find('.iv-foot').hidden = !found.length;
+    find('[data-iv-count]').textContent = found.length === 1 ? '1 выпуск' : found.length ? `${first+1}–${first+shown.length} из ${found.length}` : '';
     pager.hidden = total < 2;
     pager.replaceChildren();
     function add(target, text, title) {
@@ -280,7 +303,7 @@ function setupIssueDirectory(shelf) {
     if (match && state.value !== match.dataset.state) state.value = '';
     apply();
   };
-  find('[data-iv-reset]').onclick = () => {
+  clear.onclick = find('[data-iv-reset]').onclick = () => {
     currency.value = state.value = filter.value = '';
     apply();
     filter.focus();

@@ -197,6 +197,7 @@
       } else if (file && (!file.size || file.size > 10 * 1024 * 1024)) {
         message = 'Выберите непустой файл размером до 10 МБ.';
       }
+      if (message && proposalWorkspace) message += ' Можно удалить файл и вставить список или ссылку.';
       attachment.setCustomValidity(message);
       attachment.setAttribute('aria-invalid', Boolean(message));
       error.textContent = message;

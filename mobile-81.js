@@ -630,7 +630,7 @@
         const wrongSize = attachment && (!attachment.size || attachment.size > 10 * 1024 * 1024);
         const wrongFormat = attachment && !/\.(pdf|jpe?g|png|webp)$/i.test(attachment.name);
         const message = wrongSize ? 'Выберите непустой файл размером до 10 МБ.'
-          : wrongFormat ? 'Выберите PDF, JPG, PNG или WebP.'
+          : wrongFormat ? 'Подойдут PDF, JPG, PNG или WebP. Можно удалить файл и указать ссылку на имущество.'
           : attachment?.name.length > 255 ? 'Сократите имя файла до 255 символов.' : '';
         remove.hidden = !attachment;
         name.hidden = !attachment;
@@ -660,7 +660,7 @@
       const dialog = button.closest('dialog');
       const status = dialog.querySelector('[data-schedule-share-status]');
       button.hidden = false;
-      button.textContent = navigator.share ? 'Поделиться расчётом' : 'Скопировать сводку';
+      button.textContent = navigator.share ? 'Поделиться' : 'Скопировать';
       dialog.addEventListener('close', () => { status.textContent = ''; status.hidden = true; });
       button.addEventListener('click', async () => {
         const terms = dialog.querySelector('#lc-schedule-summary').textContent.trim();

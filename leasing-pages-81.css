@@ -1238,3 +1238,9 @@
 .v81 .horeca81 .horeca-proposal .lp81-upload > label { font-size:.875rem; }
 .v81 .horeca81 .horeca-proposal .horeca-field-error { color:var(--av-error); }
 .v81 .horeca81 .horeca-consultation { margin-block-start:16px; }
+
+.ld81 .ld81-hero > .v81-media:has(img[src$="front-terminal.webp"]) {
+  width: min(100%, 500px); height: auto; min-height: 0; aspect-ratio: 1000/667;
+  justify-self: center; align-self: center; border-radius: 16px;
+}
+.ld81 .ld81-hero > .v81-media img[src$="front-terminal.webp"] { object-fit: contain; }

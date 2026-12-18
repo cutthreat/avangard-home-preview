@@ -523,3 +523,8 @@
   .v81 .v81-article .v81-phone-directory td:last-child { text-align: end; }
   .v81 .v81-article .v81-phone-directory td a { display: inline-flex; min-height: 44px; white-space: nowrap; align-items: center; }
 }
+
+.v81 .v81-mobile-destinations a[data-local-action]:not([aria-current]) {
+  background: #f4f4f2;
+  border-radius: 10px;
+}

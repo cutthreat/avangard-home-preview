@@ -33,6 +33,19 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     form.prepend(identity);
   }
   if (preview) {
+    const heading = form.querySelector('h3');
+    if (heading) heading.textContent = 'Письмо с расчётом';
+    const offer = form.elements.offer;
+    if (offer) {
+      const help = document.createElement('p');
+      help.className = 'lc-hint';
+      help.textContent = 'Если предложение в файле, приложите его к письму вручную.';
+      offer.closest('label')?.after(help);
+    }
+    if (launch) {
+      launch.dataset.draft = '';
+      launch.textContent = 'Подготовить письмо с расчётом';
+    }
     prepareWrittenPreview(form, submit, channel, () => {
       const details = calculateSnapshot(mode?.value || 'annuity');
       if (!details) return '';
