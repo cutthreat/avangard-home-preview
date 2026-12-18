@@ -158,6 +158,7 @@
   const subject = form.elements.subject;
   const region = form.elements.region;
   const attachment = form.elements.attachment;
+  const proposalWorkspace = form.querySelector('[data-proposal-workspace]');
   const optionalFields = form.querySelector('[data-lp81-optional-fields]');
   optionalFields?.addEventListener('invalid', () => { optionalFields.open = true; }, true);
   if (attachment) {
@@ -166,8 +167,11 @@
     const error = upload.querySelector('#lp81-proposal-error');
     const remove = upload.querySelector('[data-lp81-remove-file]');
     const fileName = upload.querySelector('[data-lp81-file-name]');
-    attachment.disabled = !canUpload;
-    if (!canUpload) {
+    attachment.disabled = !canUpload && !proposalWorkspace;
+    if (!canUpload && proposalWorkspace) {
+      upload.querySelector('#lp81-proposal-help').append(' Добавьте выбранный файл к письму вручную.');
+    }
+    if (!canUpload && !proposalWorkspace) {
       (upload.closest('[data-optional-attachment]') || upload).hidden = true;
       const intro = container.closest('.lp81-inquiry')?.querySelector('.lp81-inquiry-intro > p');
       if (offline && intro) {
@@ -204,11 +208,80 @@
     attachment.addEventListener('change', updateAttachment);
     remove.addEventListener('click', () => {
       attachment.value = '';
-      updateAttachment();
+      attachment.dispatchEvent(new Event('change', {bubbles: true}));
       attachment.focus();
     });
     form.addEventListener('reset', () => queueMicrotask(updateAttachment));
   }
+  const equipmentList = form.elements.equipmentList;
+  const purpose = form.elements.purpose;
+  if (proposalWorkspace) {
+    const offer = form.elements.offer;
+    const error = form.querySelector('[data-horeca-error]');
+
+    function updateProposal() {
+      const value = equipmentList.value.trim();
+      const linkOnly = /^\S+$/.test(value) &&
+        (/^(?:[a-z][a-z0-9+.-]*:\/\/|www\.)/i.test(value) ||
+          /^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?:[/:?#]|$)/i.test(value));
+      let message = '';
+      offer.value = '';
+      if (linkOnly) {
+        try {
+          const url = new URL(value.includes('://') ? value : 'https://' + value);
+          if (!['https:', 'http:'].includes(url.protocol) || !url.hostname || url.username || url.password) {
+            throw new Error('Invalid offer URL');
+          }
+          offer.value = url.href;
+        } catch {
+          message = 'Проверьте адрес ссылки или опишите оборудование текстом.';
+        }
+      } else if (!value && !attachment.files.length) {
+        message = 'Добавьте список оборудования, ссылку или файл.';
+      }
+      equipmentList.setCustomValidity(message);
+      equipmentList.removeAttribute('aria-invalid');
+      error.textContent = '';
+      error.hidden = true;
+    }
+
+    equipmentList.addEventListener('input', updateProposal);
+    equipmentList.addEventListener('invalid', () => {
+      equipmentList.setAttribute('aria-invalid', 'true');
+      error.textContent = equipmentList.validationMessage;
+      error.hidden = false;
+    });
+    attachment.addEventListener('change', updateProposal);
+    form.addEventListener('reset', () => queueMicrotask(updateProposal));
+
+    proposalWorkspace.addEventListener('dragover', event => {
+      if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+    });
+    proposalWorkspace.addEventListener('drop', event => {
+      if (!event.dataTransfer.files.length) return;
+      event.preventDefault();
+      if (form.getAttribute('aria-busy') === 'true') return;
+      if (event.dataTransfer.files.length !== 1) {
+        error.textContent = 'Добавьте один файл.';
+        error.hidden = false;
+        return;
+      }
+      attachment.files = event.dataTransfer.files;
+      attachment.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+
+    for (const link of page.querySelectorAll('a[data-horeca-purpose]')) {
+      link.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (form.getAttribute('aria-busy') === 'true') return;
+        purpose.value = link.dataset.horecaPurpose;
+        purpose.dispatchEvent(new Event('change', {bubbles: true}));
+        if (event.detail === 0) focusSection(container.closest('#contact'));
+      });
+    }
+    updateProposal();
+  }
+
   let housingExample = null;
   const exampleTemplate = page.querySelector('#lp81-example-review');
   if (exampleTemplate) {
@@ -307,6 +380,9 @@
       'Программа': program, 'Имущество': description ? selected + ' · ' + description : selected, 'Клиент': client,
       'Стоимость': container.dataset.propertyPrice || 'Уточняется по объекту', 'Срок': 'По согласованию',
       'Источник': applicationSourcePage(),
+      ...(equipmentList?.value.trim() && !form.elements.offer.value
+        ? {'Список оборудования': equipmentList.value.trim()} : {}),
+      ...(purpose?.value ? {'Цель проекта': purpose.value} : {}),
       ...(tireFacts ? JSON.parse(tireFacts) : {}),
       ...housingExample,
     };

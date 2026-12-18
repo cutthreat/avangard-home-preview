@@ -1222,3 +1222,19 @@
  .v81 .lp81-has-example {row-gap:12px}
  .v81 .lp81-example-review {margin-top:10px}
 }
+
+.v81 .horeca81 .horeca-proposal {
+  display:grid; gap:10px; min-inline-size:0; padding:14px;
+  border:1px solid var(--line); border-radius:12px; background:#fff;
+}
+.v81 .horeca81 .horeca-proposal > label { font-weight:var(--av-weight-label); }
+.v81 .horeca81 .horeca-proposal > p { margin:0; color:var(--muted); font-size:.875rem; }
+.v81 .horeca81 .horeca-proposal textarea {
+  inline-size:100%; min-inline-size:0; min-block-size:106px; padding:10px 12px;
+  border:1px solid var(--av-field-border); border-radius:8px; background:#fff; color:var(--ink);
+  font:inherit; font-size:1rem; resize:vertical;
+}
+.v81 .horeca81 .horeca-proposal textarea[aria-invalid="true"] { border-color:var(--av-error); }
+.v81 .horeca81 .horeca-proposal .lp81-upload > label { font-size:.875rem; }
+.v81 .horeca81 .horeca-proposal .horeca-field-error { color:var(--av-error); }
+.v81 .horeca81 .horeca-consultation { margin-block-start:16px; }

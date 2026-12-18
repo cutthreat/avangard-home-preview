@@ -36,7 +36,8 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     prepareWrittenPreview(form, submit, channel, () => {
       const details = calculateSnapshot(mode?.value || 'annuity');
       if (!details) return '';
-      if (form.elements.offer.value.trim()) details['Предложение продавца'] = form.elements.offer.value.trim();
+      const offer = form.elements.offer;
+      if (!offer.disabled && offer.value.trim()) details['Предложение продавца'] = offer.value.trim();
       return ['Прошу рассчитать лизинг.', ...Object.entries(details).map(([k,v]) => k + ': ' + v)].join('\n');
     });
   } else {
@@ -126,8 +127,8 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     if (!form.reportValidity()) { event.stopImmediatePropagation(); return; }
     const details = calculateSnapshot(mode?.value || 'annuity');
     if (!details) { event.stopImmediatePropagation(); refresh(); return; }
-    const offer = form.elements.offer.value.trim();
-    if (offer) details['Предложение продавца'] = offer;
+    const offer = form.elements.offer;
+    if (!offer.disabled && offer.value.trim()) details['Предложение продавца'] = offer.value.trim();
     if (cms) {
       form.elements.calculation_comment.value = Object.entries(details).map(([k, v]) => k + ': ' + v).join('\n');
       form.elements.client_type.value = details['Клиент'] || '';
@@ -156,6 +157,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
       headers['Content-Type'] = 'application/json';
     }
     pending = true;
+    const previousAvailability = Array.from(form.elements, control => [control, control.disabled]);
     for (const control of form.elements) control.disabled = true;
     form.setAttribute('aria-busy', 'true');
     status.textContent = 'Отправляем заявку…';
@@ -189,7 +191,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     } finally {
       pending = false;
       form.removeAttribute('aria-busy');
-      for (const control of form.elements) control.disabled = control === attachment && !document.querySelector('meta[name="av-demo-attachments"]');
+      for (const [control, disabled] of previousAvailability) control.disabled = disabled;
     }
   });
   if (cms) {
@@ -262,10 +264,13 @@ function prepareWrittenPreview(form, button, channel, compose) {
   form.append(draft);
   const text = draft.querySelector('textarea');
   const status = draft.querySelector('p');
+  const localAttachment = form.querySelector('[data-proposal-workspace] input[type="file"]');
   draft.querySelector('button').onclick = async () => {
     try {
       await navigator.clipboard.writeText(text.value);
-      status.textContent = 'Текст скопирован. Вставьте его в письмо и отправьте самостоятельно.';
+      status.textContent = localAttachment?.files.length
+        ? 'Текст скопирован. Вставьте его в письмо и приложите выбранный файл.'
+        : 'Текст скопирован. Вставьте его в письмо и отправьте самостоятельно.';
     } catch {
       text.focus();
       text.select();
@@ -281,10 +286,13 @@ function prepareWrittenPreview(form, button, channel, compose) {
       form.querySelector(':invalid')?.focus();
       return;
     }
-    text.value = compose();
-    if (!text.value) return;
+    const letter = compose();
+    if (!letter) return;
+    const file = localAttachment?.files[0];
+    text.value = file ? letter + '\nФайл для приложения: ' + file.name.replace(/[\r\n]+/g, ' ') : letter;
     draft.hidden = false;
-    status.textContent = 'Письмо ещё не отправлено. Проверьте текст перед отправкой.';
+    status.textContent = file ? 'Перед отправкой письма приложите выбранный файл вручную.'
+      : 'Письмо ещё не отправлено. Проверьте текст перед отправкой.';
     text.focus({preventScroll:true});
     draft.scrollIntoView({block:'nearest',behavior:'instant'});
   },true);
