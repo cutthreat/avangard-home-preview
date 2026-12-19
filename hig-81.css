@@ -338,3 +338,29 @@ html:has(> body.v81 dialog[open]) { overflow:hidden; overscroll-behavior:none; }
 .v81 .v81-home-catalogue-links > a { display:inline-flex; align-items:center; min-height:44px; }
 .v81 .lp81-related-audience { margin-block:20px 24px; }
 .v81 .lp81-family-guide p { max-width:66ch; }
+
+/* Resource actions share an icon column and a wrapping label. */
+html body.v81 #main a[data-resource-link] {
+  display:inline-grid;
+  grid-template-columns:1.35em minmax(0,1fr);
+  align-items:center;
+  gap:.45em;
+  max-inline-size:100%;
+  vertical-align:middle;
+}
+html body.v81 #main a[data-resource-link]::before {
+  content:'';
+  inline-size:1.35em;
+  block-size:1.35em;
+  margin:0;
+  background:#c53524;
+  mask:url('assets/al81/web/902.svg') center/contain no-repeat;
+}
+html body.v81 #main a[data-resource-link="external"]::before {
+  mask-image:url('assets/al81/web/external-link.svg');
+}
+html body.v81 #main a[data-resource-link="download"]::before {
+  mask-image:url('assets/al81/web/download.svg');
+}
+html body.v81 #main a[data-resource-link].button-primary::before {background:currentColor}
+.v81 #main .av-resource-label {min-inline-size:0;overflow-wrap:break-word}
