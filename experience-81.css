@@ -158,10 +158,6 @@
 }
 
 .v81 .v81-mobile-drawer .v81-menu > li:first-child { border-top:0; }
-.v81 .v81-mobile-drawer .v81-menu > li:nth-child(5) {margin-top:12px;}
-.v81 .v81-mobile-drawer .v81-menu > li:nth-child(n+5) :is(summary,.v81-nav-leaf) { font-size:.92rem; font-weight:520; min-height:48px; }
-.v81 .v81-mobile-drawer .v81-menu > li:nth-child(n+5) .av-pictogram { margin-inline:1px; }
-.v81 .v81-mobile-drawer .v81-menu > li:has(details[open]) + li { margin-top:0; }
 .v81 .v81-mobile-drawer .v81-menu :is(a,summary):focus-visible { outline:2px solid var(--av-brand-focus);outline-offset:-1px; }
 @media (max-width:365px) {
   .v81 .v81-mobile-drawer .v81-mobile-drawer-account a:first-child { padding-inline:6px; }
