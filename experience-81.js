@@ -170,3 +170,103 @@
   window.addEventListener('pageshow',update);
   update();
 })();
+
+/* One shared entry into the same conversation. Public preview never contacts CRM. */
+(() => {
+  'use strict';
+  const main = document.querySelector('body:is(.v81,.en81) #main');
+  if (!main || document.getElementById('av81-chat')) return;
+  const bar = document.querySelector('.v81-mobile-destinations');
+  const mobile = matchMedia('(max-width:760px)');
+  const en = document.documentElement.lang.startsWith('en');
+  const name = en ? 'Chat' : 'Чат';
+  const message = en ? 'Message us' : 'Написать в чат';
+  const base = document.querySelector('meta[name="av-offline-root"]')?.content || '/';
+  const contacts = en && document.getElementById('en-contact') ? '#en-contact' : base + 'home/company/contacts/';
+  const launcher = document.createElement('button');
+  launcher.type = 'button';
+  launcher.className = 'av81-chat-trigger';
+  launcher.setAttribute('aria-label', message);
+  launcher.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h7m-7 3h5"/></svg><span></span>';
+  const dialog = document.createElement('dialog');
+  dialog.id = 'av81-chat';
+  dialog.className = 'av81-chat';
+  dialog.setAttribute('aria-labelledby','av81-chat-title');
+  dialog.innerHTML = '<div class="av81-chat-head"><h2 id="av81-chat-title" tabindex="-1"></h2><button type="button" class="av81-chat-close">×</button></div><div class="av81-chat-body"><p class="av81-chat-context"></p><p class="av81-chat-note" role="status"></p><a class="text-link av81-chat-contacts"></a></div>';
+  document.body.append(dialog);
+  const heading = dialog.querySelector('h2');
+  heading.textContent = en ? 'Chat with Avangard Leasing' : 'Чат с Авангард Лизинг';
+  const close = dialog.querySelector('button');
+  close.setAttribute('aria-label', en ? 'Close chat' : 'Закрыть чат');
+  const link = dialog.querySelector('a');
+  link.href = contacts;
+  link.textContent = en ? 'Contact details' : 'Контакты';
+  let origin = null;
+  let pending = false;
+  const place = () => {
+    const inBar = !!bar && mobile.matches;
+    const focused = document.activeElement === launcher;
+    (inBar ? bar : document.body).append(launcher);
+    if(focused) launcher.focus({preventScroll:true});
+    launcher.querySelector('span').textContent = inBar ? name : message;
+  };
+  place();
+  mobile.addEventListener('change', place);
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    const target = origin?.isConnected ? origin : launcher;
+    if (!dialog.open) target.focus({preventScroll:true});
+  });
+  function annotate(el) {
+    el.setAttribute('aria-haspopup','dialog');
+    el.setAttribute('aria-controls',dialog.id);
+  }
+  annotate(launcher);
+  // Explicit advisory actions only: formal applications and specialized service routes stay intact.
+  const consultation = /^(Задать вопрос по программе|Задать вопрос без списка|Уточнить условия|Задать вопрос по договору)$/;
+  const context = new Map();
+  for (const el of main.querySelectorAll('a[data-ask-subject][data-ask-topic]')) {
+    if (!['consultation','contract'].includes(el.dataset.askTopic) || !consultation.test(el.textContent.trim())) continue;
+    context.set(el,{topic:el.dataset.askSubject,kind:el.dataset.askTopic});
+    annotate(el);
+  }
+  const cleanPath = location.pathname.replace(/^\/avangard-home-preview(?=\/)/,'').replace(/\/index\.html$/,'/');
+  if (/^\/home\/investors(?:\/(?:bonds|tokens))?\/$/.test(cleanPath)) {
+    for (const el of main.querySelectorAll('button[data-invest-ask]')) {
+      if (el.textContent.trim() !== 'Получить консультацию') continue;
+      context.set(el,{topic:el.dataset.investAsk || 'Инвестиции',kind:'investment'});
+      annotate(el);
+    }
+  }
+  async function open(originButton) {
+    if (pending || dialog.open || document.querySelector('dialog[open]')) return;
+    origin = originButton;
+    const own = context.get(originButton) || {kind:'general',topic:main.querySelector('h1')?.textContent.trim()||''};
+    // Deployment supplies an adapter only after a consent-aware provider is configured.
+    // It receives public context only. It must not open or load the provider without the existing consent gate.
+    const adapter = window.avglOpenLine;
+    let opened = false;
+    if (location.hostname !== 'cutthreat.github.io' && typeof adapter?.open === 'function') {
+      pending = true;
+      try { opened = await adapter.open({kind:own.kind,topic:own.topic,source:cleanPath,trigger:originButton}) === true; }
+      catch { /* Use the contact fallback instead of claiming an open chat. */ }
+      finally { pending = false; }
+    }
+    if (opened || document.querySelector('dialog[open]')) return;
+    dialog.querySelector('.av81-chat-context').textContent = own.topic ? (en ? 'Subject: ' : 'Тема: ') + own.topic : '';
+    const demo = location.hostname === 'cutthreat.github.io' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    dialog.querySelector('.av81-chat-note').textContent = demo
+      ? (en ? 'Preview: messages are not sent.' : 'Это превью. Сообщения не отправляются.')
+      : (en ? 'Chat is unavailable. Please use our contact details.' : 'Сейчас чат недоступен. Связаться с нами можно через контакты.');
+    dialog.showModal();
+    heading.focus({preventScroll:true});
+  }
+  document.addEventListener('click', event => {
+    if(event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const el = event.target.closest?.('a,button');
+    if (el !== launcher && !context.has(el)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    open(el);
+  }, true);
+})();
