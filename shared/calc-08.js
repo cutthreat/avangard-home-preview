@@ -40,7 +40,10 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     RUB: [26, 29],
   };
   const inputs = {};
-  for (const name of ['price', 'advance', 'term']) {
+  const editableResidual = !!root.querySelector('#lc-residual');
+  const fields = ['price','advance','term'];
+  if (editableResidual) fields.push('residual');
+  for (const name of fields) {
     inputs[name] = {
       number: root.querySelector('#lc-' + name),
       range: root.querySelector('[data-range="' + name + '"]'),
@@ -49,7 +52,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       feedback: root.querySelector('[data-feedback="' + name + '"]'),
     };
   }
-  const extendedTerm = root.querySelector('#lc-long');
+  const approval = root.querySelector('[data-term-approval]');
   const fixedProgramLimits = root.hasAttribute('data-program-limits') && {
     advance: [Number(inputs.advance.number.min), Number(inputs.advance.number.max), 1],
     term: [Number(inputs.term.number.min), Number(inputs.term.number.max), 1],
@@ -77,12 +80,18 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const dialog = root.querySelector('#lc-dialog');
   const compactSchedule = dialog.classList.contains('lc81-schedule');
   const scheduleMode = root.querySelector('#lc-schedule-mode');
+  const lockHint = document.createElement('p');
+  lockHint.className = 'calc81-lock-hint';
+  lockHint.hidden = true;
+  lockHint.textContent = 'Для смены графика снимите фиксацию платежа в расчёте.';
+  scheduleMode.parentElement.append(lockHint);
   const scheduleScroll = root.querySelector('.lc-table-scroll');
   const paymentList = root.querySelector('.lc-payment-list');
   const number = new Intl.NumberFormat('ru-BY', {maximumFractionDigits: 0});
   const decimal = new Intl.NumberFormat('ru-BY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const dateFormat = new Intl.DateTimeFormat('ru-BY', {day: '2-digit', month: '2-digit', year: 'numeric'});
-  const state = {client, currency: 'BYN'};
+  const state = {client, currency: 'BYN', residual: 1};
+  const syncTypes = window.av81AssetChoices?.(subjectSelect || asset);
   const historyKey = JSON.stringify([location.pathname, program, slot, client]);
   const individualAdvance = root.hasAttribute('data-individual-advance');
   const priceCanBeBlank = Boolean(compactResult);
@@ -222,18 +231,25 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     return (precision ? decimal : number).format(value) + ' ' + currency;
   }
 
+  function residualLimit() {
+    if (!editableResidual || ['housing','tires'].includes(subjectSelect?.value)) return 1;
+    // Keep principal positive even when the advance is 76–80%.
+    return Math.min(24,99-(state.advance || 0));
+  }
+
   function inputLimits() {
     return {
       price: programPrice || (firstDeal ? [500, 35000, 1] : [10000, 1000000, 1000]),
       advance: fixedProgramLimits?.advance || (firstDeal ? [0, 40, 1] : leaseback ? [30, 30, 1] : [20, 80, 5]),
-      term: fixedProgramLimits?.term || (firstDeal ? [12, 12, 1] : [12, extendedTerm?.checked ? 120 : 60, 6]),
+      residual: [1,residualLimit(),1],
+      term: fixedProgramLimits?.term || (firstDeal ? [12, 12, 1] : [12, 120, 6]),
     };
   }
 
   function syncInputs() {
     const limits = inputLimits();
     const choosingTarget = Boolean(targetDraft);
-    const units = {price: state.currency, advance: '%', term: 'мес.'};
+    const units = {price: state.currency, advance: '%', residual: '%', term: 'мес.'};
     for (const [name, field] of Object.entries(inputs)) {
       const [autoMin, max, step] = limits[name];
       const manualAdvance = individualAdvance && name === 'advance' && autoMin > 0 && autoMin < max;
@@ -256,6 +272,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       field.unit.textContent = units[name];
       field.limits.textContent = lockedPrice ? 'Стоимость зафиксирована' : min === max ? 'Фиксированное значение программы'
         : number.format(min) + ' — ' + number.format(max) + ' ' + units[name];
+      if (name === 'residual' && max !== 1 && max < 24)
+        field.limits.textContent += ' при авансе ' + state.advance + '%';
       if (manualAdvance && min < autoMin) {
         field.limits.textContent = 'До ' + autoMin + '% — по запросу, от ' + autoMin + ' до ' + max + '% — онлайн';
       }
@@ -264,8 +282,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         'Для расчёта использовано ' + number.format(state[name]) + ' ' + units[name] + '.';
     }
     if (targetPanel) {
-      if (currencySelect) currencySelect.disabled = priceLocked;
-      for (const control of [asset, subjectSelect, extendedTerm, ...root.querySelectorAll('input[name="currency"]')]) {
+      if (currencySelect) currencySelect.disabled = priceLocked || paymentLocked;
+      for (const control of [asset, subjectSelect, currencySelect, ...root.querySelectorAll('input[name="currency"]')]) {
         if (!control) continue;
         if (paymentLocked && !control.disabled) {
           control.disabled = true;
@@ -276,6 +294,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         }
       }
       root.toggleAttribute('data-payment-locked', paymentLocked);
+      lockHint.hidden = !paymentLocked;
+      const different = scheduleMode.querySelector('input[value="diff"]');
+      if (different) different.disabled = paymentLocked || firstDeal;
       const unlockLabel = 'Снять фиксацию стоимости и платежа';
       priceUnlock.setAttribute('aria-label', paymentLocked ? unlockLabel : 'Разблокировать стоимость имущества');
       targetOpen.title = paymentLocked ? unlockLabel : 'Подобрать по платежу';
@@ -286,6 +307,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       compactResult.querySelector('[data-payment-note]').hidden = !paymentLocked;
       root.querySelectorAll('input[name="client"]').forEach(input => { input.disabled = choosingTarget || paymentLocked; });
     }
+    syncTypes?.();
+    if (approval) approval.hidden = state.term < 60;
+    window.av81Choice?.(currencySelect);
     if (priceUnlock) {
       priceUnlock.hidden = !priceLocked;
       if (!priceLocked) showPriceConfirmation(false);
@@ -299,7 +323,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   function calculate(parameters = state, firstPaymentMode) {
     const {price, advance, term, client, currency} = parameters;
     const deposit = cents(price * advance / 100);
-    const buyout = firstDeal ? 1.2 : cents(price / 100);
+    const buyout = firstDeal ? 1.2 : cents(price * (parameters.residual ?? 1) / 100);
     const base = cents(price - deposit - buyout);
     const housing = residential || (program === 'general' &&
       subjectSelect?.value === 'housing');
@@ -368,7 +392,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     const parameters = {...state};
     let best;
     let minimum;
-    for (let advance = minAdvance; advance <= maxAdvance; advance++) {
+    for (let advance = minAdvance; advance <= Math.min(maxAdvance,99-state.residual); advance++) {
       parameters.advance = advance;
       for (let term = minTerm; term <= maxTerm; term++) {
         parameters.term = term;
@@ -400,7 +424,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     if (restore) {
       state.advance = targetDraft.advance;
       state.term = targetDraft.term;
-      if (extendedTerm) extendedTerm.checked = targetDraft.longTerm;
+      state.residual = targetDraft.residual;
       priceLocked = targetDraft.priceLocked;
     }
     targetDraft = undefined;
@@ -516,7 +540,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     if (compactSchedule) {
       const subject = subjectSelect ? subjectSelect.selectedOptions[0].textContent + ' · ' : '';
       summary.textContent = subject + state.term + ' мес. · Суммы в ' + state.currency;
-      dialog.querySelector('[data-apply-schedule]').textContent = root.querySelector('[data-apply][data-draft]') ? 'Подготовить письмо с расчётом' : requestMode(mode) === 'both'
+      dialog.querySelector('[data-apply-schedule]').textContent = root.querySelector('[data-apply][data-draft]') ? 'Обсудить расчёт' : requestMode(mode) === 'both'
         ? 'Оставить заявку с двумя графиками' : 'Оставить заявку с графиком';
       const metrics = {
         deposit: result.deposit, buyout: result.buyout, total: plan.total[0],
@@ -529,7 +553,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     } else {
       const title = mode === 'annuity' ? 'Аннуитетный график платежей' : 'Дифференцированный график платежей';
       dialog.querySelector('#lc-schedule-title').textContent = firstDeal ? 'График платежей первой сделки' : title;
-      summary.textContent = state.term + ' мес. · Аванс ' + money(result.deposit) + ' · Выкуп ' + money(result.buyout, firstDeal ? 2 : 0)
+      summary.textContent = state.term + ' мес. · Аванс ' + money(result.deposit) + ' · Выкуп ' + money(result.buyout,2)
         + ' · Всего ' + money(plan.total[0], 2);
     }
     const amountCells = amounts => amounts.map(amount =>
@@ -557,6 +581,25 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     paymentList.scrollTop = 0;
   }
 
+  const tyrePanel = root.querySelector('.calc81-tyres');
+  const tyreLink = tyrePanel?.querySelector('a');
+  const tyrePage = tyreLink?.getAttribute('href');
+  function useTyreCalculator() {
+    if (!tyrePanel) return false;
+    const separate = subjectSelect.value === 'tires' && state.client === 'physical';
+    root.toggleAttribute('data-tyre-program', separate);
+    tyrePanel.hidden = !separate;
+    if (!separate) return false;
+    const params = new URLSearchParams();
+    if (state.currency === 'BYN' && state.price > 0 && objectPriceOrigin !== 'example') {
+      params.set('price', state.price);
+      params.set('term', state.term);
+      if ([0,10,20,30,40].includes(state.advance)) params.set('advance', state.advance);
+    }
+    tyreLink.setAttribute('href', tyrePage + (params.size ? '?' + params : ''));
+    return true;
+  }
+
   function render() {
     if (priceLocked && !paymentLocked && !canEditTarget()) {
       if (targetDraft && (selectedResultMode() !== 'annuity' || comparison?.hidden === false)) {
@@ -566,6 +609,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       if (!targetDraft) priceLocked = false;
     }
     syncInputs();
+    if (useTyreCalculator()) {
+      result = null;
+      markExamples();
+      rememberCalculation();
+      return;
+    }
     const missingPrice = priceCanBeBlank && state.price === null;
     const exampleNote = root.querySelector('[data-calc-example-price]');
     if (exampleNote) exampleNote.hidden = missingPrice || objectPriceOrigin !== 'example' || !!objectContext;
@@ -592,7 +641,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         : 'Специалист рассчитает платежи для выбранного автомобиля.';
       root.toggleAttribute('data-individual-price', individual);
       individualInfo.hidden = !individual;
-      const label = requestButton.hasAttribute('data-draft') ? (individual ? 'Подготовить запрос условий' : 'Подготовить письмо с расчётом') : individual ? 'Запросить условия' : 'Оставить заявку';
+      const label = requestButton.hasAttribute('data-draft') ? (individual ? 'Уточнить условия' : 'Обсудить расчёт') : individual ? 'Запросить условия' : 'Оставить заявку';
       if (requestButton.textContent !== label) requestButton.textContent = label;
       if (individual) {
         const heading = compactResult.querySelector('#lc-payment-results');
@@ -617,7 +666,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       if (financed) financed.textContent = money(result.base, firstDeal ? 2 : 0);
       const financingEstimate = root.querySelector('[data-financing-estimate]');
       if (financingEstimate) financingEstimate.textContent = financed.textContent;
-      root.querySelector('#lc-buyout').textContent = money(result.buyout, compactResult || firstDeal ? 2 : 0);
+      root.querySelector('#lc-buyout').textContent = money(result.buyout,2);
       renderCompactResult();
     }
     markExamples();
@@ -634,15 +683,14 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       button.disabled = priceLocked || (scenarioAsset === 'equipment' && state.client === 'physical');
       const categoryMatches = !category || category === state.example?.category;
       const selected = categoryMatches && (!scenarioAsset || asset.value === scenarioAsset) && (!mode || mode === selectedResultMode())
-        && price === state.price && advance === state.advance && term === state.term && state.currency === 'BYN';
+        && state.residual === 1 && price === state.price && advance === state.advance && term === state.term && state.currency === 'BYN';
       button.setAttribute('aria-pressed', selected);
     }
   }
 
   function setFields(price, advance, term) {
     confirmedTarget = undefined;
-    Object.assign(state, {price, advance, term});
-    if (extendedTerm) extendedTerm.checked = term > 60;
+    Object.assign(state, {price, advance, term, residual:1});
     render();
   }
 
@@ -680,7 +728,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
 
   for (const [name, field] of Object.entries(inputs)) {
     field.range.addEventListener('input', () => setInput(name, field.range.valueAsNumber));
-    if (compactResult) field.number.addEventListener('input', () => {
+    if (compactResult || name==='residual') field.number.addEventListener('input', () => {
       const value = field.number.valueAsNumber;
       if (priceCanBeBlank && name === 'price' && field.number.value === '' && !field.number.validity.badInput) {
         setInput(name, null);
@@ -717,10 +765,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       if (field.number.valueAsNumber !== state[name] && !(state[name] === null && !field.number.value)) commitNumber();
     });
   }
-  extendedTerm?.addEventListener('change', () => {
-    if (!targetDraft && !extendedTerm.checked && state.term > 60) confirmedTarget = undefined;
-    render();
-  });
   asset?.addEventListener('change', render);
   subjectSelect?.addEventListener('change', () => {
     catalogueSubject = undefined;
@@ -768,7 +812,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       priceBeforeCurrencyChange = undefined;
     }
     render();
-    inputs.price.number.focus();
+    if (currencySelect.tabIndex >= 0 && currencySelect.getClientRects().length) inputs.price.number.focus();
   });
   function refreshResultMode() {
     if (priceLocked && !paymentLocked && !canEditTarget()) {
@@ -791,6 +835,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     refreshResultMode();
   }
   resultMode?.addEventListener('change', () => {
+    if (paymentLocked && selectedResultMode() !== 'annuity') {
+      const selected = resultMode.querySelector('input:checked');
+      resultMode.querySelector('input[value="annuity"]').checked = true;
+      selected.click();
+      return;
+    }
     if (comparison && !comparison.hidden) setComparison(false);
     else refreshResultMode();
   });
@@ -802,7 +852,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     targetOpen.addEventListener('click', () => {
       if (paymentLocked || !canEditTarget()) return;
       targetDraft = {
-        advance: state.advance, term: state.term, longTerm: extendedTerm?.checked, priceLocked, edited: false,
+        advance: state.advance, term: state.term, residual: state.residual, priceLocked, edited: false,
       };
       priceLocked = true;
       targetPanel.hidden = false;
@@ -873,7 +923,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       targetOpen.addEventListener('click', () => {
         if (paymentLocked) askUnlock(targetOpen);
       });
-      for (const name of ['advance', 'term']) {
+      for (const name of fields.slice(1)) {
         const field = inputs[name].number;
         field.closest('.lc-value').addEventListener('click', () => {
           if (paymentLocked) askUnlock(field);
@@ -981,6 +1031,10 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     } else opener?.focus({preventScroll:true});
   });
   scheduleMode.addEventListener('change', () => {
+    if (paymentLocked || firstDeal) {
+      scheduleMode.querySelector('input[value="annuity"]').checked = true;
+      return;
+    }
     if (resultMode) {
       const mode = scheduleMode.querySelector('input:checked').value;
       resultMode.querySelector(`input[value="${mode}"]`).checked = true;
@@ -993,8 +1047,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     if (targetDraft) return;
     const snapshot = {
       client: state.client, currency: state.currency, price: state.price,
-      advance: state.advance, term: state.term, longTerm: !!extendedTerm?.checked,
-      asset: asset?.value, subject: subjectSelect?.value,
+      advance: state.advance, term: state.term,
+      asset: asset?.value, subject: subjectSelect?.value, residual:state.residual,
       catalogue: !!catalogueSubject, example: state.example,
       mode: selectedResultMode(), compare: comparison?.hidden === false,
       priceOrigin: objectPriceOrigin, priceLocked, paymentLocked, confirmedTarget,
@@ -1021,13 +1075,13 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     state.price = saved.price;
     state.advance = saved.advance;
     state.term = saved.term;
+    state.residual = editableResidual && Number.isSafeInteger(saved.residual) ? saved.residual : 1;
     state.example = saved.example;
     selectClient();
     for (const option of root.querySelectorAll('input[name="client"],input[name="currency"]')) {
       option.checked = option.value === state[option.name];
     }
     if (currencySelect) currencySelect.value = state.currency;
-    if (extendedTerm) extendedTerm.checked = saved.longTerm;
     if (asset && Array.from(asset.options).some(option => option.value === saved.asset && !option.disabled)) {
       asset.value = saved.asset;
     }
@@ -1120,14 +1174,16 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
 
   function calculatorFor(trigger) {
     const program = trigger.dataset.calculatorOpen;
-    if (inlineCalculator?.dataset.program === program) {
+    if (inlineCalculator?.dataset.program === program &&
+        (!trigger.dataset.calculatorClient || program !== 'general' || trigger.dataset.calculatorClient === 'legal')) {
       return {calculator: inlineCalculator, application: inlineApplication};
     }
 
     const template = templates.get(program);
     if (!template) return;
     const subject = trigger.dataset.calcSubject;
-    const slot = subject ? program + ':' + trigger.dataset.calcSource : program;
+    const slot = JSON.stringify([program, trigger.dataset.calcSource, trigger.dataset.calculatorClient || 'legal',
+      trigger.hasAttribute('data-individual-advance'), trigger.hasAttribute('data-calc-business-only')]);
     if (!mounted.has(slot)) {
       const calculator = template.content.firstElementChild.cloneNode(true);
       calculator.removeAttribute('id');

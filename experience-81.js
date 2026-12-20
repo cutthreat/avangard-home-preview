@@ -155,8 +155,8 @@
   const business = document.getElementById('leasing-offers');
   const choices = [...nav.querySelectorAll('a')];
   function update() {
-    const self = location.hash === '#for-self';
-    const legal = location.hash === '#for-business';
+    const legal = ['#for-business','#leasing-offers','#v81-offers-heading'].includes(location.hash);
+    const self = !legal;
     personal.hidden = legal;
     business.hidden = self;
     nav.parentNode.querySelector('.mc-section').hidden = self;
@@ -165,8 +165,18 @@
       else link.removeAttribute('aria-current');
     });
   }
-  choices.forEach((a,i) => { a.href = i ? '#for-business' : '#for-self'; });
+  choices.forEach(a => { a.href = '#' + a.id; });
   window.addEventListener('hashchange',update);
   window.addEventListener('pageshow',update);
   update();
 })();
+// Follow user text scaling even if viewport width stays unchanged.
+if ('ResizeObserver' in window) {
+  const em = document.createElement('span');
+  em.setAttribute('aria-hidden','true');
+  em.style.cssText = 'position:absolute;top:0;left:0;inline-size:1rem;height:0;pointer-events:none';
+  document.body.append(em);
+  new ResizeObserver(([entry]) => {
+    document.documentElement.classList.toggle('large-type', entry.contentRect.width >= 20);
+  }).observe(em);
+}

@@ -5,9 +5,9 @@
     subject: 'Выберите имущество для расчёта.',
     audience: 'Укажите, кто оформляет лизинг.',
     region: 'Выберите регион.',
-    phone: 'Укажите телефон с кодом города или оператора.',
-    offer: 'Вставьте полную ссылку, начиная с https:// или http://.',
-    consent: 'Для отправки заявки подтвердите согласие на обработку данных.',
+    phone: 'Введите номер телефона полностью.',
+    offer: 'Вставьте ссылку целиком, начиная с https:// или http://.',
+    consent: 'Подтвердите согласие на обработку данных для связи по заявке.',
   };
   const notices = new WeakMap();
   const pendingFocus = new WeakSet();
@@ -22,7 +22,7 @@
     if (field.name === 'phone') {
       const value = field.value.trim();
       const digits = value.replace(/\D/g, '').length;
-      if (!/^\+?[\d\s()-]+$/.test(value) || digits < 7 || digits > 15) return messages.phone;
+      if (!/^\+?[\d\s()-]+$/.test(value) || digits < 7 || digits > 15 || (value.replace(/[\s()-]/g,'').startsWith('+375') && digits !== 12)) return messages.phone;
     }
     return field.validity.valid ? '' : messages[field.name];
   }

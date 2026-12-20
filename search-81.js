@@ -290,9 +290,13 @@
       .filter(item => !scope || item.audiences?.includes(scope))
       .filter(item => !symbol || !item.issueSymbols || item.issueSymbols.some(value => tokenize(value).join(' ') === symbol))
       .map(item => {
-        const score = matchScore(item, terms);
-        return {item, direct: item.intentKeys.has(requestIntent),
-          score: score && issueLookup && item.issueNumber === issueNumber ? score + 20 : score};
+        const slot = item.issueNumber;
+        const exactIssue = issueLookup && slot === issueNumber &&
+          !terms.some(word => /^(ico|токен)/.test(word) && !item.url.includes('/tokens/')) &&
+          !terms.some(word => /^облигац/.test(word) && !item.url.includes('/bonds/'));
+        if (issueLookup && slot && !exactIssue) return {item, score:0, direct:false};
+        return {item, direct: Boolean(exactIssue) || item.intentKeys.has(requestIntent),
+          score: matchScore(item, terms) + (exactIssue ? 1000 : 0)};
       })
       .filter(match => match.direct || match.score)
       .sort((a, b) => Number(b.direct) - Number(a.direct)

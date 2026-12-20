@@ -8,7 +8,6 @@
     RUB: ['₽', 'Российский рубль']
   };
   const codePattern = /\b(BYN|USD|EUR|RUB)(\.sc)?\b(?!\.[a-zA-Z]|\/[A-Z])/g;
-  const currencyPicker = 'select#lc-currencies';
   const areas = [
     '.calc81', '.lc81-schedule', '.ty81', '[data-tires-payment]',
     '.iv-currency', '.iv-sheet', '.inv81-example', '.b62-calc', '.b62-yield',
@@ -19,8 +18,8 @@
     '.v81-wide-table td', '.v81-table-compact dd'
   ].join(',');
   const isolated = '[data-result-unit],[data-unit="price"],.lc-table-unit,.iv-currency,.news-redemption-value span,.ty81-monthly span,.b62-yield span';
-  const skip = 'svg,.money81-amount,select,textarea,script,style,template,noscript,.money81,.visually-hidden,[data-result-live],.calc81-currency-note,[data-feedback],dfn,code';
-  function sign(code, attached = false) {
+  const skip = 'svg,.money81-amount,select,.av-choices,textarea,script,style,template,noscript,.money81,.visually-hidden,[data-result-live],.calc81-currency-note,[data-feedback],dfn,code';
+  function sign(code) {
     const el = document.createElement('i');
     el.className = 'money81';
     el.dataset.unitCode = code;
@@ -29,28 +28,13 @@
     el.setAttribute('role','img');
     el.setAttribute('aria-label',el.title);
     const raw = document.createElement('em');
-    raw.textContent = (attached ? '\u00a0' : '') + code;
+    raw.textContent = code;
     el.append(raw);
     return el;
   }
 
   // Retain the native picker for touch, keyboard and screen readers.
   // CSS follows :checked, including programmatic changes from a preset.
-  function picker(select) {
-    if (select.hasAttribute('data-money-picker') || !CSS.supports('selector(:has(*))')) return;
-    const options = Array.from(select.options);
-    if (!options.length || options.some(o => !Object.hasOwn(units,o.value))) return;
-    const face = document.createElement('i');
-    face.className = 'money81-face';
-    face.setAttribute('aria-hidden','true');
-    for (const opt of options) {
-      opt.textContent = opt.value + ' · ' + units[opt.value][1];
-      face.append(sign(opt.value));
-    }
-    select.after(face);
-    select.setAttribute('data-money-picker','');
-  }
-
   function format(node) {
     const el = node.parentElement;
     let text = node.nodeValue;
@@ -62,8 +46,9 @@
       if (glued !== text) node.nodeValue = text = glued;
     }
     if (!el || !text || !/(BYN|USD|RUB|EUR)/.test(text) || el.closest(skip)) return;
-    const single = el.matches(isolated);
-    const compact = !!el.closest(areas);
+    const invest = document.body.dataset.area === 'investments' && !el.closest('.calc81[data-program],.calc-drawer,.lc81-schedule');
+    const single = !invest && el.matches(isolated);
+    const compact = !invest && !!el.closest(areas);
     const output = document.createDocumentFragment();
     let from = 0;
     for (const match of text.matchAll(codePattern)) {
@@ -75,15 +60,12 @@
         pair.className = 'money81-amount';
         pair.append(amount[0].trimEnd());
         if (compact && !match[2]) {
-          const attached = match[1] === 'BYN';
-          if (!attached) pair.append('\u00a0');
-          pair.append(sign(match[1],attached));
+          pair.append('\u00a0',sign(match[1]));
         } else pair.append('\u00a0'+match[0]);
         output.append(pair);
       } else if (single && !match[2]) {
         const joined = el.matches('.calc81-amount-value [data-result-unit]') || el.previousElementSibling?.matches('[data-result-payment]');
-        const attached = joined && match[1] === 'BYN';
-        output.append(joined ? (attached ? '' : '\u00a0') : before,sign(match[1],attached));
+        output.append(joined ? '\u00a0' : before,sign(match[1]));
       } else continue;
       from = match.index + match[0].length;
     }
@@ -99,8 +81,6 @@
       return;
     }
     if (root.nodeType !== Node.ELEMENT_NODE || root.matches('.money81,.money81-face,.money81-amount')) return;
-    if (root.matches(currencyPicker)) picker(root);
-    root.querySelectorAll(currencyPicker).forEach(picker);
     const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     const changes = [];
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {

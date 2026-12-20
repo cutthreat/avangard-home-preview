@@ -95,7 +95,12 @@ function initializeIncomeCalculator(calculator) {
   quantity.addEventListener('input', change);
   calculator.querySelector('.income81-period').addEventListener('change', change);
   window.addEventListener('pageshow', () => requestAnimationFrame(restore));
-  window.addEventListener('popstate', restore);
+  // Native anchors create a history entry without the calculator state.
+  // Seed it from the current fields before any other component restores the page.
+  window.addEventListener('popstate', event => {
+    if (event.state == null) change();
+    else restore();
+  });
   restore();
 }
 
@@ -107,6 +112,8 @@ if (issueSelector) {
   function selectIssue() {
     const selected = instruments.find(input => input.checked);
     for (const panel of incomePanels) panel.hidden = panel.dataset.incomeKind !== selected.value;
+    const selection = issueSelector.parentElement.querySelector('[data-income-example]');
+    if (selection) selection.textContent = selected.value === 'tokens' ? 'ICO № 813 · USD.sc' : '№ 62 · BYN';
     return selected.value;
   }
   function restoreIssue() {
@@ -130,6 +137,19 @@ function setupIssueDirectory(shelf) {
   const currency = find('[data-iv-cur]');
   const state = find('[data-iv-state]');
   const pager = find('[data-iv-pages]');
+  const filters = document.createElement('button');
+  filters.type = 'button';
+  filters.className = 'iv-filter-toggle';
+  filters.textContent = 'Фильтры';
+  currency.id = filter.id + '-currency';
+  state.id = filter.id + '-state';
+  filters.setAttribute('aria-controls', currency.id + ' ' + state.id);
+  filters.setAttribute('aria-expanded','false');
+  filters.onclick = () => filters.setAttribute('aria-expanded', String(filters.getAttribute('aria-expanded') !== 'true'));
+  currency.before(filters);
+  const selectedFilters = document.createElement('span');
+  selectedFilters.className = 'iv-selected-filters';
+  find('.iv-tools').append(selectedFilters);
   const clear = document.createElement('button');
   clear.type = 'button';
   clear.className = 'text-link iv-clear';
@@ -160,27 +180,9 @@ function setupIssueDirectory(shelf) {
     state.value = '';
   }
 
-  const statuses = document.createElement('div');
-  statuses.className = 'iv-status-options';
-  statuses.setAttribute('role', 'group');
-  statuses.setAttribute('aria-label', state.getAttribute('aria-label'));
-  state.after(statuses);
-  for (const option of state.options) {
-    const choice = document.createElement('button');
-    choice.type = 'button';
-    choice.textContent = option.text;
-    choice.onclick = () => {
-      state.value = option.value;
-      apply();
-    };
-    statuses.append(choice);
-  }
-
   function draw(updateUrl = true, newInstrument = false) {
-    Array.from(statuses.children).forEach((choice, index) => {
-      choice.hidden = state.options[index].hidden;
-      choice.setAttribute('aria-pressed', String(index === state.selectedIndex));
-    });
+    for (const field of [currency,state]) window.av81Choice?.(field);
+    filters.setAttribute('aria-controls', [currency,state].map(s=>s.dataset.choicesId || s.id).join(' '));
     const query = filter.value.trim().replace(/^(?:ICO|выпуск)?\s*№?\s*/i,'');
     const found = rows.filter(({dataset:d}) => d.kind === kind &&
       (!currency.value || d.currency === currency.value) && (!state.value || d.state === state.value) &&
@@ -198,10 +200,15 @@ function setupIssueDirectory(shelf) {
     const consult = document.querySelector('.iv-actions [data-invest-ask]');
     if (consult) {
       consult.dataset.defaultTopic ??= consult.dataset.investAsk;
-      consult.dataset.investAsk = selected?.dataset.issueTopic ?? consult.dataset.defaultTopic;
+      consult.dataset.investAsk = consult.dataset.defaultTopic;
       consult.removeAttribute('aria-label');
-      consult.toggleAttribute('data-issue-context', !!selected);
-      consult.textContent = selected ? 'Спросить о выпуске № ' + selected.dataset.issueNumber : 'Получить консультацию';
+      consult.removeAttribute('data-issue-context');
+      consult.textContent = 'Получить консультацию';
+      if (exact) {
+        consult.dataset.investAsk = exact.dataset.issueTopic;
+        consult.dataset.issueContext = exact.dataset.issueNumber;
+        consult.setAttribute('aria-label', consult.textContent + ' · ' + exact.dataset.issueTopic);
+      }
     }
     const download = find('[data-iv-export]');
     download.hidden = !found.length;
@@ -221,6 +228,8 @@ function setupIssueDirectory(shelf) {
     const first = (page-1)*perPage;
     const shown = found.slice(first, first+perPage);
     rows.forEach(row => {row.hidden = !shown.includes(row);});
+    selectedFilters.textContent = [currency.value, state.value && state.selectedOptions[0]?.text].filter(Boolean).join(' · ');
+    selectedFilters.hidden = !selectedFilters.textContent;
     clear.hidden = !found.length || !(filter.value || state.value || currency.value);
     find('.iv-empty').hidden = !!found.length;
     find('.iv-labels').hidden = !found.length;
@@ -310,7 +319,10 @@ function setupIssueDirectory(shelf) {
   };
   find('.iv-tools').hidden = false;
   restore();
-  window.addEventListener('popstate',restore);
+  window.addEventListener('popstate', event => {
+    if (event.state != null) restore();
+    else if (issueSelector) rememberIncomeSelection({instrument: issueSelector.querySelector(':checked').value});
+  });
   window.addEventListener('pageshow', () => requestAnimationFrame(restore));
 }
 

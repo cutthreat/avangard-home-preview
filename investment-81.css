@@ -347,3 +347,36 @@ body:has(.iv-dialog[open]){overflow:hidden}
 @media(max-width:360px){
   .v81 .iv-row .iv-date>span{font-size:13px}
 }
+
+.v81 .iv-document {min-width:0}
+.v81 .iv-document .av-file-link {min-height:44px;max-width:100%;font-size:.875rem;line-height:1.4}
+.v81 .income81-example {margin:14px 0 0;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;color:var(--muted)}
+.v81 .income81-example strong {color:var(--ink)}
+@media(min-width:981px){
+  .v81 .iv-row,.v81 .iv-labels{grid-template-columns:1.1fr .67fr 1.2fr 1.1fr minmax(108px,1fr) minmax(165px,1.45fr)}
+}
+@media(min-width:801px) and (max-width:980px){
+  .v81 .iv-row,.v81 .iv-labels{grid-template-columns:1.1fr .63fr 1.1fr 1fr 104px 145px}
+}
+@media(max-width:800px){
+  .v81 .iv-document{grid-column:1/-1}
+  .v81 .iv-document a{width:100%;justify-content:start}
+  .v81 .iv-row .iv-period{padding-bottom:0}
+  .v81 .iv-row{padding-bottom:10px}
+}
+.v81 .iv-tools :is(.iv-filter-toggle,.iv-selected-filters) {display:none}
+@media(max-width:760px) {
+  .v81 #main .iv-tools {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .v81 #main .iv-tools[hidden] {display:none}
+  .v81 #main .iv-tools label {grid-column:1;min-width:0}
+  .v81 #main .iv-tools .iv-filter-toggle {display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;min-height:46px;border:1px solid #858580;border-radius:9px;background:#fff;color:#171717;font-weight:550;font-size:.875rem}
+  .v81 #main .iv-filter-toggle::after {content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .v81 #main .iv-filter-toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+  .v81 #main .iv-tools .iv-filter-toggle[aria-expanded=false] ~ select {display:none}
+  .v81 #main .iv-tools .iv-filter-toggle[aria-expanded=false] ~ .iv-selected-filters:not([hidden]) {display:block;grid-column:1/-1;font-size:.875rem;color:#373737}
+  .v81 #main .iv-tools select {min-width:0;inline-size:100%;font-size:16px;grid-column:1/-1}
+  .large-type .v81 #main .iv-tools {grid-template-columns:minmax(0,1fr)}
+}
+.v81 #main .income81-example {align-items:center;margin-bottom:16px}
+.v81 #main .income81-example output {display:block;padding:11px 14px;border:1px solid #858580;border-radius:9px;color:var(--ink);font-weight:600;line-height:1.4}
+@media(max-width:760px){.v81 #main .income81-example output {width:100%}}

@@ -159,6 +159,26 @@
   const region = form.elements.region;
   const attachment = form.elements.attachment;
   const proposalWorkspace = form.querySelector('[data-proposal-workspace]');
+  const comparison = form.querySelector('[data-comparison]');
+  const terms = [...form.querySelectorAll('[data-comparison] [data-term]')];
+  comparison?.addEventListener('invalid', () => { comparison.open = true; }, true);
+  const normalized = field => field.value.trim().replace(/[\s\u00a0]/g,'').replace(',','.');
+  function validateTerm(field) {
+    const v = normalized(field), n = Number(v);
+    const isTerm = field.name === 'compare_months', percent = field.name === 'compare_advance';
+    const problem = isTerm ? (!/^\d{1,3}$/.test(v) || n < 1) ? 'Укажите срок в целых месяцах от 1 до 999.' : ''
+      : !/^\d{1,12}(\.\d{1,2})?$/.test(v) ? 'Введите число с точностью до двух знаков после запятой.'
+      : percent && n > 100 ? 'Укажите аванс от 0 до 100 %.' :
+        field.name === 'compare_price' && n === 0 ? 'Цена должна быть больше нуля.' : '';
+    field.setCustomValidity(v ? problem : '');
+  }
+  for (const field of terms) field.addEventListener('input', () => validateTerm(field));
+  form.addEventListener('reset', () => terms.forEach(field => field.setCustomValidity('')));
+  function comparisonFields() {
+    const values = terms.filter(field => normalized(field)).map(field =>
+      field.dataset.term + ' — ' + normalized(field).replace('.',','));
+    return values.length ? {'Сравнение': [form.elements.compareCurrency.value, ...values].join('; ')} : {};
+  }
   const optionalFields = form.querySelector('[data-lp81-optional-fields]');
   optionalFields?.addEventListener('invalid', () => { optionalFields.open = true; }, true);
   if (attachment) {
@@ -167,11 +187,11 @@
     const error = upload.querySelector('#lp81-proposal-error');
     const remove = upload.querySelector('[data-lp81-remove-file]');
     const fileName = upload.querySelector('[data-lp81-file-name]');
-    attachment.disabled = !canUpload && !proposalWorkspace;
-    if (!canUpload && proposalWorkspace) {
+    attachment.disabled = !canUpload && !proposalWorkspace && !comparison;
+    if (!canUpload && (proposalWorkspace || comparison)) {
       upload.querySelector('#lp81-proposal-help').append(' Добавьте выбранный файл к письму вручную.');
     }
-    if (!canUpload && !proposalWorkspace) {
+    if (!canUpload && !proposalWorkspace && !comparison) {
       (upload.closest('[data-optional-attachment]') || upload).hidden = true;
       const intro = container.closest('.lp81-inquiry')?.querySelector('.lp81-inquiry-intro > p');
       if (offline && intro) {
@@ -181,7 +201,7 @@
         if (fallback.childElementCount) intro.closest('.lp81-inquiry').append(fallback);
         if (form.elements.objectDescription) form.elements.objectDescription.placeholder = 'Модель или задача';
       }
-      if (intro) intro.textContent = offline ? 'Для запроса достаточно названия. Если есть файл, приложите его к письму.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
+      if (intro) intro.textContent = offline ? 'Добавьте ссылку на предложение продавца или опишите, что хотите приобрести.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
       for (const trigger of page.querySelectorAll('a[href="#lease-offer"]')) {
         trigger.href = '#contact';
         trigger.textContent = 'Подготовить запрос';
@@ -291,25 +311,22 @@
     const note = intro.querySelector('p');
     const parts = exampleTemplate.content.cloneNode(true);
     const review = parts.querySelector('.lp81-example-review');
-    const mail = parts.querySelector('.lp81-example-mail');
     const change = review.querySelector('[data-change-example]');
     const remove = review.querySelector('[data-remove-example]');
     const triggers = page.querySelectorAll('.lp81-example-cta');
     let originalSubject;
     let picked;
-    review.hidden = mail.hidden = true;
+    review.hidden = true;
     const hotline = intro.querySelector('a[href^="tel:"]');
     intro.insertBefore(review, hotline);
-    if (offline) container.append(mail);
 
     function clearExample(restoreSubject = true) {
       if (!housingExample) return;
-      if (restoreSubject && subject) subject.value = originalSubject;
+      if (restoreSubject && subject) {subject.value = originalSubject; window.av81Choice?.(subject);}
       housingExample = null;
       picked.removeAttribute('aria-current');
-      review.hidden = mail.hidden = true;
+      review.hidden = true;
       note.hidden = form.hidden = false;
-      mail.querySelector('a').removeAttribute('href');
       contact.classList.remove('lp81-has-example');
       request.refresh();
     }
@@ -338,6 +355,7 @@
         const {price, advance, term, client} = button.dataset;
         if (!housingExample) originalSubject = subject?.value;
         if (subject) subject.value = card.id === 'example-townhouse' ? 'Дом или таунхаус' : 'Квартира или апартаменты';
+        window.av81Choice?.(subject);
         // These are reference inputs only. Never attribute a quoted price or an approved payment to the applicant.
         housingExample = {'Программа': 'По примеру · ' + name, 'Клиент': client,
           'Стоимость': price + ' (пример)', 'Аванс': advance, 'Срок': term};
@@ -356,23 +374,136 @@
         contact.classList.add('lp81-has-example');
         container.querySelector('.av-request-status').textContent = '';
         container.querySelector('[data-mail-retry]').hidden = true;
-        if (offline) {
-          // The static edition has no receiver. Only public example data goes into the draft.
-          const body = ['Прошу рассчитать лизинг жилья по примеру «' + name + '».', client,
-            'Стоимость в примере: ' + price, 'Аванс: ' + advance, 'Срок: ' + term].join('\r\n');
-          mail.querySelector('a').href = 'mailto:info@avangard.by?subject=' + encodeURIComponent('Расчёт лизинга жилья') + '&body=' + encodeURIComponent(body);
-          form.hidden = true;
-          mail.hidden = false;
-        }
+        form.dispatchEvent(new Event('change',{bubbles:true}));
         if (location.hash !== '#contact') history.pushState(history.state, '', '#contact');
         focusSection(contact);
         contact.scrollIntoView({block:'start'});
       });
     }
   }
+  const picker = form.querySelector('.subject81');
+  const selection = picker && setupSubject(picker);
+  function setupSubject(node) {
+    const entries = JSON.parse(node.dataset.catalogue);
+    const control = node.querySelector('.subject81-control');
+    const value = node.querySelector('#subject-value');
+    const list = node.querySelector('#subject-options');
+    const notice = node.querySelector('[role=status]');
+    const client = form.elements.audience;
+    const initial = node.dataset.default;
+    let key = initial;
+    let linked = Boolean(initial);
+    const draftByItem = new Map();
+    const itemFields = [form.elements.offer, form.elements.objectDescription, form.elements.comment,
+      form.elements.compareCurrency, ...terms].filter(Boolean);
+    const initialFields = itemFields.map(field => field.value);
+    const permitted = () => {
+      const selected = client?.value ? (client.value === 'Физическое лицо' ? 'personal' : 'business') : audience;
+      return entries.filter(item => ['both','general'].includes(selected) || ['both',selected].includes(item.audience));
+    };
+    const current = () => permitted().find(item => item.key === key);
+    function display() {
+      const item = current();
+      value.textContent = item ? item.title : 'Не выбрано';
+      control.setAttribute('aria-expanded','false');
+      list.hidden = true;
+    }
+    function close() {
+      display();
+      control.focus({preventScroll:true});
+    }
+    function select(next, message = '') {
+      if (key !== next) {
+        draftByItem.set(key, itemFields.map(field => field.value));
+        const saved = draftByItem.get(next);
+        const attached = Boolean(attachment?.files.length);
+        if (attached) form.querySelector('[data-lp81-remove-file]')?.click();
+        itemFields.forEach((field, index) => {
+          field.value = (saved || initialFields)[index];
+          field.setCustomValidity('');
+          if (field.tagName === 'SELECT') window.av81Choice?.(field);
+          if (terms.includes(field)) validateTerm(field);
+        });
+        key = next;
+        linked = Boolean(initial && next === initial);
+        message ||= saved ? 'Восстановлены данные выбранного имущества.' :
+          'Предмет изменён. Данные прежнего объекта исключены из заявки.';
+        if (attached) message += ' При необходимости выберите файл заново.';
+        notice.textContent = message;
+        node.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      close();
+    }
+    function option(label, action, checked = false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      if (checked) button.setAttribute('aria-current','true');
+      button.onclick = action;
+      list.append(button);
+    }
+    function show(group) {
+      list.replaceChildren();
+      list.hidden = false;
+      control.setAttribute('aria-expanded','true');
+      const items = permitted();
+      if (group) {
+        option('← Все категории', () => show());
+        for (const item of items.filter(item => item.group === group)) {
+          option(item.title, () => select(item.key), item.key === key);
+        }
+      } else {
+        for (const [id,name] of new Map(items.map(i => [i.group,i.category]))) {
+          option(name, () => show(id));
+        }
+      }
+      if (key) option('Очистить выбор', () => select(''));
+      option('Отмена', close);
+      (list.querySelector('[aria-current]') || list.firstChild).focus();
+    }
+    control.onclick = () => list.hidden ? show(current()?.group || node.dataset.group) : close();
+    node.addEventListener('keydown', event => {
+      if (!list.hidden && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }
+    });
+    form.addEventListener('focusin', event => {
+      if (!node.contains(event.target)) display();
+    });
+    client?.addEventListener('change', () => {
+      if (key && !current()) select('', 'Этот предмет недоступен выбранному клиенту. Выберите другой или оставьте поле пустым.');
+    });
+    form.addEventListener('reset', () => queueMicrotask(() => {
+      draftByItem.clear();
+      key = initial;
+      linked = Boolean(initial);
+      notice.textContent = '';
+      display();
+    }));
+    display();
+    return () => {
+      const item = current();
+      const model = linked && node.dataset.object;
+      return {
+        'Программа': linked ? subjectProgram : 'Общая заявка на лизинг',
+        ...(item ? {'Группа': item.group, 'Тип': item.key, 'Имущество': item.title} : {}),
+        ...(model ? {'Объект': model, 'Карточка': node.dataset.card} : {}),
+      };
+    };
+  }
+
   const request = initApplication(container, () => {
     const client = form.elements.audience?.value ||
       (audience === 'both' ? '' : audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП');
+    if (selection) {
+      const choice = selection();
+      const description = form.elements.objectDescription?.value.trim();
+      return {...choice, ...comparisonFields(), 'Источник': applicationSourcePage(),
+        ...(audience !== 'general' && client ? {'Клиент':client} : {}),
+        ...(description ? {'Описание':description} : {})};
+    }
     const selected = subject?.value ?? container.dataset.selectedSubject;
     const description = form.elements.objectDescription?.value.trim();
     const program = region?.value ? subjectProgram + ' · ' + region.value : subjectProgram;
@@ -385,7 +516,7 @@
         ? {'Список оборудования': equipmentList.value.trim()} : {}),
       ...(purpose?.value ? {'Цель проекта': purpose.value} : {}),
       ...(tireFacts ? JSON.parse(tireFacts) : {}),
-      ...housingExample,
+      ...housingExample, ...comparisonFields(),
     };
   });
 

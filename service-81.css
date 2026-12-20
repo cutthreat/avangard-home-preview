@@ -289,7 +289,7 @@
 }
 .company-service-block { min-width: 0; padding-block: 18px; }
 .v81 .company-service-block h2 { margin: 0 0 .65rem; font-size: clamp(1.2rem, 2vw, 1.65rem); }
-.company-service-block p { max-width: 39ch; margin: .6rem 0 0; }
+.company-service-block p { max-width: 52ch; margin: .6rem 0 0; }
 .company-service-aside { padding: clamp(18px, 2.5vw, 32px); background: var(--av-surface, #f6f6f4); border-radius: 14px; }
 .v81 .company-services .v81-actions { gap: .3rem 1.25rem; margin-top: .7rem; }
 .v81 .company-services .text-link { display: inline-flex; align-items: center; min-height: 44px; }

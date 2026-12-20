@@ -8,7 +8,7 @@ html {font:16px/1.45 Montserrat,Arial,sans-serif;background:#f2f2f0;color:#191a1
 body {margin:0}
 main {display:grid;grid-template-columns:minmax(280px,334px) minmax(432px,1fr);min-height:100dvh}
 aside {display:flex; flex-direction:column;min-width:0;background:white; padding:26px 20px 16px;height:100dvh}
-h1 {font-size:2rem;letter-spacing:-.04em;line-height:1.2;margin:0 0 12px}
+h1 {font-size:2rem;letter-spacing:-.04em;line-height:1.2;margin:0 0 12px;overflow-wrap:anywhere}
 a {color:inherit;text-underline-offset:.2em}
 #preview-page {display:inline-flex;align-items:center;min-height:44px;font-size:.825rem}
 :focus-visible {outline:3px solid #2e527b;outline-offset:-3px}
@@ -31,7 +31,7 @@ iframe {display:block;inline-size:min(var(--size,390px),100%);block-size:clamp(5
 @media(max-width:800px) {
   main {display:block}
   aside {height:auto;padding:12px 16px 0}
-  h1 {font-size:clamp(1.625rem,4.3vw,2rem);margin:0}
+  h1 {font-size:clamp(1.625rem,4.3vw,2rem);margin:0;overflow-wrap:anywhere}
   .controls {justify-content:center}
   .viewport {padding-top:4px;gap:4px}
   nav {max-height:45dvh}

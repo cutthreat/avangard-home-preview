@@ -1,11 +1,28 @@
 (() => {
+  const bondTrade = document.querySelector('[data-trade-bonds]');
+  if (bondTrade) {
+    const numbers = new URLSearchParams(location.search).getAll('issue');
+    const currencies = JSON.parse(bondTrade.dataset.tradeBonds);
+    const number = numbers[0];
+    if (numbers.length === 1 && Object.hasOwn(currencies,number)) {
+      const subject = 'Облигации № ' + number + ' · ' + currencies[number];
+      const label = document.createElement('p');
+      label.textContent = subject;
+      bondTrade.append(label);
+      for (const action of document.querySelectorAll('[data-ask-topic="bondtrade"]')) {
+        action.dataset.askSubject = subject + ' · Наличие и цена';
+        action.dataset.askHint = 'Укажите количество бумаг и что вас интересует — покупка или продажа.';
+        action.textContent = 'Спросить о выпуске № ' + number;
+      }
+    }
+  }
   const questions = document.querySelector('.sv81-investor-questions');
   if (questions) {
     const groups = Array.from(questions.querySelectorAll('details'));
     const wide = window.matchMedia('(min-width: 48rem)');
     const arrangeQuestions = (saved) => {
       groups.forEach((group, i) => {
-        group.open = saved?.wide === wide.matches ? saved.open[i] : wide.matches || group.matches(':focus-within');
+        group.open = saved?.wide === wide.matches ? saved.open[i] : wide.matches || group.hasAttribute('data-first-answer') || group.matches(':focus-within');
       });
     };
     arrangeQuestions(history.state?.bondQuestions);
@@ -606,6 +623,11 @@
       target.searchParams.set('topic', topic);
       if (feeReturnLink) target.searchParams.set('service', feeNumber);
       entry.href = target.href;
+      if (returnLink.dataset.subject) {
+        entry.dataset.askSubject = returnLink.dataset.subject;
+        entry.dataset.askTopic = topic;
+        entry.dataset.askHint = returnLink.dataset.intro || '';
+      }
     }
   }
   const form = document.getElementById('general-feedback');
@@ -629,7 +651,7 @@
   function updateTopic() {
     const subjectIntro = returnLink?.dataset.intro || 'Опишите, что хотите уточнить по действующему договору лизинга.';
     introduction.textContent = returnLink && topicField.value === topic ? subjectIntro : generalIntro;
-    message.maxLength = fullLength - prefix().length;
+    message.maxLength = fullLength;
     checkMessageLength();
   }
   function checkMessageLength() {
@@ -645,7 +667,7 @@
   const button = form.querySelector('button');
   if (offlineFeedback) {
     prepareWrittenPreview(form,button,form.querySelector('.av-channel'),
-      () => [selectedTopic().textContent, prefix().trim(),message.value.trim()].filter(Boolean).join('\n'));
+      () => ({topic:selectedTopic().textContent, context:prefix().trim()}));
   } else {
     status.textContent = 'Тестовая форма. Используйте вымышленные данные.';
   }
@@ -728,7 +750,7 @@
     const data=Object.fromEntries(new FormData(form));
     data.topic=selectedTopic().dataset.category;
     data.consent=form.elements.consent.checked;
-    if (prefix()) data.message = (prefix() + data.message).trimEnd();
+    if (prefix()) data.context = prefix().trim();
     const payload=JSON.stringify(data);
     if (lastPayload!==payload) { requestId=crypto.randomUUID(); lastPayload=payload; }
     button.disabled=true;

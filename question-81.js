@@ -71,7 +71,7 @@
     again.hidden = !receipt;
     for (const field of inputs) if (local || field === question) field.disabled = !!pending;
     submit.disabled = !!pending;
-    submit.textContent = local ? (cooperation() ? 'Отправить предложение' : 'Отправить вопрос') : 'Скопировать текст и открыть почту';
+    submit.textContent = local ? (cooperation() ? 'Отправить предложение' : 'Отправить вопрос') : 'Открыть почту';
     result.textContent = pending ? 'Отправляем обращение…' : receipt ?
       'Демонстрационный номер обращения ' + receipt + '. Данные не переданы специалисту. Для связи напишите или позвоните.' : failure || '';
   }
@@ -89,15 +89,16 @@
     const key = data.askTopic + '|' + title;
     if (!drafts.has(key)) drafts.set(key,{});
     current = drafts.get(key);
+    form.dataset.chatTopic = key;
     heading.textContent = data.askTitle;
     subject.textContent = title;
     address = link.hasAttribute('data-ask-invest') ? 'invest@avangard.by' : 'info@avangard.by';
     mail.textContent = address;
     mail.href = 'mailto:'+address+'?subject='+encodeURIComponent(title);
-    hint.textContent = [data.askHint || '',local ? 'Тестовая форма. Используйте вымышленные данные.' : 'Вставьте скопированный текст в письмо и отправьте его из своей почты.'].filter(Boolean).join(' ');
+    hint.textContent = [data.askHint || '',local ? 'Тестовая форма. Используйте вымышленные данные.' : window.av81PreviewChat ? 'Для проверки откройте тестовый чат или подготовьте письмо.' : 'Текст скопируется при выборе канала. Вставьте его и отправьте самостоятельно.'].filter(Boolean).join(' ');
     form.querySelector('[for="ask81-question"]').textContent = cooperation() ? 'Ваше предложение' : 'Ваш вопрос';
     for (const field of inputs) error(field,'');
-    question.value = current.question ?? data.askDraft ?? '';
+    question.value = link.closest('.programme-question')?.querySelector('textarea').value ?? current.question ?? data.askDraft ?? '';
     consent.checked = false;
     display();
     dialog.showModal();
@@ -106,6 +107,13 @@
     track('open');
   }
   for (const a of document.querySelectorAll('main a[data-ask-topic]')) {
+    const inline = a.closest('.programme-question')?.querySelector('[data-inline-question]');
+    if (inline) {
+      inline.hidden = false;
+      a.textContent = local ? 'Продолжить' : 'Выбрать способ связи';
+      a.className = 'button-secondary';
+      a.setAttribute('aria-label', a.textContent + ' по программе');
+    }
     a.setAttribute('aria-haspopup','dialog');
     a.setAttribute('aria-controls',dialog.id);
     a.addEventListener('click',e=>{
@@ -123,7 +131,11 @@
   });
   form.addEventListener('input',e=>{
     if (!inputs.includes(e.target)) return;
-    if (e.target===question) current.question=question.value;
+    if (e.target===question) {
+      current.question=question.value;
+      const inline = trigger?.closest('.programme-question')?.querySelector('textarea');
+      if (inline) inline.value = question.value;
+    }
     if (e.target.hasAttribute('aria-invalid')) error(e.target,validate(e.target));
   });
   form.addEventListener('submit',async e=>{

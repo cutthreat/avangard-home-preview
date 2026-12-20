@@ -1212,10 +1212,9 @@
 .v81 .lp81-example-edit {display:flex;align-items:center;flex-wrap:wrap;gap:0 18px}
 .v81 .lp81-example-edit .text-link {display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-size:.875rem}
 .v81 .lp81-example-edit button {border:0;padding:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:.2em}
-.v81 .lp81-example-mail p {margin-top:12px;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
 .v81 .lp81-has-example .lp81-inquiry-intro > p[hidden],
 .v81 .lp81-example-cta[hidden],.v81 .lp81-has-example form[hidden],
-.v81 .lp81-example-mail[hidden],.v81 .lp81-example-review[hidden] {display:none}
+.v81 .lp81-example-review[hidden] {display:none}
 @media(max-width:760px){
  .v81 .lp81-example .lp81-example-cta {width:100%;margin-top:10px}
  .lp81 .lp81-example-grid {row-gap:24px}

@@ -72,3 +72,6 @@ html.en81-root { scroll-behavior: auto; }
 }
 
 .en81 :is(.en81-crumbs, .en81-details dt) a { display: inline-flex; align-items: center; min-height: 44px; }
+.en81 h1,.en81-contact-links a {overflow-wrap:anywhere;min-width:0;max-width:100%}
+.en81-contact-links {grid-template-columns:minmax(0,1fr)}
+.en81 .en81-contact-links a {white-space:normal}

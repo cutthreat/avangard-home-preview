@@ -1100,3 +1100,11 @@
   }
   .v81 .calc81 .calc81-mobile-payment a { min-width: min-content; text-align: end; }
 }
+
+.v81 .calc81[data-tyre-program] :is(.lc-inputs, .calc81-mobile-payment, .lc-output, .lc-footnote) { display:none; }
+.v81 .calc81[data-tyre-program] .calc81-controls { grid-column: 1/-1; max-width: 38rem; margin-inline: auto; }
+.v81 .calc81 .calc81-tyres:not([hidden]) { display:grid; gap:12px; justify-items:start; margin-top:20px; }
+.v81 .calc81 .calc81-tyres p, .v81 .calc81 .calc81-lock-hint { font-size:14px; line-height:1.5; margin:0; }
+.v81 .calc81 .calc81-lock-hint { grid-column:1 / -1; margin-block:6px 0; color:var(--ink); }
+.v81 .calc81 #lc-schedule-mode label:has(input:disabled) { opacity:.56; cursor:not-allowed; }
+

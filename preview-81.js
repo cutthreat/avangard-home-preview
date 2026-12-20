@@ -1,0 +1,231 @@
+// Preview only. No CRM, third-party scripts, browser cookies or persistent messages.
+(() => {
+  'use strict';
+  if (/^(www\.)?avangard\.by$/i.test(location.hostname)) return;
+  const policy='https://avangard.by/home/company/politika-pd-avangard-lizing-cookies/';
+  const mark='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 2h18v16H9l-6 4V2zm3 4v2h12V6zm0 4v2h12v-2zm0 4v2h8v-2z" fill-rule="evenodd"/></svg>';
+  const host=document.createElement('div');
+  host.className='av-preview';
+  host.innerHTML='<section hidden class="av-cookie" aria-labelledby="av-cookie-title">'+
+    '<h2 id="av-cookie-title">Файлы cookie</h2>'+
+    '<p>Для работы сайта нужны технические cookie. Остальные помогают улучшать сайт и подбирать предложения. <a href="'+policy+'" target="_blank" rel="noopener">Политика cookie</a></p>'+
+    '<div class="av-decisions"><button type="button" data-mode="all">Разрешить все</button><button type="button" data-mode="basic">Только необходимые</button><button type="button" data-config>Настроить</button></div></section>'+
+    '<dialog class="av-config" aria-labelledby="av-config-title"><header><h2 id="av-config-title">Настройки файлов cookie</h2><button type="button" class="preview-x" aria-label="Закрыть">×</button></header>'+
+    '<p>Необходимые cookie всегда включены. Остальные категории можно менять в любой момент.</p>'+
+    '<div class="av-prefs"></div><p>В макете сохраняется только ваш выбор. Внешние сервисы отключены. <a href="'+policy+'" target="_blank" rel="noopener">Политика cookie</a></p>'+
+    '<div class="av-decisions"><button type="button" data-mode="basic">Только необходимые</button><button type="button" data-mode="save">Сохранить выбор</button><button type="button" data-mode="all">Разрешить все</button></div></dialog>'+
+    '<button type="button" class="av-launch" aria-haspopup="dialog" aria-label="Открыть чат" hidden>'+mark+'</button>'+
+    '<dialog class="av-line" aria-labelledby="av-line-title"><header>'+mark+'<div><h2 id="av-line-title">АВАНГАРД ЛИЗИНГ</h2><span>Открытая линия · Демо</span></div><button type="button" class="preview-x" aria-label="Закрыть чат">×</button></header>'+
+    '<p class="av-demo-badge">Тестовый чат. Сообщения остаются на этой странице. Не вводите личные данные.</p>'+
+    '<div role="log" aria-label="Диалог" aria-live="polite" class="av-log"><p>Здравствуйте! Чем можем помочь?</p></div>'+
+    '<form method="dialog"><textarea placeholder="Напишите сообщение…" aria-label="Сообщение" rows="2" maxlength="8000" required></textarea>'+
+    '<button type="submit" aria-label="Отправить в тестовом чате" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 2 23 12 2 22l2-8 12-2L4 10Z"/></svg></button></form></dialog>';
+  document.body.append(host);
+  const $=s=>host.querySelector(s);
+  const banner=$('.av-cookie'),settings=$('.av-config'),chat=$('.av-line'),launcher=$('.av-launch');
+  const footer=document.querySelector('.v81-footer-links');
+  const manage=document.createElement('button'),contact=document.createElement('button');
+  manage.type=contact.type='button';manage.className=contact.className='av-foot-button';
+  manage.textContent='Настройки cookie';contact.innerHTML=mark+'Чат';
+  manage.setAttribute('aria-haspopup','dialog');contact.setAttribute('aria-haspopup','dialog');
+  (footer||host).append(manage,contact);
+  const groups=[
+    ['essential','Необходимые','Работа сайта, безопасность форм и сохранение выбора. Всегда включены.'],
+    ['analytics','Аналитика','Статистика посещений и действий помогает улучшать страницы и сервисы.'],
+    ['functional','Функциональные','Дополнительные функции сайта. Демо-чат доступен при любом выборе.'],
+    ['marketing','Маркетинг','Оценка эффективности рекламы и подбор предложений.']
+  ];
+  const controls=groups.map(([key,title,detail],i)=>{
+    const row=document.createElement('label');
+    row.innerHTML='<span><strong>'+title+'</strong><span>'+detail+'</span></span><input type="checkbox" role="switch" aria-label="'+title+'">';
+    $('.av-prefs').append(row);
+    const check=row.querySelector('input');
+    check.disabled=!i;check.name=key;
+    return check;
+  });
+  const key='avangard.preview.preferences.v1';
+  let prefs;
+  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.essential===true)prefs=saved}catch{}
+  // The local simulator never loads a third-party widget or sends data.
+  launcher.hidden=false;
+  const dock = document.querySelector('.v81-mobile-destinations');
+  function placeLauncher(){
+    const {height} = launcher.getBoundingClientRect();
+    if (!height) return;
+    const width = document.documentElement.clientWidth;
+    const inset = parseFloat(getComputedStyle(launcher).right) || 14;
+    const offset = launcher.classList.contains('av-chat-rail') ? 14 : inset;
+    const bottom = dock?.getBoundingClientRect();
+    const panel = banner.getBoundingClientRect();
+    const clearance = Math.max(0, bottom?.height ? innerHeight-bottom.top : 0,
+      panel.height && panel.right > width-inset-height-10 ? innerHeight-panel.top : 0);
+    const floor = Math.ceil(clearance+inset);
+    const limit = innerHeight-floor;
+    const left = width-offset-height;
+    const top = Math.max(68, limit-height-Math.min(innerHeight*.29,220));
+    // Sample the right-hand strip. Gather real line boxes instead of treating
+    // an entire paragraph or full-width row as an obstacle.
+    const obstacles=[], visited=new Set();
+    const collect = r => {
+      if (r.width && r.height && r.right>left-4 && r.left<width-inset+4 &&
+          r.bottom>=top && r.top<=limit+4) obstacles.push([r.top-4,r.bottom+4]);
+    };
+    const text=document.createRange();
+    const controls='button,select,input,textarea,summary,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group';
+    for (let y=limit;y>=top;y-=12) {
+      for (let x=left+2;x<width-offset;x+=16) {
+        for (const hit of document.elementsFromPoint(x,y)) {
+          if (host.contains(hit) || visited.has(hit) || hit===document.documentElement || hit===document.body) continue;
+          visited.add(hit);
+          // An arrow may be a sibling of a stretched link, or ignore pointer events.
+          if (hit.matches('li,article,div,a')) {
+            for (const icon of hit.querySelectorAll(':scope > [aria-hidden="true"],:scope > .av-pictogram')) {
+              if (icon.childElementCount === 0 || icon.matches('svg')) collect(icon.getBoundingClientRect());
+            }
+          }
+          const control=hit.closest(controls);
+          if (control) collect(control.getBoundingClientRect());
+          else if (hit.matches('svg,img,video,canvas,[data-al-icon]')) collect(hit.getBoundingClientRect());
+          else if (hit.matches('a,li:has(a)') && hit.getBoundingClientRect().right>left &&
+              getComputedStyle(hit,'::after').content !== 'none') collect(hit.getBoundingClientRect());
+          else for (const node of hit.childNodes) {
+            if (node.nodeType!==3 || !node.textContent.trim()) continue;
+            text.selectNodeContents(node);
+            for (const rect of text.getClientRects()) collect(rect);
+          }
+        }
+      }
+    }
+    let edge=limit;
+    obstacles.sort((a,b)=>b[1]-a[1]);
+    for (const [start,end] of obstacles) if (end>edge-height && start<edge) edge=start;
+    // On a dense form or list use a continuous boundary above the navigation.
+    // No text or slider can disappear behind an isolated floating circle.
+    const rail=edge-height<top && width<=760 && limit>145;
+    launcher.classList.toggle('av-chat-rail',rail);
+    launcher.style.bottom = (rail ? Math.ceil(clearance) :
+      Math.ceil(innerHeight - (edge-height>=top ? edge : limit)))+'px';
+  }
+  const observer = new ResizeObserver(placeLauncher);
+  for(const node of [banner,dock,launcher]) if(node) observer.observe(node);
+  window.addEventListener('resize',placeLauncher);
+  let settled;
+  function afterScroll() {
+    clearTimeout(settled);
+    settled=setTimeout(placeLauncher,120);
+  }
+  window.addEventListener('scroll',afterScroll,{passive:true});
+  document.addEventListener('focusin',afterScroll);
+  document.addEventListener('input',afterScroll);
+  document.addEventListener('click',afterScroll);
+  window.addEventListener('load',afterScroll);
+  document.fonts.ready.then(afterScroll);
+  document.addEventListener('toggle',afterScroll,true);
+  document.addEventListener('close',afterScroll,true);
+  function reflect(){
+    banner.hidden=!!prefs;
+    placeLauncher();
+  }
+  // A second entry is offered only if the complete section menu fits.
+  const nav=document.querySelector('.lp81-jump');
+  const links=nav?.querySelector('ul');
+  if (links) {
+    const action=document.createElement('button');
+    action.type='button';
+    action.className='av-jump-chat';
+    action.innerHTML=mark+'Обсудить сделку';
+    action.setAttribute('aria-haspopup','dialog');
+    action.onclick=()=>openLine('',action);
+    nav.append(action);
+    const fit=()=>{
+      const gap=parseFloat(getComputedStyle(links).columnGap)||0;
+      const items=Array.from(links.children);
+      const used=items.reduce((n,el)=>n+el.offsetWidth,0)+gap*(items.length-1);
+      nav.classList.toggle('has-chat',innerWidth>840 && nav.clientWidth>=used+action.offsetWidth+24);
+    };
+    const sizes=new ResizeObserver(fit);
+    sizes.observe(nav);
+    sizes.observe(action);
+    document.fonts.ready.then(fit);
+    fit();
+  }
+  function configure(){
+    for(const el of controls) el.checked=el.disabled||prefs?.[el.name]===true;
+    settings.showModal();
+  }
+  function decide(mode){
+    prefs=Object.fromEntries(controls.map(i=>[i.name,i.disabled||mode==='all'||(mode==='save'&&i.checked)]));
+    try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}
+    if(settings.open) settings.close();
+    reflect();
+  }
+  reflect();
+  $('[data-config]').onclick=manage.onclick=configure;
+  for (const b of host.querySelectorAll('[data-mode]')) b.onclick=()=>decide(b.dataset.mode);
+  for (const dialog of [chat,settings]){
+    dialog.querySelector('.preview-x').onclick=()=>dialog.close();
+    dialog.addEventListener('click',e=>{
+      const r=dialog.getBoundingClientRect();
+      if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) dialog.close();
+    });
+  }
+  const input=$('textarea'),submit=$('[type=submit]'),log=$('.av-log');
+  let origin,initial='',field,thread;
+  const drafts=new WeakMap();
+  const sync=()=>submit.disabled=!input.value.trim();
+  function openLine(text='',trigger=launcher,topic='',source){
+    origin=trigger;
+    field=source;
+    if (!drafts.has(trigger)) drafts.set(trigger,new Map());
+    const threads=drafts.get(trigger);
+    if (!threads.has(topic)) threads.set(topic,{});
+    thread=threads.get(topic);
+    initial=text;
+    input.value=thread.initial===initial?thread.value:text;
+    thread.sent=false;
+    log.querySelectorAll('.av-outgoing,.av-outgoing + small').forEach(el=>el.remove());
+    if (thread.bubbles) log.append(...thread.bubbles);
+    sync();
+    chat.showModal();
+    input.focus({preventScroll:true});
+    log.scrollTop=log.scrollHeight;
+  }
+  launcher.onclick=()=>openLine();
+  contact.onclick=()=>openLine('',contact);
+  chat.addEventListener('close',()=>{
+    thread.bubbles=Array.from(log.querySelectorAll('.av-outgoing,.av-outgoing + small'));
+    thread.initial=initial;
+    thread.value=input.value;
+    if (field && field.value===initial && input.value!==initial && !thread.sent &&
+        (field.maxLength < 0 || input.value.length <= field.maxLength)) {
+      field.value=input.value;
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    if(origin?.isConnected)origin.focus({preventScroll:true});
+  });
+  input.addEventListener('input',sync);
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){
+      e.preventDefault();if(!submit.disabled)submit.click();
+    }
+  });
+  chat.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    if(!input.value.trim())return;
+    const bubble=document.createElement('p'),receipt=document.createElement('small');
+    bubble.className='av-outgoing';bubble.textContent=input.value.trim();
+    receipt.textContent='Демо · оператору не отправлено';
+    thread.sent=true;
+    log.append(bubble,receipt);
+    input.value='';sync();input.focus({preventScroll:true});log.scrollTop=log.scrollHeight;
+  };
+  window.av81PreviewChat={open:openLine};
+  function expose(){
+    document.querySelectorAll('[data-open-line],[data-deal-chat]').forEach(b=>{
+      b.hidden=false;b.setAttribute('aria-haspopup','dialog');
+      if(b.hasAttribute('data-open-line'))b.textContent='Обсудить в чате';
+    });
+  }
+  document.addEventListener('DOMContentLoaded',expose);
+  expose();
+})();
