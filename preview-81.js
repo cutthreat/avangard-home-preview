@@ -71,7 +71,9 @@
           r.bottom>=top && r.top<=limit+4) obstacles.push([r.top-4,r.bottom+4]);
     };
     const text=document.createRange();
-    const controls='button,select,input,textarea,summary,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group';
+    // These rows are clickable over their full area, including the space by the arrow.
+    const controls='button,select,input,textarea,summary,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group,'+
+      '.v81-asset-link,.v81-home-audience a,.v81-task-routes > li,.lp81-choice:has(a),.sd81-categories > li,.sd81-dealers > li';
     for (let y=limit;y>=top;y-=12) {
       for (let x=left+2;x<width-offset;x+=16) {
         for (const hit of document.elementsFromPoint(x,y)) {
@@ -172,7 +174,15 @@
   const input=$('textarea'),submit=$('[type=submit]'),log=$('.av-log');
   let origin,initial='',field,thread;
   const drafts=new WeakMap();
-  const sync=()=>submit.disabled=!input.value.trim();
+  const remaining=document.createElement('span');
+  remaining.id='av-line-limit';
+  chat.querySelector('.av-demo-badge').append(remaining);
+  input.setAttribute('aria-describedby',remaining.id);
+  const sync=()=>{
+    submit.disabled=!input.value.trim();
+    const left=input.maxLength-input.value.length;
+    remaining.textContent=left<=input.maxLength/5?' Осталось символов — '+left+'.':'';
+  };
   function openLine(text='',trigger=launcher,topic='',source){
     origin=trigger;
     field=source;
@@ -181,6 +191,7 @@
     if (!threads.has(topic)) threads.set(topic,{});
     thread=threads.get(topic);
     initial=text;
+    input.maxLength=field?.maxLength>0?Math.min(8000,field.maxLength):8000;
     input.value=thread.initial===initial?thread.value:text;
     thread.sent=false;
     log.querySelectorAll('.av-outgoing,.av-outgoing + small').forEach(el=>el.remove());
@@ -199,6 +210,7 @@
     if (field && field.value===initial && input.value!==initial && !thread.sent &&
         (field.maxLength < 0 || input.value.length <= field.maxLength)) {
       field.value=input.value;
+      thread.initial=input.value;
       field.dispatchEvent(new Event('input',{bubbles:true}));
     }
     if(origin?.isConnected)origin.focus({preventScroll:true});

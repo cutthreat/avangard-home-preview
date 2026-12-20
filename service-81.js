@@ -4,11 +4,26 @@
     const numbers = new URLSearchParams(location.search).getAll('issue');
     const currencies = JSON.parse(bondTrade.dataset.tradeBonds);
     const number = numbers[0];
-    if (numbers.length === 1 && Object.hasOwn(currencies,number)) {
+    if (numbers.length === 1 && /^[1-9]\d*$/.test(number) && Object.hasOwn(currencies,number)) {
       const subject = 'Облигации № ' + number + ' · ' + currencies[number];
       const label = document.createElement('p');
       label.textContent = subject;
       bondTrade.append(label);
+      // Carry only the validated issue to our guide, its breadcrumb and the register.
+      const guide = document.querySelector('[data-bond-route="guide"]')?.href;
+      for (const link of document.querySelectorAll('main a[data-bond-route], main .v81-crumbs a[href]')) {
+        if (!link.dataset.bondRoute && link.href !== guide) continue;
+        const url = new URL(link.href);
+        if (url.protocol !== location.protocol || url.origin !== location.origin) continue;
+        url.searchParams.set('issue', number);
+        link.href = url.href;
+        if (link.dataset.bondRoute === 'list') link.textContent = 'Выпуск № ' + number + ' в реестре';
+      }
+      if (document.querySelector('[data-bond-route="broker"]')) {
+        const prep = document.querySelector('.sv81-trade-prep');
+        prep.querySelector('h2').textContent = 'Перед сделкой';
+        prep.querySelector('p').textContent = 'Сверьте срок погашения, валюту и порядок выплат в документах выпуска. Уточните текущую цену и доступное количество облигаций.';
+      }
       for (const action of document.querySelectorAll('[data-ask-topic="bondtrade"]')) {
         action.dataset.askSubject = subject + ' · Наличие и цена';
         action.dataset.askHint = 'Укажите количество бумаг и что вас интересует — покупка или продажа.';
@@ -427,6 +442,7 @@
     const config = JSON.parse((tireCalculator || tireRequest).dataset.tiresConfig);
     const amounts = new Intl.NumberFormat('ru-BY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     const keys = ['price', 'term', 'advance', 'months'];
+    let unavailableAdvance = '';
     const priceValue = value => {
       const amount = (value || '').replace(/\s/g, '').replace(',', '.');
       const cents = Math.round(Number(amount) * 100);
@@ -464,7 +480,9 @@
 
     function setParameters(url, params) {
       for (const key of keys) {
-        if (params[key]) url.searchParams.set(key, params[key]);
+        // Preserve an unanswered choice on edits, Back and return from conditions.
+        if (key === 'advance') url.searchParams.set(key, params.advance || unavailableAdvance);
+        else if (params[key]) url.searchParams.set(key, params[key]);
         else url.searchParams.delete(key);
       }
       return url;
@@ -502,9 +520,12 @@
         form.elements.months.disabled = !individual;
         form.elements.price.setAttribute('aria-invalid', String(invalidPrice));
         form.elements.months.setAttribute('aria-invalid', String(Boolean(invalidTerm)));
+        form.elements.advance.setAttribute('aria-invalid', String(params.advance === ''));
+        if (params.advance !== '') unavailableAdvance = '';
         error.textContent = invalidPrice ? 'Введите стоимость больше нуля. Можно указать копейки.'
           : invalidTerm ? 'Укажите срок целым числом месяцев больше нуля.'
           : !params.term ? 'Выберите срок из списка.'
+          : unavailableAdvance ? `В расчёте шин нет аванса ${unavailableAdvance}%. Выберите другой аванс.`
           : params.advance === '' ? 'Выберите аванс из списка.'
           : !individual && hasPrice && !result ? 'Сумма слишком велика для точного расчёта.' : '';
         resultHeading.textContent = individual ? 'Запрос на другой срок' : 'Ежемесячный платёж';
@@ -522,6 +543,8 @@
       function readTires() {
         const saved = new URLSearchParams(location.search);
         const params = draft(Object.fromEntries(saved));
+        const requested = saved.get('advance') || '';
+        unavailableAdvance = params.advance === '' && /^\d{1,2}$/.test(requested) ? requested : '';
         form.elements.price.value = params.price ? amounts.format(Number(params.price)) : saved.get('price') || '';
         form.elements.term.value = saved.has('term') ? params.term : String(config.months[0]);
         form.elements.advance.value = saved.has('advance') ? params.advance : '0';

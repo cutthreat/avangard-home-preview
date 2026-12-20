@@ -865,7 +865,7 @@
     border: 0; border-top: var(--av-rule); border-radius: 0; overflow: visible;
   }
   .lp81--business.lp81--transport .lp81-options .lp81-choice .v81-media {
-    min-height: 0; height: 50px; aspect-ratio: auto; border-radius: 6px;
+    width: 100%; min-height: 0; height: 50px; aspect-ratio: auto; border-radius: 6px;
   }
   .lp81--business.lp81--transport .lp81-options .lp81-choice .lp81-choice-copy { padding: 0; gap: 2px 5px; }
   .lp81--business.lp81--transport .lp81-options .lp81-choice p { grid-column: 1 / -1; margin: 0; font-size: .8125rem; }

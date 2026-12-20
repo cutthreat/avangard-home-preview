@@ -232,7 +232,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   }
 
   function residualLimit() {
-    if (!editableResidual || ['housing','tires'].includes(subjectSelect?.value)) return 1;
+    // The separate tyre calculator sets its own buyout. Keep the car quote intact.
+    if (!editableResidual || subjectSelect?.value === 'housing' ||
+        (subjectSelect?.value === 'tires' && !separateTyres())) return 1;
     // Keep principal positive even when the advance is 76–80%.
     return Math.min(24,99-(state.advance || 0));
   }
@@ -584,9 +586,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const tyrePanel = root.querySelector('.calc81-tyres');
   const tyreLink = tyrePanel?.querySelector('a');
   const tyrePage = tyreLink?.getAttribute('href');
+  function separateTyres() {
+    return !!tyrePanel && subjectSelect.value === 'tires' && state.client === 'physical';
+  }
   function useTyreCalculator() {
     if (!tyrePanel) return false;
-    const separate = subjectSelect.value === 'tires' && state.client === 'physical';
+    const separate = separateTyres();
     root.toggleAttribute('data-tyre-program', separate);
     tyrePanel.hidden = !separate;
     if (!separate) return false;
@@ -594,7 +599,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     if (state.currency === 'BYN' && state.price > 0 && objectPriceOrigin !== 'example') {
       params.set('price', state.price);
       params.set('term', state.term);
-      if ([0,10,20,30,40].includes(state.advance)) params.set('advance', state.advance);
+      // The destination owns the allowed percentages. Missing means a new 0% quote.
+      params.set('advance', state.advance);
     }
     tyreLink.setAttribute('href', tyrePage + (params.size ? '?' + params : ''));
     return true;
@@ -1216,7 +1222,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-controls', drawer.id);
     trigger.addEventListener('click', event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || session) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (session && !drawer.open) releaseDrawer(false);
+      if (session) return;
       const entry = calculatorFor(trigger);
       if (!entry) return;
       const {calculator, application} = entry;
@@ -1272,16 +1280,18 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   drawer.addEventListener('cancel', event => {
     if (event.target === drawer && session?.application.returnToCalculation()) event.preventDefault();
   });
-  drawer.addEventListener('close', () => {
-    if (!session) return;
+  function releaseDrawer(restoreFocus) {
+    if (!session || drawer.open) return;
     const {trigger, calculator, application, placeholder, x, y} = session;
     if (calculator.classList.contains('calc81')) application.close();
     calculator.remove();
     if (placeholder) placeholder.replaceWith(inlineCalculator);
     session = undefined;
+    if (!restoreFocus) return;
     const closedMenu = trigger.closest('.site-disclosure:not([open])');
     const focusTarget = closedMenu ? closedMenu.querySelector('summary') : trigger;
     focusTarget.focus({preventScroll: true});
     window.scrollTo({left: x, top: y, behavior: 'instant'});
-  });
+  }
+  drawer.addEventListener('close', () => releaseDrawer(true));
 })();
