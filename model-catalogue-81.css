@@ -22,7 +22,8 @@
 .mc-page a:hover {text-decoration-thickness:2px}
 .mc-hero {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(16px,4vw,64px)}
 .mc-hero img {width:100%;aspect-ratio:16/9;object-fit:contain;background:#fafaf8;border-radius:14px}
-.mc-hero .v81-actions {margin-top:24px;scroll-margin-top:84px}
+.mc-hero .v81-actions {margin-top:24px}
+.mc-hero :is(.mc-model-audience,.v81-actions) {scroll-margin-top:84px}
 .mc-facts {display:grid;grid-template-columns:repeat(4,1fr);padding:18px;background:#f6f6f3;border-radius:12px;gap:16px}
 .mc-facts dt {font-size:.88rem}
 .mc-facts dd {margin:5px 0 0;font-size:1.15rem;font-weight:650}
