@@ -328,7 +328,9 @@
       review.hidden = true;
       note.hidden = form.hidden = false;
       contact.classList.remove('lp81-has-example');
-      request.refresh();
+      // Removing a quote must invalidate the channel chooser just like selecting one.
+      if (restoreSubject) form.dispatchEvent(new Event('change', {bubbles: true}));
+      else request.refresh();
     }
     remove.addEventListener('click', () => {
       if (form.getAttribute('aria-busy') === 'true') return;
@@ -394,7 +396,7 @@
     let key = initial;
     let linked = Boolean(initial);
     const draftByItem = new Map();
-    const itemFields = [form.elements.offer, form.elements.objectDescription, form.elements.comment,
+    const itemFields = [form.elements.offer, form.elements.objectDescription,
       form.elements.compareCurrency, ...terms].filter(Boolean);
     const initialFields = itemFields.map(field => field.value);
     const permitted = () => {
@@ -414,15 +416,19 @@
     }
     function select(next, message = '') {
       if (key !== next) {
-        draftByItem.set(key, itemFields.map(field => field.value));
+        // initApplication creates the comment field after this picker is mounted.
+        const comment = form.elements.comment;
+        draftByItem.set(key, {values: itemFields.map(field => field.value), comment: comment?.value});
         const saved = draftByItem.get(next);
         const attached = Boolean(attachment?.files.length);
         if (attached) form.querySelector('[data-lp81-remove-file]')?.click();
+        if (comment) comment.value = saved?.comment ?? '';
         itemFields.forEach((field, index) => {
-          field.value = (saved || initialFields)[index];
+          field.value = (saved?.values || initialFields)[index];
           field.setCustomValidity('');
           if (field.tagName === 'SELECT') window.av81Choice?.(field);
           if (terms.includes(field)) validateTerm(field);
+          if (field === form.elements.offer) field.dispatchEvent(new Event('input', {bubbles: true}));
         });
         key = next;
         linked = Boolean(initial && next === initial);

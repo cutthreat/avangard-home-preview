@@ -190,11 +190,30 @@
 .v81 #leasing-fl-page :is(#catalog-section,#benefits-section,#steps-section>div:not(.v81-first-steps)) article {border-top:1px solid var(--line);padding-top:.9rem;margin:0}
 .v81 #leasing-fl-page :is(#catalog-section,#benefits-section,#steps-section>div:not(.v81-first-steps)) article h3 {font-size:1.14rem;line-height:1.25;margin:0 0 .55rem}
 .v81 #leasing-fl-page #steps-section>div:not(.v81-first-steps) article>div:first-child {font-weight:600;margin-bottom:.6rem;font-variant-numeric:tabular-nums}
+.v81 .v81-programme #leasing-fl-page #mechanism-section > div > div:has(> div > strong + span) {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:1.25rem 2rem;margin-block:1.25rem
+}
+.v81 .v81-programme #leasing-fl-page #mechanism-section div:has(> strong + span) {
+ display:grid;align-content:start;gap:.35rem;border-top:var(--av-rule);padding-top:.9rem
+}
+.v81 .v81-programme #leasing-fl-page #steps-section .v81-first-steps article > :is(h3,p) {margin:0}
+.v81 .v81-programme #leasing-fl-page #steps-section .v81-first-steps article > h3 {font-size:1.14rem;line-height:1.25}
 @media(min-width:761px) {
+ .v81 .v81-programme #leasing-fl-page .v81-first-steps > article {display:flex;flex-direction:column;gap:.65rem}
+ .v81 .v81-programme #leasing-fl-page .v81-first-step-actions {margin-top:auto;align-self:start}
+ @supports (grid-template-rows:subgrid) {
+  .v81 .v81-programme #leasing-fl-page .v81-first-steps > article {
+   display:grid;grid-row:span 4;grid-template-rows:subgrid;align-items:start
+  }
+  .v81 .v81-programme #leasing-fl-page .v81-first-step-actions {margin-top:0}
+ }
  .v81 main .v81-landing #programs-block article {display:flex;flex-direction:column}
  .v81 main .v81-landing #programs-block article>div:last-child {margin-top:auto;padding-top:1rem;border-top:1px solid #ddd}
 }
 @media(max-width:760px) {
+ .v81 .v81-programme #leasing-fl-page #steps-section .v81-first-steps article > h3 {
+  display:flex;align-items:center;min-height:34px;margin-bottom:.35rem
+ }
  .v81 #leasing-fl-page :is(.rd81-benefits,#benefits-section>div>div:has(>article),#steps-section>div:not(.v81-first-steps):has(>article),#catalog-section>div[id]>div:has(>article)) {
  grid-template-columns:1fr;gap:1rem
  }

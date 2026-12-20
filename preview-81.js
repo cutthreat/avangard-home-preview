@@ -7,9 +7,10 @@
   const host=document.createElement('div');
   host.className='av-preview';
   host.innerHTML='<section hidden class="av-cookie" aria-labelledby="av-cookie-title">'+
-    '<h2 id="av-cookie-title">Файлы cookie</h2>'+
+    '<h2 class="av-cookie-head" id="av-cookie-title"><button type="button" aria-expanded="false" aria-controls="av-cookie-body">Файлы куки</button></h2>'+
+    '<div id="av-cookie-body" hidden>'+
     '<p>Для работы сайта нужны технические cookie. Остальные помогают улучшать сайт и подбирать предложения. <a href="'+policy+'" target="_blank" rel="noopener">Политика cookie</a></p>'+
-    '<div class="av-decisions"><button type="button" data-mode="all">Разрешить все</button><button type="button" data-mode="basic">Только необходимые</button><button type="button" data-config>Настроить</button></div></section>'+
+    '<div class="av-decisions"><button type="button" data-mode="all">Разрешить все</button><button type="button" data-mode="basic">Только необходимые</button><button type="button" data-config aria-haspopup="dialog">Настроить</button></div></div></section>'+
     '<dialog class="av-config" aria-labelledby="av-config-title"><header><h2 id="av-config-title">Настройки файлов cookie</h2><button type="button" class="preview-x" aria-label="Закрыть">×</button></header>'+
     '<p>Необходимые cookie всегда включены. Остальные категории можно менять в любой момент.</p>'+
     '<div class="av-prefs"></div><p>В макете сохраняется только ваш выбор. Внешние сервисы отключены. <a href="'+policy+'" target="_blank" rel="noopener">Политика cookie</a></p>'+
@@ -57,8 +58,9 @@
     const offset = launcher.classList.contains('av-chat-rail') ? 14 : inset;
     const bottom = dock?.getBoundingClientRect();
     const panel = banner.getBoundingClientRect();
-    const clearance = Math.max(0, bottom?.height ? innerHeight-bottom.top : 0,
-      panel.height && panel.right > width-inset-height-10 ? innerHeight-panel.top : 0);
+    const dockHeight = bottom?.height ? innerHeight-bottom.top : 0;
+    const panelHeight = panel.height ? dockHeight+panel.height : 0;
+    const clearance = Math.max(0, dockHeight, panel.right > width-inset-height-10 ? panelHeight : 0);
     const floor = Math.ceil(clearance+inset);
     const limit = innerHeight-floor;
     const left = width-offset-height;
@@ -105,12 +107,20 @@
     // No text or slider can disappear behind an isolated floating circle.
     const rail=edge-height<top && width<=760 && limit>145;
     launcher.classList.toggle('av-chat-rail',rail);
-    launcher.style.bottom = (rail ? Math.ceil(clearance) :
+    launcher.style.bottom = (rail ? Math.ceil(Math.max(clearance,panelHeight)) + 4 :
       Math.ceil(innerHeight - (edge-height>=top ? edge : limit)))+'px';
   }
   const observer = new ResizeObserver(placeLauncher);
   for(const node of [banner,dock,launcher]) if(node) observer.observe(node);
   window.addEventListener('resize',placeLauncher);
+  function finishMotion(event){
+    if(event.target!==banner)return;
+    if(event.animationName==='av-cookie-enter')banner.classList.remove('is-entering');
+    if(event.animationName==='av-cookie-up')banner.classList.remove('is-rising');
+    placeLauncher();
+  }
+  banner.addEventListener('animationend',finishMotion);
+  banner.addEventListener('animationcancel',finishMotion);
   let settled;
   function afterScroll() {
     clearTimeout(settled);
@@ -124,9 +134,79 @@
   document.fonts.ready.then(afterScroll);
   document.addEventListener('toggle',afterScroll,true);
   document.addEventListener('close',afterScroll,true);
+  // Inactivity only changes the visibility of the handle. Only decide() records a choice.
+  const handle = $('.av-cookie-head button');
+  const body = $('#av-cookie-body');
+  const configButton = $('[data-config]');
+  let dimTimer, hideTimer, overHandle = false, configOrigin;
+  function pauseHandle(){
+    clearTimeout(dimTimer);
+    clearTimeout(hideTimer);
+    banner.classList.remove('is-idle');
+  }
+  function idleAllowed(){
+    return !banner.hidden && body.hidden && !document.hidden && !overHandle &&
+      !banner.contains(document.activeElement) && !settings.open;
+  }
+  function scheduleHandle(){
+    pauseHandle();
+    if(!idleAllowed())return;
+    dimTimer=setTimeout(()=>{
+      if(!idleAllowed())return;
+      banner.classList.add('is-idle');
+      hideTimer=setTimeout(()=>{
+        if(!idleAllowed())return;
+        banner.hidden=true;
+        placeLauncher();
+      },9000);
+    },3500);
+  }
+  function expandBanner(open){
+    banner.classList.remove('is-entering');
+    banner.classList.toggle('is-rising',open);
+    body.hidden=!open;
+    handle.setAttribute('aria-expanded',String(open));
+    banner.classList.toggle('is-expanded',open);
+    banner.scrollTop=0;
+    scheduleHandle();
+    placeLauncher();
+  }
+  handle.onclick=()=>expandBanner(body.hidden);
+  banner.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||body.hidden)return;
+    event.preventDefault();
+    handle.focus({preventScroll:true});
+    expandBanner(false);
+  });
+  banner.addEventListener('pointerenter',event=>{
+    if(event.pointerType!=='mouse')return;
+    overHandle=true;
+    pauseHandle();
+  });
+  banner.addEventListener('pointerleave',()=>{
+    overHandle=false;
+    scheduleHandle();
+  });
+  banner.addEventListener('focusin',pauseHandle);
+  banner.addEventListener('focusout',()=>queueMicrotask(scheduleHandle));
+  document.addEventListener('visibilitychange',scheduleHandle);
+  window.addEventListener('pagehide',pauseHandle);
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return;
+    // A choice may have been made on the next page before navigating back.
+    try {
+      const saved=JSON.parse(localStorage.getItem(key));
+      if(saved?.essential===true)prefs=saved;
+    }catch{}
+    if(prefs)banner.hidden=true;
+    overHandle=false;
+    scheduleHandle();
+    placeLauncher();
+  });
   function reflect(){
     banner.hidden=!!prefs;
-    placeLauncher();
+    expandBanner(false);
+    if(!prefs)banner.classList.add('is-entering');
   }
   // A second entry is offered only if the complete section menu fits.
   const nav=document.querySelector('.lp81-jump');
@@ -151,7 +231,14 @@
     document.fonts.ready.then(fit);
     fit();
   }
-  function configure(){
+  settings.addEventListener('close',()=>{
+    if(configOrigin?.getClientRects().length)configOrigin.focus({preventScroll:true});
+    configOrigin=null;
+    scheduleHandle();
+  });
+  function configure(event){
+    configOrigin=event.currentTarget;
+    pauseHandle();
     for(const el of controls) el.checked=el.disabled||prefs?.[el.name]===true;
     settings.showModal();
   }
@@ -162,13 +249,17 @@
     reflect();
   }
   reflect();
-  $('[data-config]').onclick=manage.onclick=configure;
+  configButton.onclick=manage.onclick=configure;
   for (const b of host.querySelectorAll('[data-mode]')) b.onclick=()=>decide(b.dataset.mode);
   for (const dialog of [chat,settings]){
-    dialog.querySelector('.preview-x').onclick=()=>dialog.close();
+    function dismiss(){
+      dialog.close();
+      if(dialog===chat) finishChat();
+    }
+    dialog.querySelector('.preview-x').onclick=dismiss;
     dialog.addEventListener('click',e=>{
       const r=dialog.getBoundingClientRect();
-      if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) dialog.close();
+      if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) dismiss();
     });
   }
   const input=$('textarea'),submit=$('[type=submit]'),log=$('.av-log');
@@ -184,6 +275,10 @@
     remaining.textContent=left<=input.maxLength/5?' Осталось символов — '+left+'.':'';
   };
   function openLine(text='',trigger=launcher,topic='',source){
+    // Native close events are queued. A fast reopen must read the previous
+    // draft before changing the trigger, topic or source field.
+    if(chat.open)return;
+    if(thread)finishChat();
     origin=trigger;
     field=source;
     if (!drafts.has(trigger)) drafts.set(trigger,new Map());
@@ -203,7 +298,8 @@
   }
   launcher.onclick=()=>openLine();
   contact.onclick=()=>openLine('',contact);
-  chat.addEventListener('close',()=>{
+  function finishChat(){
+    if(chat.open||!thread)return;
     thread.bubbles=Array.from(log.querySelectorAll('.av-outgoing,.av-outgoing + small'));
     thread.initial=initial;
     thread.value=input.value;
@@ -213,8 +309,10 @@
       thread.initial=input.value;
       field.dispatchEvent(new Event('input',{bubbles:true}));
     }
+    thread=null;
     if(origin?.isConnected)origin.focus({preventScroll:true});
-  });
+  }
+  chat.addEventListener('close',finishChat);
   input.addEventListener('input',sync);
   input.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){

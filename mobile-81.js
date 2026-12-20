@@ -54,6 +54,36 @@
     updateShortcut();
     window.addEventListener('hashchange', updateShortcut);
     window.addEventListener('pageshow', updateShortcut);
+
+    // Browser scroll anchoring can shift the restored page as fonts and cards settle.
+    // Keep this hint on the outgoing history entry only, never on a same-page shortcut.
+    shortcuts.addEventListener('click', event => {
+      const link = event.target.closest('a[href]');
+      if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey || link.target === '_blank' || link.hasAttribute('data-calculator-open') ||
+          link.origin !== location.origin || link.pathname === location.pathname) return;
+      const avShortcutReturn = {y: scrollY, width: innerWidth, url: location.href};
+      try { history.replaceState({...history.state, avShortcutReturn}, ''); } catch {}
+    });
+    window.addEventListener('pageshow', event => {
+      const hint = history.state?.avShortcutReturn;
+      if (!hint) return;
+      const {avShortcutReturn, ...state} = history.state;
+      try { history.replaceState(state, ''); } catch {}
+      if ((!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') ||
+          hint.url !== location.href || !Number.isFinite(hint.y) || hint.width !== innerWidth) return;
+      const guard = new AbortController();
+      const stop = () => guard.abort();
+      for (const type of ['pointerdown','touchstart','wheel','keydown','click','pagehide']) {
+        window.addEventListener(type, stop, {passive:true, capture:true, signal:guard.signal});
+      }
+      const restore = () => {
+        if (guard.signal.aborted || location.href !== hint.url || innerWidth !== hint.width || document.querySelector('dialog[open]')) return;
+        if (Math.abs(scrollY - hint.y) > 1) scrollTo({top:hint.y, behavior:'instant'});
+      };
+      document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(restore)));
+      setTimeout(() => { restore(); stop(); }, 240);
+    });
   }
 
   const documentPicker = document.querySelector('.v81-doc-picker');

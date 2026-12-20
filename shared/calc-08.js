@@ -128,7 +128,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const application = initApplication(root.querySelector('[data-application]'), selection => {
     const details = {
       'Программа': objectContext || subjectSelect ? subjects[program] : root.dataset.subject || subjects[program],
-      ...(objectContext ? {'Имущество': root.dataset.subject}
+      ...(objectContext && !subjectSelect ? {'Имущество': root.dataset.subject}
         : subjectSelect ? {'Имущество': catalogueSubject || subjectSelect.selectedOptions[0].textContent}
         : asset ? {'Имущество': asset.selectedOptions[0].textContent}
         : state.example ? {'Имущество': state.example.label} : {}),
@@ -251,6 +251,14 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   function syncInputs() {
     const limits = inputLimits();
     const choosingTarget = Boolean(targetDraft);
+    // A fixed buyout for housing or tyres must not erase a custom vehicle buyout.
+    if (editableResidual && limits.residual[1] === 1) {
+      state.priorResidual ??= state.residual;
+      state.residual = 1;
+    } else if (state.priorResidual !== undefined) {
+      state.residual = state.priorResidual;
+      state.priorResidual = undefined;
+    }
     const units = {price: state.currency, advance: '%', residual: '%', term: 'мес.'};
     for (const [name, field] of Object.entries(inputs)) {
       const [autoMin, max, step] = limits[name];
@@ -615,6 +623,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       if (!targetDraft) priceLocked = false;
     }
     syncInputs();
+    if (objectContext && subjectSelect) {
+      root.querySelector('[data-calc-object-name]').hidden = !catalogueSubject;
+    }
     if (useTyreCalculator()) {
       result = null;
       markExamples();
@@ -696,7 +707,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
 
   function setFields(price, advance, term) {
     confirmedTarget = undefined;
-    Object.assign(state, {price, advance, term, residual:1});
+    Object.assign(state, {price, advance, term, residual:1, priorResidual:undefined});
     render();
   }
 
@@ -773,7 +784,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   }
   asset?.addEventListener('change', render);
   subjectSelect?.addEventListener('change', () => {
-    catalogueSubject = undefined;
+    catalogueSubject = subjectSelect.value === root.dataset.subjectKind ? root.dataset.catalogueSubject : undefined;
     keepShownCalculation();
     priceLocked = false;
     confirmedTarget = undefined;
@@ -1054,7 +1065,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     const snapshot = {
       client: state.client, currency: state.currency, price: state.price,
       advance: state.advance, term: state.term,
-      asset: asset?.value, subject: subjectSelect?.value, residual:state.residual,
+      asset: asset?.value, subject: subjectSelect?.value, residual:state.residual, priorResidual:state.priorResidual,
       catalogue: !!catalogueSubject, example: state.example,
       mode: selectedResultMode(), compare: comparison?.hidden === false,
       priceOrigin: objectPriceOrigin, priceLocked, paymentLocked, confirmedTarget,
@@ -1082,6 +1093,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     state.advance = saved.advance;
     state.term = saved.term;
     state.residual = editableResidual && Number.isSafeInteger(saved.residual) ? saved.residual : 1;
+    state.priorResidual = editableResidual && Number.isSafeInteger(saved.priorResidual) ? saved.priorResidual : undefined;
     state.example = saved.example;
     selectClient();
     for (const option of root.querySelectorAll('input[name="client"],input[name="currency"]')) {

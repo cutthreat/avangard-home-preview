@@ -10,10 +10,55 @@ body.v81 .v81-footer .av-foot-button{color:inherit;background:transparent;gap:7p
 body.v81 .av-foot-button svg {width:19px;height:19px;color:#bf341e}
 body.v81 .av-foot-button:hover{text-decoration:underline;text-underline-offset:3px}
 .av-preview :is(.av-cookie,dialog){box-sizing:border-box;max-width:calc(100% - 24px);border-radius:22px;border:1px solid #dededa;color:var(--ink);background:white;box-shadow:0 12px 50px #181e2d24;overscroll-behavior:contain}
-body.v81 .av-preview .av-cookie{position:fixed;z-index:15;inset:auto auto var(--safe) 50%;transform:translateX(-50%);width:960px;display:grid;gap:10px 24px;padding:20px 24px;max-height:calc(88dvh - var(--safe));overflow:auto}
+/* A button attached to the bottom edge. Opening keeps navigation and chat available. */
+body.v81 .av-preview .av-cookie {
+  --edge:var(--v81-bottom-nav-space,0px);
+  position:fixed;z-index:15;inset:auto auto var(--edge) 50%;transform:translateX(-50%);
+  width:max-content;max-height:calc(100dvh - var(--edge) - 90px);overflow:auto;
+  border-radius:18px 18px 0 0;padding:0 0 max(0px,env(safe-area-inset-bottom) - var(--edge));
+  box-shadow:0 -4px 20px #18212d16;transition:opacity .22s ease;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+body.v81 .av-preview .av-cookie.is-expanded {width:600px}
+@media (prefers-reduced-motion:no-preference) {
+  body.v81 .av-preview .av-cookie.is-entering {animation:av-cookie-enter .22s ease-out}
+  body.v81 .av-preview .av-cookie.is-rising {animation:av-cookie-up .24s ease-out}
+}
+@keyframes av-cookie-up {
+  from {transform:translate(-50%,calc(100% - 46px));clip-path:inset(0 0 calc(100% - 46px))}
+  to {transform:translate(-50%,0);clip-path:inset(0)}
+}
+body.v81 .av-preview .av-cookie.is-idle:not(:focus-within) {opacity:.45}
+body.v81 .av-preview .av-cookie-head {position:sticky;top:0;background:white;margin:0;z-index:1;font-size:1rem}
+body.v81 .av-preview .av-cookie-head button {
+  font-size:inherit;font-weight:650;color:var(--ink);background:none;width:100%;gap:13px;
+  min-height:46px;padding:8px 20px;line-height:1.25;border-radius:16px 16px 0 0;
+}
+body.v81 .av-preview .av-cookie-head button::after {
+  content:"";width:8px;height:8px;flex:none;border-top:2px solid;border-left:2px solid;
+  transform:translateY(2px) rotate(45deg);
+}
+body.v81 .av-preview .av-cookie-head button[aria-expanded=true] {justify-content:space-between}
+body.v81 .av-preview .av-cookie-head button[aria-expanded=true]::after {transform:translateY(-2px) rotate(225deg)}
+body.v81 .av-preview .av-cookie-head button:hover {background:#faf9f5}
+body.v81 .av-preview .av-cookie-head button:focus-visible {outline-offset:-4px}
+.av-preview #av-cookie-body {padding:0 20px 16px}
+@keyframes av-cookie-enter {
+  from {clip-path:inset(100% 0 0);opacity:0}
+  to {clip-path:inset(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce) {
+  body.v81 .av-preview .av-cookie {transition:none}
+}
 .av-preview h2 {margin:0;font-size:1.18rem;letter-spacing:-.02em;font-weight:700;line-height:1.25}
 .av-preview p {font-size:.875rem;line-height:1.5;margin:0}
 .av-preview a {color:#a7331e;text-underline-offset:3px;text-decoration:underline}
+.av-preview .av-cookie p {margin:0 0 12px}
+body.v81 .av-preview .av-cookie .av-decisions [data-config] {
+  color:var(--ink);text-decoration:underline;text-underline-offset:3px;
+  border-color:transparent;background:none;
+}
+.av-preview .av-cookie p a {display:inline-block}
 .av-preview .av-decisions {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 body.v81 .av-preview .av-decisions button {border:1px solid #dfcabc;background:white;color:#8b321e;border-radius:12px;font-size:.86rem;font-weight:650;padding:9px 14px;line-height:1.3}
 body.v81 .av-preview .av-decisions [data-mode=all] {color:#fff;background:var(--red);border-color:var(--red)}
@@ -50,7 +95,8 @@ body.v81 .av-line form textarea {min-width:0;flex:1 1 0;resize:none;padding:10px
 body.v81 .av-line form button {width:44px;color:white;border-radius:50%;background:#c84c15}
 body.v81 .av-line form button:disabled {background:#84878a;cursor:default}
 @media(max-width:840px){
- body.v81 .av-preview .av-cookie {gap:9px;padding:15px 16px;border-radius:16px}
+ .av-preview #av-cookie-body {padding:0 14px 10px}
+ body.v81 .av-preview .av-cookie-head button[aria-expanded=true] {padding-inline:14px}
  .av-preview .av-cookie p{font-size:.81rem}
  .av-preview .av-decisions {gap:6px}
  body.v81 .av-preview .av-decisions button {flex:1 1 auto;font-size:.8rem;padding:8px}
@@ -59,9 +105,10 @@ body.v81 .av-line form button:disabled {background:#84878a;cursor:default}
  body.v81 .av-preview .av-launch {width:46px;height:46px;right:14px;bottom:calc(var(--safe) + 5px)}
 }
 @media(max-width:540px){
- body.v81 .av-cookie .av-decisions {display:grid;grid-template-columns:1fr 1fr}
+ body.v81 .av-cookie .av-decisions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  body.v81 .av-preview .av-cookie .av-decisions button {height:100%;padding-inline:4px}
- body.v81 .av-cookie .av-decisions [data-config] {grid-column:1/-1;border:0;text-decoration:underline;text-underline-offset:3px}
+ body.v81 .av-preview .av-cookie .av-decisions [data-config] {grid-column:1/-1}
+ .av-preview .av-cookie p {line-height:1.4}
 }
 @media print {.av-preview,.v81 .av-foot-button{display:none!important}}
 @media(max-width:480px){
@@ -79,7 +126,6 @@ body.v81 .av-line form button:disabled {background:#84878a;cursor:default}
  body.v81 .av-preview .av-prefs label {display:flex;flex-direction:column;align-items:flex-start}
 }
 body.v81 .av-preview .av-launch {z-index:16;right:24px;scroll-margin:80px}
-body.v81 .av-preview .av-cookie {max-height:calc(100dvh - var(--safe) - 110px)}
 body.v81:has(.av-launch) .v81-footer {padding-block-end:calc(var(--v81-bottom-nav-space,0px) + 82px)}
 body.v81:has(.av-launch) :is(a,button,input,textarea,summary,select) {scroll-margin-bottom:calc(var(--v81-bottom-nav-space,0px) + 86px)}
 body.v81 .lp81-jump .av-jump-chat {display:none}
@@ -106,7 +152,7 @@ body.v81 .lp81-jump .av-jump-chat {display:none}
 @media(max-width:760px) {
   body.v81 .av-preview .av-launch.av-chat-rail {
     width:100%; right:0; justify-content:flex-end; gap:8px; border-radius:0;
-    color:#952e1d; background:white; padding-inline:16px; box-shadow:0 -1px 0 #e2e2df;
+    color:#952e1d; background:white; padding-inline:16px; box-shadow:0 -1px 0 #e2e2df,0 4px 0 white;
     font-size:14px; font-weight:600;
   }
   body.v81 .av-preview .av-launch.av-chat-rail::before {content:'Открыть чат'}

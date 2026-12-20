@@ -533,7 +533,9 @@
 .tk81-flow:not([hidden]) + .tk81-flow:not([hidden]) { margin-top:1rem; }
 .v81 .sv81-token-trade .tk81-current { display:none; }
 .v81 .sv81:has(.sv81-token-trade) .sv81-head { padding-bottom:.35rem; }
-.v81 .sv81-token-trade .tk81-closed { border-left:3px solid #ffc400; padding-left:1rem; }
+.v81 .sv81-token-trade .tk81-nav[hidden] { display:none; }
+.v81 .sv81-token-trade .tk81-check .button-primary { margin-top:1rem; }
+.v81 .sv81-token-trade :is(.tk81-check,.tk81-closed) { border-left:3px solid #ffc400; padding-left:1rem; }
 .v81 #token-selection { padding:clamp(1.1rem,2.5vw,2rem); border-radius:16px; background:#f6f6f5; }
 #token-selection label { display:block; font-size:1.125rem; font-weight:600; }
 .v81 #token-selection select { display:block; width:100%; min-height:48px; margin:.7rem 0 1rem; padding:.5rem .75rem; border:1px solid #8c8c8a; border-radius:8px; font:inherit; font-size:1rem; color:inherit; background:white; }

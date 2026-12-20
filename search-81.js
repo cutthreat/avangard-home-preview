@@ -262,9 +262,13 @@
     const terms = searchTerms(query);
     const requestIntent = intentKey(terms);
     const symbol = tokenize(query).join(' ').match(/\bavangard (?:usd|eur|byn|rub) \d+\b/)?.[0];
-    const issueNumber = terms.find(term => /^(?:ico)?\d+$/.test(term))?.replace(/^ico/, '');
+    const numbers = terms.filter(term => /^(?:ico)?\d+$/.test(term));
+    const issueNumber = numbers.length === 1 && numbers[0].replace(/^ico/, '');
+    const currency = terms.find(term => /^(?:usd|eur|byn|rub)$/.test(term));
+    const trade = terms.find(term => /^(?:купить|продать|покупк[аиуе]|продаж[аиуе])$/.test(term));
     const issueLookup = issueNumber && terms.every(term =>
-      /^(?:\d+|ico\d*|выпуск[а-я]*|облигац[а-я]*|токен[а-я]*|номер|программ[а-я]*|й|го)$/.test(term)
+      term === currency || term === trade || (symbol && term === 'avangard') ||
+      /^(?:\d+|ico\d*|выпуск[а-я]*|облигац[а-я]*|токен[а-я]*|погаш[ае][а-я]*|выплат[а-я]*|купоны?|выкуп[а-я]*|доход|ставка|номер|программ[а-я]*|й|го)$/.test(term)
     );
     const incomplete = editing && query && (!terms.length || (terms.length === 1 &&
       terms[0].length < 3 && !/\d/.test(query)));
@@ -292,6 +296,7 @@
       .map(item => {
         const slot = item.issueNumber;
         const exactIssue = issueLookup && slot === issueNumber &&
+          (!currency || item.issueCurrency?.toLowerCase() === currency) &&
           !terms.some(word => /^(ico|токен)/.test(word) && !item.url.includes('/tokens/')) &&
           !terms.some(word => /^облигац/.test(word) && !item.url.includes('/bonds/'));
         if (issueLookup && slot && !exactIssue) return {item, score:0, direct:false};
@@ -301,6 +306,18 @@
       .filter(match => match.direct || match.score)
       .sort((a, b) => Number(b.direct) - Number(a.direct)
         || b.score - a.score || Number(b.item.url.startsWith('/')) - Number(a.item.url.startsWith('/')));
+    const hit = issueLookup && trade
+      ? matches.find(m => m.direct && m.item.issueNumber === issueNumber)
+      : null;
+    if (hit?.item.tradeGuide) {
+      const url = hit.item.tradeGuide;
+      const guide = entries().find(item => item.url === url);
+      if (guide) {
+        const sell = /^прод/.test(trade) && url.includes('/buyselltokens/');
+        matches = matches.filter(m => m.item !== guide);
+        matches.splice(1, 0, {item: {...guide, issues:[issueNumber], url: url + (sell ? '#sell-token' : '')}, direct:true});
+      }
+    }
     contextChoices = new Set(matches.filter(match => match.direct && match.item.context).map(match => match.item.context)).size > 1;
     results.replaceChildren();
     shown = 0;

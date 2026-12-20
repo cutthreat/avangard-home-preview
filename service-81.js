@@ -158,13 +158,16 @@
         else el.removeAttribute('aria-current');
       });
       const closed = selected && selected.dataset.state === 'closed';
+      const pending = selected && selected.dataset.state === 'check';
+      tokenTrade.querySelector('.tk81-nav').hidden = !!(closed || pending);
+      tokenTrade.querySelector('.tk81-check').hidden = !pending;
       const current = tokenTrade.querySelector('.tk81-current');
       current.hidden = !selected;
       current.textContent = selected ? picker.selectedOptions[0].textContent + ' · Изменить' : '';
       tokenTrade.querySelector('.tk81-closed').hidden = !closed;
-      panels.forEach(el => el.hidden = !!closed || el.id !== route.dataset.flow);
+      panels.forEach(el => el.hidden = !!(closed || pending) || el.id !== route.dataset.flow);
       const topic = selected ? picker.selectedOptions[0].textContent : 'Токены';
-      const action = closed ? 'Вопрос о выплатах' : panels.find(el => !el.hidden).querySelector('h2').textContent;
+      const action = pending ? 'Уточнить статус выпуска' : closed ? 'Вопрос о выплатах' : panels.find(el => !el.hidden).querySelector('h2').textContent;
       tokenTrade.querySelectorAll('[data-invest-ask]').forEach(el => {
         el.dataset.investAsk = topic + ' · ' + action;
         el.setAttribute('aria-label',el.textContent+' · '+el.dataset.investAsk);

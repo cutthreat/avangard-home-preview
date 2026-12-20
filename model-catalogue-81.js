@@ -113,9 +113,17 @@
   filters.className = 'drive-filter';
   filters.setAttribute('role','group');
   filters.setAttribute('aria-label','Тип двигателя');
-  const fits = (row,type) => type === 'all' || (type === 'ev' ? /электромобиль/i : /гибрид/i).test(row.textContent);
-  if (selected && grid.contains(selected) && !fits(selected.closest('li'),drive)) drive = 'all';
-  if (rows.some(row=>fits(row,'ev')) && rows.some(row=>fits(row,'hybrid'))) {
+  // A single model may have both an electric and a hybrid version.
+  const versions = new Map(rows.map(row => {
+    const common = row.dataset.name + ' ' + row.querySelector('p').textContent;
+    return [row, Array.from(row.querySelectorAll('a[data-engine]'), link => ({
+      link, text: normal(common + ' ' + link.textContent)
+    }))];
+  }));
+  const selectedRow = selected && grid.contains(selected) ? selected.closest('li') : null;
+  if (selectedRow && drive !== 'all' && !versions.get(selectedRow).some(({link}) =>
+    (selected === selectedRow || selected === link) && link.dataset.engine === drive)) drive = 'all';
+  if (grid.querySelector('[data-engine="ev"]') && grid.querySelector('[data-engine="hybrid"]')) {
     for (const [key,text] of Object.entries(drives)) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -132,9 +140,22 @@
     else current.searchParams.set('drive',drive);
     const value = query.value.trim();
     const terms = normal(value).split(/\s+/);
+    // A separate series letter in “Song L” must not match the middle of “Plus”.
+    const matchesQuery = text => terms.every(term =>
+      terms.length > 1 && /^[a-z]$/.test(term)
+        ? text.startsWith(term) || text.includes(' ' + term)
+        : text.includes(term));
     rows.sort((a,b) => collator.compare(a.dataset.name, b.dataset.name) * (sort.value === 'desc' ? -1 : 1));
-    const matches = rows.filter(row => fits(row,drive) && terms.every(term => normal(row.textContent).includes(term)));
-    const selectedIndex = matches.indexOf(selected?.closest('li'));
+    const matches = rows.filter(row => {
+      const options = versions.get(row);
+      for (const {link,text} of options) {
+        link.hidden = (drive !== 'all' && link.dataset.engine !== drive) ||
+          !matchesQuery(text);
+      }
+      return options.some(({link}) => !link.hidden);
+    });
+    const selectedIndex = selectedRow && !selected.hidden ? matches.indexOf(selectedRow) : -1;
+    if (selectedRow && selectedIndex < 0) current.hash = '';
     const canExpand = !value && matches.length > previewCount;
     const showAll = expanded || selectedIndex >= previewCount;
     const shown = canExpand && !showAll ? matches.slice(0, previewCount) : matches;
@@ -171,7 +192,7 @@
   empty.querySelector('button').addEventListener('click', () => {query.value = ''; drive = 'all'; expanded = false; render(); query.focus();});
   document.querySelector('.mc-controls').hidden = false;
   render();
-  if (selected && grid.contains(selected) && !selected.closest('[hidden]')) {
+  if (selectedRow && !selected.closest('[hidden]')) {
     selected.focus({preventScroll: true});
     selected.scrollIntoView({block: 'center', behavior: 'instant'});
   }

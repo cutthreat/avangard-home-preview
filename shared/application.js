@@ -70,11 +70,37 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     channel.hidden = false;
   }
 
+  // A calculator can be reopened for another asset. Keep notes in this form only.
+  const quotes = new Map();
+  let quoteKey;
+  form.addEventListener('reset', () => {
+    quotes.clear();
+    quoteKey = undefined;
+  });
+  function selectQuote(details) {
+    const next = JSON.stringify([details['Клиент'], details['Имущество']]);
+    if (quoteKey === next) return;
+    const {offer, comment} = form.elements;
+    if (quoteKey !== undefined) {
+      quotes.set(quoteKey, {offer: offer.value, comment: comment.value});
+      const saved = quotes.get(next);
+      offer.value = saved?.offer ?? '';
+      comment.value = saved?.comment ?? '';
+      if (attachment?.files.length) {
+        attachment.value = '';
+        attachment.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      offer.dispatchEvent(new Event('change', {bubbles:true}));
+    }
+    quoteKey = next;
+  }
+
   function refresh() {
     if (form.hidden) return;
     const selection = mode?.value || 'annuity';
     const details = calculateSnapshot(selection);
     if (renderReview && details) {
+      selectQuote(details);
       renderReview(form, selection, details);
     } else if (brief && summary) {
       brief.textContent = details ? [details['Имущество'] || details['Программа'], details['Стоимость'],

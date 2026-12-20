@@ -188,6 +188,13 @@ function setupIssueDirectory(shelf) {
       (!currency.value || d.currency === currency.value) && (!state.value || d.state === state.value) &&
       d.issueNumber.includes(query));
     const exact = found.find(r => r.dataset.issueNumber === query);
+    const purchase = document.querySelector('.iv-actions a[href*="/buysell"]');
+    if (purchase) {
+      const url = new URL(purchase.href);
+      if (exact?.dataset.state === 'open') url.searchParams.set('issue', query);
+      else url.searchParams.delete('issue');
+      purchase.href = url.href;
+    }
     if (exact) found.unshift(...found.splice(found.indexOf(exact),1));
     const example = document.querySelector('.iv-actions a[href="#income-calculator"]');
     const sample = kind === 'bonds' ? '62' : '813';
@@ -306,12 +313,7 @@ function setupIssueDirectory(shelf) {
   });
   const apply = () => { page = 1; draw(); };
   currency.onchange = state.onchange = apply;
-  filter.oninput = () => {
-    const number = filter.value.trim().replace(/^(?:ICO|выпуск)?\s*№?\s*/i,'');
-    const match = rows.find(r => r.dataset.kind === kind && r.dataset.issueNumber === number);
-    if (match && state.value !== match.dataset.state) state.value = '';
-    apply();
-  };
+  filter.oninput = apply;
   clear.onclick = find('[data-iv-reset]').onclick = () => {
     currency.value = state.value = filter.value = '';
     apply();
