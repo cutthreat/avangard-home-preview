@@ -585,10 +585,8 @@ body.v81 #main .news-publication .news-prose .news-illustration > div:has(img) {
 }
 .v81 #main .news-search-field .news-clear:hover {background:#19191909}
 .v81 #main .news-archive h2 {font-size:1.25rem;margin:30px 0 12px}
-.v81 #main .news-row-old a[data-archive-external] {display:grid;grid-template-columns:18px minmax(0,1fr);align-items:baseline;gap:10px}
-.v81 #main [data-archive-external]::before {
-  content:"";width:16px;height:16px;background:var(--brand-red,#bf3824);mask:url(assets/al81/web/external-link.svg) center/contain no-repeat;align-self:start;margin-top:.2em
-}
+/* The archive heading names the destination once for the entire list. */
+.v81 #main .news-row-old a[data-archive-external] { display:block; min-width:0; overflow-wrap:anywhere }
 .v81 #main .news-digest-offer,.v81 #main .news-offer-result .news-actions a {
   display:inline-flex;align-items:center;gap:10px;text-underline-offset:.22em;min-height:46px;font-size:.9375rem;font-weight:550
 }

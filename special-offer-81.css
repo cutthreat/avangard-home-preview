@@ -74,19 +74,11 @@
 .v81 .so-directory-list h3 { margin: 0; font-size: clamp(1rem, 1.6vw, 1.25rem); }
 .v81 .so-directory-list p { margin: 0; font-size: .9375rem; }
 .v81 .so-audience { color: var(--muted); font-size: .8125rem; }
-.v81 .so-directory-list a.text-link, .v81 .so-package a {
+.v81 .so-directory-list a.text-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.v81 .so-directory .so-package {
-  padding: 18px clamp(16px, 2.5vw, 28px);
-  margin-block-start: 22px;
-  background: var(--canvas);
-  border-radius: 12px;
-}
-.v81 .so-directory .so-package h2 { margin: 0 0 6px; font-size: clamp(1.25rem, 2vw, 1.55rem); }
-.v81 .so-directory .so-package p { max-width: 64ch; margin: 0; }
 .v81 .so-directory .so-programme-archive { margin-block-start: 24px; }
 @media (max-width: 760px) {
   .v81 .so-directory-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 12px 6px; }
@@ -104,3 +96,24 @@
   .v81 .so-directory-list li:hover .text-link { color: var(--v81-action-ink); text-decoration-thickness: 2px; }
 }
 .v81 .so-directory-list li:active { background-color: var(--canvas); }
+
+/* The programme answers the card's promise before asking for contact details. */
+.v81 .fleet-page .so-hero img {display:block;aspect-ratio:2/1;max-height:none}
+.v81 .fleet-page :is(#package,#contact) {scroll-margin-top:clamp(100px,16vh,170px)}
+.v81 .fleet-page :is(.fleet-options,.fleet-end) h3 {margin:0;font-size:1.2rem;line-height:1.3}
+.v81 .fleet-page :is(.fleet-options,.fleet-end) p {margin:8px 0 0;max-width:78ch;line-height:1.55}
+.v81 .fleet-page .fleet-options {background:var(--canvas,#f6f6f4);padding:clamp(16px,2.2vw,32px);border-radius:16px;margin-top:16px}
+.v81 .fleet-page .fleet-end {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:0;max-width:none}
+.v81 .fleet-page .fleet-end li {border-top:var(--av-rule);padding-top:16px}
+@media(max-width:740px){
+  .v81 .fleet-page .fleet-end {grid-template-columns:1fr;gap:14px}
+  .v81 .fleet-page .so-hero .v81-actions {gap:6px 16px}
+}
+
+.v81 .fleet-page .so-hero h1 span {display:inline-block;max-width:100%;font:inherit;color:inherit}
+.v81 .fleet-page .so-section > h2 {margin-block-end:20px}
+.v81 .fleet-page .so-hero h1 {margin-block-end:16px}
+@media (max-width:380px) {
+  .v81 .fleet-page .so-hero .v81-actions {display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch}
+  .v81 .fleet-page .so-hero .v81-actions a {justify-content:center;text-align:center}
+}

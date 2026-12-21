@@ -584,6 +584,7 @@ body.v81.av-brand #main :is(
 body.v81.av-brand #main .mc-page .mc-model-audience .v81-actions > a.button-secondary[data-calculator-open]:not([hidden]),
 body.v81.av-brand #main .lp81-inquiry-intro:has(> [data-deal-chat]) > a.button-secondary[data-deal-chat]:not([hidden]) {
   display:flex!important;
+  min-height:46px;
   border-width:1px!important;
   padding-inline:calc(var(--rail-inset) - 1px)!important;
 }
@@ -599,7 +600,40 @@ body.v81.av-brand #main :is(.mc-model-audience .v81-actions > a,.mc-model-audien
 body.v81 #main .mc-model-audience > p {margin:4px 0 0}
 body.v81 #main .mc-page:has(.mc-model-audience) .mc-links {gap:4px 12px}
 @media(max-width:600px){
-  body.v81 #main .mc-model-audience .v81-actions {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  body.v81 #main .mc-model-audience .v81-actions {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   body.v81 #main .mc-model-audience .v81-actions > a {width:100%}
   body.v81 #main .mc-page:has(.mc-model-audience) .mc-links {display:grid;grid-template-columns:minmax(0,1fr)}
 }
+
+/* B62. Related reading uses the link itself as the signifier. */
+body.v81 #main :is(.v81-split-copy,.v81-heading) .text-link:not([data-signal],[data-resource-link],[data-av-mark]) {
+  display:inline-flex; align-items:center; min-height:44px; max-width:100%;
+  font-size:.9375rem; line-height:1.45; font-weight:500;
+  text-decoration:underline; text-underline-offset:.22em; text-decoration-thickness:1px;
+}
+body.v81 #main .v81-invest .v81-split-copy > .text-link { color:inherit }
+@media (min-width:761px) {
+  body.v81 #main .v81-news li { align-items:first baseline }
+  body.v81 #main .v81-news time { align-self:first baseline }
+  body.v81 #main .v81-news a { align-items:baseline; padding-block:14px; line-height:1.5 }
+}
+body.v81 #main :is(.v81-news,.news-rows,.v81-plans) a:focus-visible,
+body.v81 .menu-grid a:focus-visible {outline:2px solid currentColor;outline-offset:-2px}
+body.v81 #main .v81-invest .v81-investor-routes > div:focus-within {outline:2px solid currentColor;outline-offset:-3px}
+
+/* B64 · интервалы и ссылки */
+
+body.v81 #main .lp81-inquiry--compact .lp81-inquiry-intro > p:has(+ .lp81-offer-launch) { margin-block-end:16px; }
+body.v81 #main .lp81-inquiry--compact .lp81-inquiry-intro > p + .lp81-offer-launch { margin-block-start:0; }
+body.v81 #main .mc-choice-intro .v81-actions,
+body.v81 #main .v81-actions:has(> .button-primary + .button-secondary) {row-gap:12px}
+body.v81 #main .v81-program-links > li > a { text-decoration:none; }
+body.v81 #main .v81-program-links > li > a:is(:hover,:focus-visible) > span { text-decoration:underline; text-underline-offset:.18em; }
+body.v81 #main .fr81-date time a[data-report-route] {font-size:inherit;text-decoration-line:underline;text-underline-offset:.18em;}
+body.v81 #main #general-feedback > .button-primary:not(:disabled,[aria-disabled=true]):not(:hover,:active) {background:#c63c29;color:white}
+body.v81 #main .land-trail [aria-current] {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+body.v81 #main .lp81-example .lp81-example-cta {margin-top:16px}
+body.v81 #main #general-feedback > .button-primary {transition-property:box-shadow,transform}
+
+body.v81 #main .sv81-vehicle-case > p.v81-lead {max-inline-size:100%;width:100%}

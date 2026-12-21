@@ -32,7 +32,7 @@ function show(){
 let loaded=false;
 function init(){
  if(loaded)return;loaded=true;
- const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=57';script.onload=show;
+ const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=64';script.onload=show;
  script.onerror=()=>{loaded=false;status.textContent='Выберите направление в списке ниже.'};
  document.head.append(script)
 }

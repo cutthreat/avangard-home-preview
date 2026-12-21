@@ -38,3 +38,6 @@ body.v81 main .land .land-trail{display:flex;flex-wrap:wrap;gap:6px;height:auto;
 .land-trust{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-block:1px solid #ddd;padding:20px 0}
 .land-trust p{margin-top:6px;font-size:15px;line-height:1.5}
 .land-trust .land-actions{margin:0;gap:16px}
+
+.land-grid a.land-thumb{grid-template-columns:72px minmax(0,1fr) 18px}
+.land-grid a.land-thumb img{width:72px;height:54px;border-radius:8px}

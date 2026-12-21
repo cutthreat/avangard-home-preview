@@ -219,9 +219,11 @@
       trigger.removeAttribute('aria-busy');
     }
   });
-  function hasRowPicture(control) {
-    const row = control.closest('li');
-    return !!row?.querySelector(':scope > img.av-pictogram') &&
+  const graphics = 'img,svg,picture,canvas,.av-icon,.money81,.av-pictogram,.av-link-arrow,.route-icon,.v81-bars,[data-visual],[role="img"]';
+  function hasOwnVisual(control) {
+    if (control.querySelector(graphics)) return true;
+    const row = control.closest('li,dt,.v81-investor-routes > div,[data-visual],.v81-asset-link');
+    return !!row?.querySelector(':scope > :is(' + graphics + ')') &&
       row.querySelectorAll('a[href],button,summary').length === 1;
   }
   function enhance() {
@@ -235,89 +237,82 @@
       document.body.append(launch);
     }
     if (line || live) document.querySelectorAll('[data-open-line]').forEach(el => el.hidden = false);
-    for (const link of document.querySelectorAll('main a,footer a,dialog a')) {
-      if (textRole(link) || link.closest('nav,.v81-quick,.v81-social,.v81-footer-socials') ||
-          link.querySelector('svg,img,.av-resource-label') || link.matches('[data-resource-link],[data-resource],.av-resource,.v81-asset-link')) continue;
-      const href = link.getAttribute('href') || '';
-      let kind;
-      if (/^https:\/\/(?:nalog\.gov\.by|pravo\.by|etalonline\.by|pravo\.levonevsky\.org)\//.test(href) && !link.closest('li,dd')) kind = 'external';
-      else if (link.hasAttribute('data-ask-topic') || link.hasAttribute('data-deal-chat')) kind = 'message';
-      else if (/\/(?:docs_for_fiz|docsneeded|required_documents|lease_standards(?:\/tariffs)?)\/?(?:#.*)?$/.test(href)) kind = 'document';
-      else if (link.matches('.lease-payment-action')) kind = 'calculate';
-      else if (link.closest('.lp81-resources') && !/^https?:/.test(href)) kind = 'link';
-      else if (link.matches('a[href^="https://"][target="_blank"],.v81-article a[href^="https://"],.mc-grid a[href^="https://"]') &&
-        !link.matches('[class*="file"],[class*="download"],[class*="social"],[class*="doc"],[class*="external"]') &&
-        !/\.(pdf|docx?|xlsx?|png|svg)(\?|$)/i.test(href) && !link.querySelector('span') &&
-        !link.closest('p:not(:has(>a:only-child))') && !link.textContent.includes('↗') &&
-        !link.matches('[data-action]') && ['','none','normal'].includes(getComputedStyle(link,'::before').content)) kind='external';
-      // A navigable row with its own pictogram already signals the action.
-      if (kind && !hasRowPicture(link)) link.dataset.signal = kind;
-    }
   }
-  // A row owns its graphic. Keep existing illustrations, file types, logos,
-  // disclosure controls and native symbols in their original layout.
-  const signs = [
-    [/номер договора в ерип|оплата|сумм|аванс|цен[аы]|валют|стоимост/i,'101'],
-    [/печат|распечат/i,'print'], [/скачать|скачиван|выгруз/i,'download'],
-    [/калькулятор|рассчит|расч[её]т|посчитать/i,'calc'], [/сравн/i,'102'],
-    [/график|срок|календар|выплат|по месяцам|дат[аы]|по годам|период/i,'calendar'],
-    [/страхов|безопас|персональн|конфиденц|защит/i,'105'], [/регистрац|справк|согласи|подтверд/i,'904'],
-    [/тариф|комисси|ставк/i,'tax'], [/вопрос|обсудить|связаться|консультац|чат|сообщени/i,'903'],
-    [/заявк|предложени[ея] |заполнить|оформить/i,'901'], [/отч[её]т|рейтинг|статистик/i,'report'],
-    [/договор|обслуживан|правила|услови[яй]/i,'906'], [/документ|бланк|согласие|заявлени/i,'902'],
-    [/каталог|имущество|предметы|выбрать|все программ|варианты|разделы|карта сайта/i,'catalog'],
-    [/квартир|жиль|жил[ао]|дом\b/i,'411'], [/недвиж|склад|помещени/i,'404'],
-    [/оборудов|бизнес-проект/i,'503'], [/техник|электроник/i,'09'], [/коммерческие авто|фургон/i,'305'],
-    [/легков|автомоб|авто\b/i,'201'], [/транспорт|грузов/i,'607'], [/регион|контакты|адрес|маршрут|карт[ые]/i,'location-pin'],
-    [/токен|ico/i,'token'], [/инвести|облигаци|выпуск/i,'bond'], [/выкуп|залог|поручитель/i,'905'],
-    [/компани|партн[её]р|юридическ|бизнес/i,'108'], [/частн|клиент|физлиц|команда/i,'107'],
-    [/помощь|словар|новост|публикаци|энциклопеди|о лизинге/i,'109'], [/главн/i,'411']
+  function resourceFor(link) {
+    if (!link.matches('main a,footer a,dialog a') || link.closest('nav,.v81-quick,.v81-social,.v81-footer-socials') ||
+        link.querySelector('.av-resource-label') ||
+        link.matches('[data-resource],.av-resource,.v81-asset-link,[download]')) return;
+    const href = link.getAttribute('href') || '';
+    let kind;
+    if (/^https:\/\/(?:nalog\.gov\.by|pravo\.by|etalonline\.by|pravo\.levonevsky\.org)\//.test(href) && !link.closest('li,dd')) kind = 'external';
+    else if (link.hasAttribute('data-ask-topic') || link.hasAttribute('data-deal-chat')) kind = 'message';
+    else if (/\/(?:docs_for_fiz|docsneeded|required_documents|lease_standards(?:\/tariffs)?)\/?(?:#.*)?$/.test(href)) kind = 'document';
+    else if (link.matches('.lease-payment-action')) kind = 'calculate';
+    else if (link.closest('.lp81-resources') && !/^https?:/.test(href)) kind = 'link';
+    else if (link.matches('a[href^="https://"][target="_blank"],.v81-article a[href^="https://"],.mc-grid a[href^="https://"]') &&
+      !link.matches('[class*="file"],[class*="download"],[class*="social"],[class*="doc"],[class*="external"]') &&
+      !/\.(pdf|docx?|xlsx?|png|svg)(\?|$)/i.test(href) && !link.querySelector('span') &&
+      !link.closest('p:not(:has(>a:only-child))') && !link.textContent.includes('↗') &&
+      !link.matches('[data-action]') && ['','none','normal'].includes(getComputedStyle(link,'::before').content)) kind='external';
+    return kind;
+  }
+  // B62. Graphics belong to components, not to words in the label.
+  // These selectors describe behaviour, including controls created after page load.
+  const target = 'a[href],button,summary';
+  const navigation = 'nav,.menu-grid,.v81-menu-links,.v81-crumbs,.v81-quick,.v81-tree,.v81-footer-links,' +
+    '.v81-footer-groups section:not(.v81-footer-contacts),.lp81-jump ul,.mc-jump,.sv81-fee-nav,' +
+    '.sv81-consent-nav,.lp81-siblings,.lp81-type-tabs,.fr81-fragments,.land-trail';
+  const editorial = '.v81-news,.news-row,.news-pick,.news-video,.news-rail,.news-end,' +
+    '.news-toc,.news-filters,.v81-heading,.enc81-links,.iv-name,h1,h2,h3,h4,h5,h6';
+  const actions = [
+    ['[href^="tel:"]','call'], ['[href^="mailto:"],[data-mail-retry]','mail'],
+    ['[download],[data-iv-export]','download'], ['[data-print-document],[data-print]','print'],
+    ['[data-ask-topic],[data-invest-ask],[data-deal-chat]','903'],
+    ['[data-calculator-open],[data-calc],[data-calc-open],.lease-payment-action','calc'],
+    ['[data-compare-toggle],.calc81-compare-button','102'],
+    ['[data-schedule],.income81-breakdown > summary','calendar'],
+    ['[data-apply],[data-apply-schedule],[data-lp81-inquiry],.lp81-form-actions [type="submit"],.calc81-request-send [type="submit"]','901'],
+    ['.iv-form [type="submit"]','call'],
+    ['.mc-model-audience a[href="#contact"],.button-primary[href="#contact"],.button-secondary[href="#contact"],[href="#lease-offer"]','901'],
+    ['.button-primary[href$="/home/lizing-dlya-chastnyh-lits-i-biznesa/"],.button-primary[href="#catalog"],.button-primary[href="#property"],.button-primary[href="#assets"],.button-primary[href="#land-q"]','catalog'],
+    ['.iv-resources a[href*="avangard_financials"]','report'],
+    ['.iv-resources a[href*="/bonds/"]','bond'],['.iv-resources a[href*="/tokens/"]','token'],
+    ['.iv-resources a[href="#income-calculator"]','calc'],
+    ['.company-map-actions a,.v81-footer-contacts a[href*="maps"]','location-pin']
   ];
-  // Navigation explains location. Inline references belong to the surrounding sentence.
-  // Mark an independent action only, never each occurrence of a keyword in a paragraph.
-  const target = 'a[href],button,summary,main .av-highlights th[scope=row],main .v81-insurance-contacts dt';
-  const navigation = '.news-rail,.v81-crumbs,.v81-quick,.v81-tree,.v81-footer-links,.v81-footer-groups section:not(.v81-footer-contacts),'+
-    '.lp81-jump ul,.mc-jump,.sv81-fee-nav,.sv81-consent-nav,.lp81-siblings,.lp81-type-tabs,.fr81-fragments';
-  const explicitAction = '[data-calculator-open],[data-open-line],[data-ask-topic],[data-deal-chat],[data-calc],'+
-    '[data-calc-open],.button-primary,.button-secondary,[download],.av-file-link,[data-resource-link],[href^="tel:"],[href^="mailto:"]';
+  const explicitAction = actions.map(([selector])=>selector).join(',') +
+    ',[data-open-line],[data-resource-link],[data-signal],.av-file-link,.button-primary,.button-secondary';
   function textRole(link) {
-    if (!link.matches('a[href]') || link.matches(explicitAction)) return '';
-    if (link.closest(navigation)) return 'navigation';
+    if (!link.matches('a[href]')) return '';
     if (link.matches('.av-consent-link')) return 'inline';
-    const parent=link.closest('p,li,td,dd,figcaption,blockquote,label');
-    if (!parent || link.closest('nav, .lp81-resources, .v81-actions') || link.querySelector('img,svg,picture')) return '';
-    if (link.closest('h1,h2,h3,h4') || parent.querySelector('p,ul,ol,h2,h3,h4,button,details')) return '';
-    // Keep standalone links in lists and link-only resource blocks as actions.
-    const copy=[...parent.childNodes].some(n=>n.nodeType===3 && /[a-zа-яё0-9]/i.test(n.textContent));
-    return copy ? 'inline' : '';
+    if (link.closest('.menu-grid,.v81-menu-links') && !link.matches('[href^="tel:"],[href^="mailto:"],[data-open-line],[data-resource-link]')) return 'navigation';
+    if (link.matches(explicitAction)) return '';
+    if (link.closest(navigation) || link.closest(editorial) || link.hasAttribute('data-corporate-link')) return 'text';
+    const parent = link.closest('p,li,td,dd,figcaption,blockquote,label');
+    if (!parent || link.closest('.lp81-resources,.v81-actions') || link.querySelector('img,svg,picture')) return '';
+    if (parent.querySelector('p,ul,ol,h2,h3,h4,button,details')) return '';
+    // Text may be nested in emphasis, strong or a span.
+    const prose = [...parent.childNodes].some(n => n !== link && !n.contains(link) &&
+      (n.nodeType===3 || (n.nodeType===1 && !n.matches('a,button,[aria-hidden="true"]') && !n.querySelector('a,button'))) &&
+      /[a-zа-яё0-9]/i.test(n.textContent));
+    return prose ? 'inline' : '';
   }
   function signFor(node) {
-    if (node.matches('.news-filters [data-topic], [data-unit-filter], .news-ledger th .ledger-link, .ledger-item > summary')) return;
     if (node.matches('[data-av-mark],[data-signal],[data-resource-link],[data-open-line],.av-icon-action,.brand,' +
-      '.av-file-link,.av-section,.button-close,[role=radio]:has(.money81),.site-disclosure>summary,.so-programme-title,.calc81-amount-button') ||
-      node.closest('.av-networks,.sv81-deal-feature,.v81-social,.v81-footer-socials') ||
-      node.querySelector('img,svg,picture,.av-icon,.money81,.av-pictogram,.av-link-arrow,.route-icon') ||
-      node.closest('dt:has(>img),.av-mobile-nav:has(svg)') || hasRowPicture(node)) return;
-    const label = (node.getAttribute('aria-label') || node.textContent).trim();
-    if (/^(?:19|20)\d{2}$/.test(node.textContent.trim()) || node.closest('.fr81-fragments')) return 'calendar';
-    if (!label || /^([×+−–—→←↑↓↗‹›✕⋯…]+|\d+|BYN|USD|EUR|RUB|₽|€|\$)$/.test(node.textContent.trim())) return;
-    if (node.matches('[data-invest-ask]')) return '903';
+      '.av-file-link,.av-section,.nav-calculator,.button-close,.site-disclosure>summary,.so-programme-title,.calc81-amount-button,' +
+      '.news-filters [data-topic],[data-unit-filter],.news-ledger th .ledger-link,.ledger-item > summary') ||
+      node.closest('.av-networks,.sv81-deal-feature,.v81-social,.v81-footer-socials,.av-mobile-nav:has(svg)') ||
+      hasOwnVisual(node)) return;
+    const signal=resourceFor(node);
+    if (signal) return {signal};
+    const match=actions.find(([selector])=>node.matches(selector));
+    if (!match && !node.matches('summary')) return;
     const pseudos = ['::before','::after'].map(p=>getComputedStyle(node,p));
     if (pseudos.some(s=>s.display!=='none' && !['none','normal',''].includes(s.content) &&
         (s.content!=='""' || s.maskImage!=='none' || s.backgroundImage!=='none' ||
         (parseFloat(s.width)>3 && parseFloat(s.width)<=36 && parseFloat(s.height)>3)))) return;
-    if (node.hasAttribute('data-calculator-open')) return 'calc';
-    if (node.matches('[href^="tel:"]')) return 'call';
-    if (node.matches('[href^="mailto:"]')) return 'mail';
-    if (node.hasAttribute('data-calc') || node.hasAttribute('data-calc-open')) return 'calc';
-    if (node.matches('[download]')) return 'download';
-    if (node.textContent.trim()==='Главная') return '404';
-    if (node.matches('[href^="https:"]')) return 'external-link';
-    if (node.matches('summary')) return 'list';
-    if (node.matches('.calc81-compare-button')) return '102';
-    if (node.matches('button[aria-expanded]') && !node.matches('.button-primary,.button-secondary')) return 'toggle';
-    return signs.find(([match])=>match.test(label))?.[1] ||
-      (node.matches('th,dt,li') ? '906' : node.matches('button') ? '904' : 'link');
+    // Only supply a disclosure indicator when the component has none.
+    return {mark:match?.[1] || 'list',display:getComputedStyle(node).display};
   }
   function decorate(nodes) {
     const batch=[];
@@ -327,12 +322,13 @@
         if (role==='inline') node.dataset.avInline='';
         continue;
       }
-      const mark=signFor(node);
-      if (mark) batch.push([node,mark,getComputedStyle(node).display]);
+      const sign=signFor(node);
+      if (sign) batch.push([node,sign]);
     }
-    for (const [node,mark,display] of batch) {
+    for (const [node,{signal,mark,display}] of batch) {
+      if (signal) { node.dataset.signal=signal; continue; }
       node.dataset.avMark=mark;
-      if (display.includes('grid') || node.matches('th,dt,li')) node.dataset.avLayout='column';
+      if (display.includes('grid')) node.dataset.avLayout='column';
       else if (display.includes('flex')) node.dataset.avLayout='flex';
       if (!['call','mail','list','toggle','print'].includes(mark)) {
         node.style.setProperty('--av-action-picture','url("' + new URL(mark+'.svg',assets).href + '")');

@@ -1,0 +1,28 @@
+.v81 #main .land .land-hero .mk-sign{width:78px;height:40px;object-fit:contain;object-position:left;margin:0 0 14px}
+.v81 #main .ct-image{margin:0;aspect-ratio:4/3;border-radius:18px;background:#f6f6f4;overflow:hidden;min-width:0;width:100%}
+.v81 #main .ct-image img{display:block;width:100%;height:100%;object-fit:contain}
+.v81 #main .ct-guide{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);border-top:1px solid #ddd;padding-top:32px;margin:40px 0}
+.ct-guide>div,.ct-options,.ct-options fieldset,.ct-options label{min-width:0}
+.ct-links{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;font-size:15px;align-items:center}
+.ct-compare[hidden]{display:none!important}
+.ct-compare{margin-top:20px;border-block:1px solid #d9d9d6}
+.ct-compare summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding-block:14px;min-height:48px;font-size:16px;font-weight:600;list-style:none}
+.ct-compare summary::-webkit-details-marker{display:none}
+.ct-compare summary::after{content:'+';margin-left:auto;font-size:22px;font-weight:400}
+.ct-compare[open] summary::after{content:'−'}
+.ct-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ct-options fieldset{border:0;margin:0;padding:0}
+.ct-options fieldset:only-child{grid-column:1/-1}
+.ct-options legend{font-weight:600;padding:0;font-size:16px}
+.v81 #main .ct-options label{display:block;margin:12px 0;font-size:14px;font-weight:500;line-height:1.4}
+.ct-options span{display:block;margin-bottom:6px}
+.v81 #main .ct-options input{border:1px solid #939393;border-radius:9px;min-height:46px;padding:9px;width:100%;box-sizing:border-box;font:inherit;font-size:16px;background:white}
+.v81 #main .ct-options input[aria-invalid]{border-color:#be3623;box-shadow:0 0 0 1px #be3623}
+.ct-total{font-variant-numeric:tabular-nums;font-size:15px;line-height:1.5}
+.ct-compare output:not(:empty){display:block;padding:14px;background:#f6f6f4;margin:16px 0;border-radius:10px;font-size:16px;font-weight:600}
+.ct-note{font-size:14px;line-height:1.45;color:#505050;margin:16px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ct-note button{background:none;font:inherit;font-weight:600;display:inline-flex;gap:8px;align-items:center;border:none;padding:0;min-height:44px;cursor:pointer;text-decoration:underline}
+.ct-compare :focus-visible{outline:2px solid #222;outline-offset:3px}
+@media(max-width:850px){.v81 #main .ct-guide{grid-template-columns:minmax(0,1fr);margin:28px 0;padding-top:24px}}
+@media(max-width:500px){.ct-options{grid-template-columns:minmax(0,1fr)}.v81 #main .ct-guide .sel-panel{padding:16px}.ct-guide .sel-copy button{width:100%}}
+.v81 #main .land .land-steps h2,.v81 #main .land .land-list h2{margin-block-end:20px}.v81 #main .ct-options label span{min-height:0}.ct-compare summary img{flex:none}
