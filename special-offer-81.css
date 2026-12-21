@@ -88,10 +88,6 @@
 .v81 .so-directory-list .text-link::after { content: ""; position: absolute; inset: 0; }
 .v81 .so-directory-list li:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .v81 .so-directory-list a.text-link:focus-visible { outline: none; box-shadow: none; }
-.v81 .so-directory-list .text-link::before {
-  content: ""; width: 8px; height: 8px; flex: none; order: 1; margin-inline: 8px calc(var(--v81-arrow-inset) + 2px);
-  border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
-}
 @media (hover: hover) and (pointer: fine) {
   .v81 .so-directory-list li:hover .text-link { color: var(--v81-action-ink); text-decoration-thickness: 2px; }
 }

@@ -370,7 +370,7 @@
   .v81 .v81-home .v81-calculator { display: grid; grid-template-columns: minmax(0,1fr); min-height: auto; }
   .v81 .v81-calculator .v81-split-copy { padding-bottom: 12px; }
   .v81 .v81-calculator .v81-plans { margin: 0 12px 12px; padding: 4px; gap: 0; }
-  .v81 .v81-plans .v81-plan { min-height: 58px; padding: 9px var(--v81-arrow-inset); grid-template-columns: 16% minmax(0,1fr) auto; gap: 10px; }
+  .v81 .v81-plans .v81-plan { min-height: 58px; padding: 9px var(--v81-arrow-inset); grid-template-columns: 16% minmax(0,1fr); gap: 10px; }
   .v81 .v81-plan strong { font-size: .9rem; }
   .v81 .v81-plan strong + span { display: none; }
   .v81 .v81-plan .v81-bars { height: 34px; }

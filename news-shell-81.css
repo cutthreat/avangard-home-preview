@@ -270,7 +270,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
 .v81 .v81-asset-grid :is(h2, h3) span { flex: none; font-weight: normal; }
 .v81 .v81-asset-grid a:is(:hover, :focus-visible) :is(h2, h3) { text-decoration: underline; text-underline-offset: .2em; }
 .v81 .v81-asset-grid a:focus-visible { outline: 2px solid var(--av-focus); outline-offset: 4px; }
-.v81 .v81-category-copy :is(h2,h3) { padding-inline-end: var(--v81-arrow-inset); }
+.v81 .v81-category-copy :is(h2,h3) { padding-inline-end: 0; }
 .v81 .v81-category-copy p { margin: 4px 0 0; color: var(--muted); font-size: .875rem; }
 @media (min-width: 1041px) {
   .v81 .v81-category-copy :is(h2, h3) { min-height: 2.6em; }
@@ -484,10 +484,6 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
 .v81 .v81-lease-types dl > div { position: relative; }
 .v81 .v81-lease-types dt a { text-underline-offset: 3px; }
 .v81 .v81-lease-types dt a::after { content: ""; position: absolute; inset: 0; }
-.v81 .v81-lease-types dt::after {
-  content: ""; width: 8px; height: 8px; flex: none; margin: 0 calc(var(--v81-arrow-inset) + 2px) 0 auto;
-  border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); pointer-events: none;
-}
 .v81 .v81-lease-types dd { padding-inline-start: 44px; }
 .v81 .v81-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 18px; }
 .v81 .v81-invest { color: var(--paper); background: var(--dark); }
@@ -531,7 +527,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
 }
 .v81 .v81-plans .v81-plan {
   display: grid;
-  grid-template-columns: minmax(56px, 23%) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(56px, 23%) minmax(0, 1fr);
   gap: clamp(10px, 1.7vw, 24px);
   align-items: center;
   min-height: 100px;
@@ -690,7 +686,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
 .v81 .v81-task-routes > li {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 10px;
   min-height: 86px;
@@ -705,7 +701,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
 @media (min-width: 761px) and (max-width: 940px) {
   .v81 .v81-task-routes:has(> li:nth-child(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .v81 .v81-task-routes:has(> li:nth-child(3):last-child) > li {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     grid-template-rows: 24px 1fr;
   }
   .v81 .v81-task-routes:has(> li:nth-child(3):last-child) > li > div {
@@ -1229,7 +1225,7 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
 }
 
 .v81 #home-resources { scroll-margin-block-start: 78px; }
- 
+
 /* G09. Introductions occupy the reading measure of the full row.
    Keep the shorter measure for copy inside a card or beside a photo. */
 .v81 .v81-page-hero > .v81-lead,
@@ -1813,7 +1809,7 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
   .v81 .v81-home .v81-calculator { display: grid; grid-template-columns: minmax(0,1fr); min-height: auto; }
   .v81 .v81-calculator .v81-split-copy { padding-bottom: 12px; }
   .v81 .v81-calculator .v81-plans { margin: 0 12px 12px; padding: 4px; gap: 0; }
-  .v81 .v81-plans .v81-plan { min-height: 58px; padding: 9px var(--v81-arrow-inset); grid-template-columns: 16% minmax(0,1fr) auto; gap: 10px; }
+  .v81 .v81-plans .v81-plan { min-height: 58px; padding: 9px var(--v81-arrow-inset); grid-template-columns: 16% minmax(0,1fr); gap: 10px; }
   .v81 .v81-plan strong { font-size: .9rem; }
   .v81 .v81-plan strong + span { display: none; }
   .v81 .v81-plan .v81-bars { height: 34px; }
@@ -3076,4 +3072,3 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
 .v81 .calc81 .calc81-tyres p, .v81 .calc81 .calc81-lock-hint { font-size:14px; line-height:1.5; margin:0; }
 .v81 .calc81 .calc81-lock-hint { grid-column:1 / -1; margin-block:6px 0; color:var(--ink); }
 .v81 .calc81 #lc-schedule-mode label:has(input:disabled) { opacity:.56; cursor:not-allowed; }
-

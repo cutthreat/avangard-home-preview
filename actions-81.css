@@ -90,7 +90,6 @@ body.v81 #main .income81 .lc-output [data-income-payment] {font-size:clamp(1.65r
 .v81 #main .drive-filter button[aria-pressed=true] {background:#f8c826;border-color:#f8c826}
 .v81 #main .mc-grid li:focus-within {background:#fff9e3}
 .v81 #main .mc-grid li a[data-model-link] {display:inline-flex;align-items:center;min-height:44px}
-.v81 #main .mc-grid li a[data-model-link]:not([data-signal])::before {content:"";order:1;margin-inline-start:10px;width:18px;height:18px;flex:none;background:currentColor;mask:var(--av-icon-arrow) center/contain no-repeat}
 .v81 #main .example-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:16px}
 .v81 #main .example-grid article {background:#f7f7f6;border-radius:16px;padding:clamp(16px,2vw,24px);min-width:0}
 .v81 #main .example-grid article h3 {font-size:1.1rem;margin:0 0 16px}
@@ -140,7 +139,6 @@ body.v81 #main .av-request [data-comparison] legend {font-size:1rem;line-height:
 body.v81 #main .example-grid {margin-top:20px}
 @media (max-width:760px) {
  body.v81 #main .v81-asset-grid--details .v81-category-copy h2 {position:relative;display:block;line-height:1.3!important}
- body.v81 #main .v81-asset-grid--details .v81-category-copy h2>span[aria-hidden] {position:absolute;inset:0 0 auto auto;margin:0;transform:none}
  body.v81 #main .v81-asset-grid--details .v81-category-copy p {line-height:1.45}
 }
 
@@ -167,7 +165,6 @@ body.v81 #main .lp81-sibling {
   padding:10px 16px;min-height:46px;border-radius:10px;background:#f5f5f3;
   font-size:.91rem;font-weight:550;text-decoration:none;line-height:1.4;max-width:100%
 }
-body.v81 #main .lp81-sibling::after {content:"→" / "";font-size:1.25rem;line-height:1}
 body.v81 #main .lp81-sibling:is(:hover,:focus-visible) {background:#fff2bd}
 body.v81 #main .lp81-resources li a:not([hidden]) {
   display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:6px 0;
@@ -182,7 +179,6 @@ body.v81 #main .lp81 .lp81-process ol > li > .lp81-step-link {
   display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;
   gap:7px;padding-block:6px;line-height:1.4;max-width:100%;text-align:left;align-self:start
 }
-body.v81 #main .lp81-step-link::after {content:"→" / "";flex:none;text-decoration:none}
 @media(min-width:761px) {
   body.v81 #main .lp81-process li:has(.lp81-step-link) p {margin-bottom:10px}
   body.v81 #main .lp81 .lp81-process ol > li > .lp81-step-link {align-items:baseline;align-self:stretch}
@@ -325,16 +321,6 @@ body.v81 #main .income81 .income81-breakdown dl dd {margin:0 0 0 auto}
   .large-type body.v81 #main #invest-issue-filter::placeholder {font-size:min(1rem,6vw)}
 }
 
-/* Audience cards share the same directional cue across entry points. */
-.v81 #main .v81-home-audience a {
-  position:relative; padding-inline-end:40px; text-decoration:none;
-}
-.v81 #main .v81-home-audience a strong {text-decoration:none}
-.v81 #main .v81-home-audience a::after {
-  content:""; position:absolute; inset-inline-end:18px; top:calc(50% - 5px);
-  width:9px; height:9px; border:solid #b63320; border-width:2px 2px 0 0;
-  transform:rotate(45deg);
-}
 .v81 #main .v81-home-audience a:is(:hover,:focus-visible) {
   border-color:#d3a500; background:#fff6d5;
 }
@@ -429,15 +415,11 @@ body.v81 #main .av-property-directory {
 body.v81 #main .av-property-directory li {display:flex;border-bottom:var(--av-rule);padding:0;margin:0}
 body.v81 #main .av-property-directory li::before {content:none}
 body.v81 #main .av-property-directory li > a {
-  display:grid;grid-template-columns:20px minmax(0,1fr) 8px;gap:12px;align-items:start;
+  display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;
   width:100%;min-height:48px;font-weight:500;padding:14px 6px 14px 0;line-height:1.45;
   text-decoration:none;color:inherit;max-width:none
 }
 body.v81 #main .av-property-directory li > a img {width:20px;height:20px;margin:calc((1lh - 20px)/2) 0 0}
-body.v81 #main .av-property-directory li > a::after {
-  content:'';width:7px;height:7px;border:solid currentColor;border-width:1.5px 1.5px 0 0;
-  transform:rotate(45deg);margin-top:calc((1lh - 7px)/2)
-}
 body.v81 #main .av-property-directory a small {display:block;margin-top:4px;color:#525451;font-size:.9rem;font-weight:400}
 body.v81 #main .av-property-directory li > a:is(:hover,:focus-visible) {color:#b12c1c}
 body.v81 #main .v81-doc-additional {margin:24px 0 0}

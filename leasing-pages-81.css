@@ -72,8 +72,8 @@
 }
 .lp81 .lp81-benefit-grid .av-pictogram {
   grid-row: 1 / 3;
-  
-  
+
+
 }
 .lp81 .lp81-benefit-grid p, .lp81 .lp81-funding-grid p {
   color: var(--muted);
@@ -161,7 +161,7 @@
   font-size: .875rem;
 }
 .lp81 .lp81-choice-copy {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  display: grid; grid-template-columns: minmax(0, 1fr);
   column-gap: 10px; min-width: 0; overflow-wrap: anywhere;
 }
 .lp81 .lp81-choice-copy h3 { grid-area: 1 / 1; }
@@ -170,7 +170,6 @@
   background-color: #f7f7f5;
 }
 .lp81 .lp81-choice:is(:hover, :focus-within) h3 a { text-decoration: underline; }
-.lp81 .lp81-choice:is(:hover, :focus-within) .lp81-choice-arrow { color: var(--ink); }
 .lp81 .lp81-choice { position: relative; }
 .lp81 .lp81-choice h3 a::after { position: absolute; inset: 0; content: ''; }
 .lp81 .lp81-choice:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -190,21 +189,13 @@
 }
 .lp81--business .lp81-options--transport .lp81-choice:has(.v81-media) .lp81-choice-copy {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   column-gap: 12px;
   padding: clamp(12px, 1.3vw, 17px);
 }
 .lp81--business .lp81-options--transport .lp81-choice-copy p { grid-column: 1; }
 .lp81--business .lp81-options--transport h3 a { text-decoration: none; }
 .lp81--business .lp81-options--transport .lp81-choice:is(:hover, :focus-within) h3 a { text-decoration: underline; }
-.lp81 .lp81-choice-arrow {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: start;
-  color: var(--muted);
-  font-size: 1.15rem;
-  line-height: 1.2;
-}
 .lp81 .lp81-choice .v81-media { aspect-ratio: 1.9; border-radius: 0; }
 .lp81--business .lp81-options--transport .v81-media { aspect-ratio: 2.35; }
 .lp81 .lp81-options--property > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -295,7 +286,6 @@
   font-size: .875rem; font-weight: var(--av-weight-label); text-decoration: underline;
   text-underline-offset: 3px;
 }
-.lp81 .lp81-step-link::after { content: ' →' / ''; }
 @media (min-width: 761px) {
   .lp81 .lp81-process li:has(.lp81-step-link) { display: flex; flex-direction: column; align-items: start; }
   .lp81 .lp81-process li:has(.lp81-step-link) p { margin-bottom: 6px; }
@@ -781,7 +771,6 @@
   text-decoration: underline;
   text-underline-offset: .22em;
 }
-.lp81 .lp81-compare-link::after { content: '→' / ''; }
 .lp81 .lp81-compare-cards { display: none; }
 .lp81-gallery { --lp81-section: clamp(26px, 3.1vw, 44px); }
 .lp81-gallery .lp81-gallery-subjects { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -867,12 +856,11 @@
   .lp81 .lp81-compare-table { display: none; }
   .lp81 .lp81-compare-cards { display: grid; margin-top: 20px; border-block-start: var(--av-rule); }
   .lp81 .lp81-compare-cards > li {
-    position: relative; padding: 12px calc(var(--v81-arrow-inset) + 30px) 12px calc(var(--v81-arrow-inset) + 34px); border-block-end: var(--av-rule);
+    position: relative; padding: 12px var(--v81-arrow-inset) 12px calc(var(--v81-arrow-inset) + 34px); border-block-end: var(--av-rule);
   }
   .lp81 .lp81-compare-cards .av-pictogram { position: absolute; inset: 13px auto auto var(--v81-arrow-inset);  }
   .lp81 .lp81-compare-cards .lp81-compare-link { min-height: 0; font-size: 1rem; font-weight: var(--av-weight-title); }
   .lp81 .lp81-compare-cards .lp81-compare-link::before { content: ''; position: absolute; inset: 0; }
-  .lp81 .lp81-compare-cards .lp81-compare-link::after { position: absolute; inset: 13px var(--v81-arrow-inset) auto auto; }
   .lp81 .lp81-compare-cards p { margin: 4px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.4; }
   .lp81--business.lp81--transport .lp81-process ol { grid-template-columns: minmax(0, 1fr); }
   .lp81 .lp81-process-action .button-primary { width: 100%; justify-content: center; }
@@ -1141,7 +1129,6 @@
   padding-inline-end: var(--v81-arrow-inset);
   font-weight: var(--av-weight-label);
 }
-.ld81 .ld81-variants > ul:has(> li:only-child) a::after { content: '→' / ''; }
 @media (min-width: 800px) {
   .ld81 .ld81-variants:has(> ul > li:only-child) {
     display: grid;
@@ -1159,14 +1146,14 @@
 }
 
 /* Inset bare rows once. Photo cards already have their own caption padding. */
-.lp81 .lp81-options .lp81-choice.lp81-choice--icon:has(.lp81-choice-arrow) {
+.lp81 .lp81-options .lp81-choice.lp81-choice--icon:has(h3 a) {
   padding-inline: var(--v81-arrow-inset);
 }
-.lp81--personal .lp81-options--transport .lp81-choice:has(.lp81-choice-arrow) {
+.lp81--personal .lp81-options--transport .lp81-choice:has(h3 a) {
   padding-bottom: 15px;
 }
 @media (max-width: 760px) {
-  .lp81--business.lp81--transport .lp81-options .lp81-choice:has(.lp81-choice-arrow) {
+  .lp81--business.lp81--transport .lp81-options .lp81-choice:has(h3 a) {
     padding-inline-end: var(--v81-arrow-inset);
   }
 }

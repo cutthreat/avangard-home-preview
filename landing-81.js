@@ -35,8 +35,7 @@ function show(){
    const img=new Image(20,20);img.alt='';img.src='/avangard-home-preview/assets/al81/web/'+icon+'.svg';a.append(img);
  }else a.className='land-text';
  const label=document.createElement('span');label.textContent=title;
- const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='→';
- a.append(label,arrow);box.append(a);
+ a.append(label);box.append(a);
  }
 }
 let loaded=false;

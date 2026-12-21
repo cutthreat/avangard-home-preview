@@ -348,8 +348,6 @@
   @media (hover: hover) and (pointer: fine) {
     .v81 :is(.v81-asset-link, .lp81-choice:has(a), .v81-tile a) .v81-media img { transition: transform 230ms ease-out; }
     .v81 :is(.v81-asset-link, .lp81-choice:has(a), .v81-tile a):hover .v81-media img { transform: scale(1.028); }
-    .v81 :is(.v81-task-routes > li > span[aria-hidden], .lp81-choice-arrow) { transition: translate var(--v81-fast); }
-    .v81 .v81-task-routes > li:hover > span[aria-hidden], .v81 .lp81-choice:has(a):hover .lp81-choice-arrow { translate: 2px 0; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -396,10 +394,6 @@
   max-width:100%; min-height:48px; padding:12px 16px; border-radius:10px;
   color:var(--ink); background:var(--v81-secondary);
   line-height:1.45; text-decoration:none; font-weight:600; text-align:start;
-}
-.v81 .enc81-next .text-link::after {
-  content:""; width:8px; height:8px; border:solid currentColor;
-  border-width:2px 2px 0 0; transform:rotate(45deg); flex:none; margin-right:3px;
 }
 .v81 .enc81-links li > a { display:flex; align-items:center; min-height:46px; }
 .v81 .enc81-questions summary { min-height:48px; }

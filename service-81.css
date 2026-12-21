@@ -1003,7 +1003,7 @@ html:has(.ico-dialog[open]){overflow:hidden}
 @media(hover:hover){.v81 .ico-list button:hover,.v81 .ico-currencies button[aria-pressed=false]:hover{background:#fff5cc}}
 @media(max-width:520px){.v81 #token-selection .ico-dialog{margin:auto 0 0;width:100%;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 
-body.v81 #main .sv81-deal-list li > a {display:grid;grid-template-columns:20px minmax(0,1fr) 9px;gap:12px;align-items:center;min-height:58px;width:100%;padding:12px 8px 12px 0}
+body.v81 #main .sv81-deal-list li > a {display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:center;min-height:58px;width:100%;padding:12px 8px 12px 0}
 body.v81 #main .sv81-deal-list li > a > img {width:20px;height:20px;margin:0}
 body.v81 #main .sv81-deal-list li > a::after {width:7px;margin:0}
 body.v81 #main .sv81-deal-directory .sv81-deal-all {margin-top:28px;gap:10px 24px;align-items:center;border-top:var(--av-rule);padding-top:20px}

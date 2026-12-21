@@ -126,7 +126,6 @@ body.v81 #main :is(.v81-lead,.lp81-lead) {font-weight:var(--av-weight-text,440)}
   margin:0;padding:0;background:none;
 }
 .v81 .v81-mobile-drawer .v81-menu > li > .site-disclosure > summary::after {margin:0}
-.v81 .v81-mobile-drawer .v81-menu > li > .v81-nav-leaf::after {margin-inline:auto calc(var(--menu-control) / 2 - 14.5px)}
 .v81 .v81-mobile-drawer .v81-mobile-drawer-account {
   display:grid;grid-template-columns:minmax(0,1.45fr) minmax(max-content,1fr);gap:8px;
 }
@@ -188,11 +187,10 @@ body.v81 #main :is(.v81-lead,.lp81-lead) {font-weight:var(--av-weight-text,440)}
 }
 @media(max-width:365px) {
  #main :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid,#main .v81-home .v81-special {grid-template-columns:1fr;gap:8px}
- #main :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link {display:grid;--al-category:48px;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:10px 30px 10px 9px;border-radius:12px;min-height:60px}
+ #main :is(#leasing-offers,#personal-offers).al-categories .v81-asset-grid .v81-asset-link {display:grid;--al-category:48px;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:10px 12px 10px 9px;border-radius:12px;min-height:60px}
  #main :is(#leasing-offers,#personal-offers).al-categories .v81-asset-link .v81-media {height:48px;width:48px}
 
  #main :is(#leasing-offers,#personal-offers).al-categories .v81-asset-link h3 {font-size:.9375rem;line-height:1.3;text-wrap:initial;overflow-wrap:normal}
- #main :is(#leasing-offers,#personal-offers).al-categories .v81-asset-link h3 > span {top:calc(50% - 9px)}
  #main .v81-home .v81-special a{display:grid;grid-template-columns:32% minmax(0,1fr);min-height:80px}
  #main .v81-home .v81-special .v81-media{height:100%;aspect-ratio:auto}
  #main .v81-home .v81-special a > span {padding:10px 12px;font-size:.9375rem;overflow-wrap:normal}
@@ -286,7 +284,7 @@ html:has(> body.v81 dialog[open]) { overflow:hidden; overscroll-behavior:none; }
 @media(max-width:420px) {
  .v81 #main :is(.v81-asset-grid--details,.v81-journey,.lp81-disclosure,.enc81-definition,.company-brand-options,.sv81-property-cards) :is(h2,h3,summary,a,p) {overflow-wrap:anywhere; min-width:0;}
  .v81 #main .enc81-definition {overflow-wrap:anywhere}
- .v81 #main .v81-category-copy :is(h2,h3) { padding-inline-end:22px; }
+ .v81 #main .v81-category-copy :is(h2,h3) { padding-inline-end:0; }
  .v81 #main .v81-asset-grid--details .v81-category-copy {min-width:0;}
  .v81 #main .lp81-disclosure summary {white-space:normal;}
 }
@@ -662,19 +660,15 @@ body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp
   background:transparent;padding:16px 8px 16px 0;align-items:start;
 }
 body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice-copy {
-  grid-template-columns:minmax(0,1fr) 20px;gap:0 8px;align-content:start;
+  grid-template-columns:minmax(0,1fr);gap:0 8px;align-content:start;
 }
 body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice h3 {
   font-size:1.125rem;line-height:1.333;text-wrap:pretty;
 }
-body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice h3 a:not(:hover) {text-decoration:none}
 body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice p {
   margin:6px 0 0;line-height:1.5;max-width:54ch;text-wrap:pretty
 }
-body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice-arrow {
-  grid-area:1/2;align-self:start;justify-self:end;line-height:24px;color:var(--ink)
-}
-body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice:is(:hover,:focus-within) :is(a,.lp81-choice-arrow) {color:var(--v81-action-ink,#a32c1b)}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice:is(:hover,:focus-within) a {color:var(--v81-action-ink,#a32c1b)}
 body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-siblings {margin-top:8px}
 @media (min-width:761px) {
   body.v81 #main :is(.v81-crumbs,.land-trail) {padding-block:14px 8px}
@@ -752,7 +746,7 @@ body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp
     grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 8px 12px 0;
     border:0;border-top:var(--av-rule);border-radius:0;
   }
-  body.v81 #main .lp81 .lp81-hero-options .lp81-choice-copy {grid-template-columns:minmax(0,1fr) 20px}
+  body.v81 #main .lp81 .lp81-hero-options .lp81-choice-copy {grid-template-columns:minmax(0,1fr)}
   body.v81 #main .lp81 .lp81-hero-options .lp81-choice h3 {font-size:1rem;line-height:1.5}
   body.v81 #main .lp81 .lp81-hero-options .lp81-choice p {margin-top:4px}
   body.v81 #main .lp81 .lp81-options > h2 {padding-inline-end:52px;text-wrap:pretty}
@@ -766,19 +760,6 @@ body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp
 /* B68. Feedback for real links. Keep the border as the static and forced-colours fallback. */
 body.v81 #main .lp81 .lp81-choice.lp81-choice--icon:has(a):is(:hover,:focus-within) {
   background-color:var(--canvas,#f7f7f5)
-}
-@media (prefers-reduced-motion:no-preference) {
-  body.v81 #main .lp81 .lp81-choice--icon .lp81-choice-arrow {
-    transition:transform 140ms ease-out
-  }
-  body.v81 #main .lp81 .lp81-choice--icon:focus-within .lp81-choice-arrow {
-    transform:translateX(3px)
-  }
-}
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  body.v81 #main .lp81 .lp81-choice--icon:has(a):hover .lp81-choice-arrow {
-    transform:translateX(3px)
-  }
 }
 @media (min-width:841px) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   body.v81 #main .lp81 .lp81-jump > ul a[aria-current="location"] {
@@ -896,13 +877,58 @@ body.v81 #main :is(.hub69-groups,.hub69-business) a:is(:hover,:focus-visible) {
 }
 
 body.v81 #main .hub69-groups a {
-  gap:12px;justify-content:space-between;width:100%;text-decoration:none;
-}
-body.v81 #main .hub69-groups a::after {
-  content:"";width:8px;height:8px;flex:none;margin-right:5px;
-  border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg)
+  gap:12px;width:100%;
 }
 body.v81 #main .hub69-groups a:is(:hover,:focus-visible) {text-decoration:underline;text-decoration-thickness:1px}
 @media (max-width:760px) {
  body.v81 #main .v81-catalog-resources > :is(h2,p) {padding-inline-end:52px}
+}
+
+/* B70. The link cue belongs to its label, including in rows with a stretched hit target. */
+body.v81 #main :is(.v81-asset-grid .v81-asset-link :is(h2,h3),.v81-plan strong,
+  .v81-mobile-first-deal strong,.v81-home-audience a strong,.lp81 .lp81-choice h3 a,
+  .v81-task-routes li a,.fr81-years a,.v81-lease-types dt a,.hub69-groups a,
+  .land-grid a > span,.sv81-deal-list li > a,.enc81-links li > a,
+  .sd81-categories li a,.sd81-dealers li a,.lp81 .lp81-step-link,
+  .lp81 .lp81-compare-link,.so-directory-list .text-link,
+  .ld81-variants > ul > li > a,.mc-grid a[data-model-link],.av-property-directory .property-name) {
+  text-decoration-line:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:.19em;
+  text-decoration-color:var(--av-cue,#82847f);
+  text-decoration-skip-ink:auto;
+}
+body.v81 #main :is(.v81-asset-link,.v81-mobile-first-deal,.v81-home-audience a,
+  .v81-plan,.v81-lease-types dt a,.v81-task-routes li a,.lp81 .lp81-choice h3 a,
+  .land-grid a,.fr81-years a,.sv81-deal-list li > a,.enc81-links li > a,
+  .hub69-groups a,.lp81 .lp81-step-link,.lp81 .lp81-compare-link,.mc-grid a[data-model-link],
+  .sd81-categories li a,.sd81-dealers li a,.so-directory-list .text-link,.ld81-variants > ul > li > a,
+  .av-property-directory li > a):is(:hover,:focus-visible,:active) {
+  --av-cue:currentColor;
+  color:var(--v81-action-ink,#a32c1b);
+}
+body.v81 #main .v81-asset-grid .v81-asset-link :is(h2,h3) {
+  display:block;
+  padding-inline-end:0;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+@media(min-width:601px) {
+  body.v81 #main .v81-asset-grid--details .v81-category-copy p {margin-top:6px}
+}
+body.v81 #main .v81-asset-grid .v81-asset-link:focus-visible {
+  outline:2px solid #171817;
+  outline-offset:3px;
+}
+body.v81 #main :is(.land-grid a,.v81-plan,.v81-home-audience a,.v81-asset-grid .v81-asset-link,
+  .av-property-directory li > a) {text-decoration:none}
+body.v81 #main .land-grid a:focus-visible {outline:2px solid #171817;outline-offset:1px}
+body.v81 #main .v81-mobile-first-deal {--av-cue:currentColor}
+body.v81 #main .v81-asset-grid--details .v81-asset-link:is(:hover,:focus-visible,:active) p {color:var(--muted)}
+@media (max-width:760px) {
+  body.v81 #main .v81-home .v81-asset-grid .v81-asset-link h3 {line-height:1.32}
+}
+@media (forced-colors:active) {
+  body.v81 #main {--av-cue:LinkText}
+  body.v81 #main .v81-asset-grid .v81-asset-link:focus-visible {outline-color:Highlight}
 }
