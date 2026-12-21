@@ -120,11 +120,9 @@
   // The company event is a project story, not proof of registration or the next task.
   placeAfterAt(document.querySelector('.co81-hero > figure'), document.querySelector('.co81-directory'));
   placeAfterAt(document.querySelector('.lp81 > .lp81-facts'), document.querySelector('.lp81-hero-copy'));
+  // On a phone the title and terms precede the comparison with other lease types.
+  placeAfterAt(document.querySelector('.lp81-type > .lp81-type-tabs'), document.querySelector('.lp81-type > #lease-conditions'));
   placeAfterAt(document.querySelector('.inv81-glossary-head aside'), document.querySelector('.inv81-glossary .enc81-jump'));
-  const fleet = document.querySelector('.lp81--transport.lp81--business');
-  if (fleet) placeAfterAt(fleet.querySelector('.lp81-jump'), fleet.querySelector('.lp81-hero'),
-                          matchMedia('(min-width: 761px)'));
-
   // Only optional context is folded. Keep the real nodes (IDs, links and listeners),
   // and put them back in place on rotation. The unenhanced page stays fully readable.
   const mobileEffects = [];
@@ -650,6 +648,22 @@
 
   function prepareCalculatorExtras(root) {
     root.querySelectorAll('.calc81').forEach(calculator => {
+      // The compact view is the only one that actually hides the inputs.
+      const edit = calculator.querySelector('.calc81-mobile-edit');
+      if (edit && !initializedExtras.has(edit)) {
+        initializedExtras.add(edit);
+        edit.textContent = 'К параметрам';
+        edit.setAttribute('aria-label','Вернуться к параметрам расчёта');
+        const origin = calculator.querySelector('[data-calc-example-price]');
+        const inputs = calculator.querySelector('.lc-inputs');
+        if (origin && inputs) {
+          const hint = document.createElement('p');
+          hint.className = 'calc81-example-hint';
+          hint.textContent = 'Цена для примера. Укажите цену продавца для своего расчёта.';
+          inputs.before(hint);
+          origin.textContent = 'Расчёт по цене из примера.';
+        }
+      }
       const summary = calculator.querySelector('[data-mobile-comparison]');
       if (!summary || initializedExtras.has(summary)) return;
       initializedExtras.add(summary);
@@ -668,7 +682,10 @@
         summary.hidden = !visible;
         single.hidden = visible;
         const toggle = compareLabel.closest('button');
-        toggle.setAttribute('aria-label', visible ? 'Сравнение платежей, свернуть' : 'Сравнить расчёты');
+        const caption = visible ? 'Свернуть сравнение' : 'Сравнить графики';
+        if (compareLabel.textContent !== caption) compareLabel.textContent = caption;
+        toggle.setAttribute('aria-label', caption);
+        toggle.title = caption;
         if (!visible) return;
         for (const field of summary.querySelectorAll('[data-mobile-compare]')) {
           copyText(field, table.querySelector('[data-compare-value="first"][data-compare-plan="' + field.dataset.mobileCompare + '"]'));
@@ -725,8 +742,16 @@
       initializedExtras.add(button);
       const dialog = button.closest('dialog');
       const status = dialog.querySelector('[data-schedule-share-status]');
+      const canShare = typeof navigator.share === 'function';
+      const action = canShare ? 'Поделиться расчётом' : 'Скопировать расчёт';
+      button.setAttribute('aria-label', action);
+      button.title = action;
+      // Use a distinct copy symbol when the native share sheet isn't available.
+      const shape = canShare
+        ? '<path d="M12 15V2.8M7.8 7 12 2.8 16.2 7M7 10H5.8A1.8 1.8 0 0 0 4 11.8v7.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-7.4a1.8 1.8 0 0 0-1.8-1.8H17"/>'
+        : '<rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M15 5V4a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 4v10A1.5 1.5 0 0 0 5 15.5h.5"/>';
+      button.innerHTML = '<svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + shape + '</svg>';
       button.hidden = false;
-      button.textContent = navigator.share ? 'Поделиться' : 'Скопировать';
       dialog.addEventListener('close', () => { status.textContent = ''; status.hidden = true; });
       button.addEventListener('click', async () => {
         const terms = dialog.querySelector('#lc-schedule-summary').textContent.trim();
@@ -737,7 +762,7 @@
         button.disabled = true;
         status.hidden = true;
         try {
-          if (navigator.share) await navigator.share({text});
+          if (canShare) await navigator.share({text});
           else {
             await navigator.clipboard.writeText(text);
             if (dialog.open) {
@@ -747,7 +772,7 @@
           }
         } catch (error) {
           if (error.name !== 'AbortError' && dialog.open) {
-            status.textContent = 'Не удалось поделиться расчётом. Попробуйте ещё раз.';
+            status.textContent = canShare ? 'Не удалось поделиться расчётом. Попробуйте ещё раз.' : 'Не удалось скопировать расчёт. Проверьте разрешение на копирование.';
             status.hidden = false;
           }
         } finally {

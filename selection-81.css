@@ -19,7 +19,7 @@
 .sel-copy textarea{box-sizing:border-box;width:100%;margin-top:12px;font:inherit;font-size:16px}
 @media(max-width:800px){.sel-guide,.sel-head{grid-template-columns:minmax(0,1fr);gap:16px}.sel-copy button{width:100%}.v81 #main .sel-head .v81-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
 
-body.v81 #main .sel-head .inner-head h1{font-size:clamp(32px,3.65vw,52px)!important;line-height:1.12!important;hyphens:manual;word-break:normal;overflow-wrap:normal;text-wrap:balance;max-width:100%}
+body.v81 #main .sel-head .inner-head h1{font-size:var(--page-title,clamp(2rem,3.55vw,3rem));line-height:1.1;hyphens:manual;word-break:normal;overflow-wrap:normal;text-wrap:balance;max-width:100%}
 .v81 #main .ld81 .ld81-hero--warehouse > figure:has(>img.sel-photo){display:block;position:relative;inset:auto;width:100%;max-width:100%;padding:0;margin:0}
 .v81 #main .ld81 figure>img.sel-photo{position:static;inset:auto}
 @media(min-width:901px){.v81 #main .land .land-hero:has(>img.sel-photo){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}}

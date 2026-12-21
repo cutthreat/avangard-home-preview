@@ -98,7 +98,7 @@
     hint.textContent = [data.askHint, local ? '' : 'Скопируйте текст и вставьте его в чат или письмо.'].filter(Boolean).join(' ');
     form.querySelector('[for="ask81-question"]').textContent = cooperation() ? 'Ваше предложение' : 'Ваш вопрос';
     for (const field of inputs) error(field,'');
-    question.value = link.closest('.programme-question')?.querySelector('textarea').value ?? current.question ?? data.askDraft ?? '';
+    question.value = link.closest('.programme-question')?.querySelector('textarea')?.value ?? current.question ?? data.askDraft ?? '';
     consent.checked = false;
     display();
     dialog.showModal();
@@ -108,7 +108,12 @@
   }
   for (const a of document.querySelectorAll('main a[data-ask-topic]')) {
     const inline = a.closest('.programme-question')?.querySelector('[data-inline-question]');
-    if (inline) {
+    if (inline && a.closest('#lease-faq') && document.querySelector('#contact.lp81-inquiry')) {
+      // A question is an alternative to a quote. Collect it once, inside the dialog.
+      inline.remove();
+      a.closest('.programme-question').classList.replace('programme-question', 'lp81-faq-link');
+      a.textContent = 'Задать свой вопрос';
+    } else if (inline) {
       inline.hidden = false;
       a.textContent = local ? 'Продолжить' : 'Выбрать способ связи';
       a.className = 'button-secondary';

@@ -21,18 +21,28 @@ function show(){
  const words=terms(q.value);
  if(!words.length){status.textContent='';return}
  if(!window.landings81)return;
- const hits=window.landings81.filter(([p,n])=>words.every(w=>clean(n).includes(w)));
+ // Separate short makes such as МАЗ from КамАЗ. Preserve partial model searches.
+ const hits=window.landings81.filter(([,title])=>{
+   const text=clean(title);
+   return words.every(word=>word==='маз' ? /(?:^| )маз(?= |[0-9]|$)/.test(text) : text.includes(word));
+ });
  status.textContent=hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:'Попробуйте указать только марку или тип имущества.';
- for(const [url,title] of hits.slice(0,8)){
+ const visible=hits.slice(0,8);
+ const distinct=visible.length<3 || new Set(visible.map(row=>row[2])).size>1;
+ for(const [url,title,icon] of visible){
  const a=document.createElement('a');a.href=url.startsWith("/")?"/avangard-home-preview"+url:url;
- a.innerHTML='<img width="20" height="20" alt="" src="/avangard-home-preview/assets/al81/web/catalog.svg"><span></span><span aria-hidden="true">→</span>';
- a.children[1].textContent=title;box.append(a);
+ if(distinct && icon){
+   const img=new Image(20,20);img.alt='';img.src='/avangard-home-preview/assets/al81/web/'+icon+'.svg';a.append(img);
+ }else a.className='land-text';
+ const label=document.createElement('span');label.textContent=title;
+ const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='→';
+ a.append(label,arrow);box.append(a);
  }
 }
 let loaded=false;
 function init(){
  if(loaded)return;loaded=true;
- const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=64';script.onload=show;
+ const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=65';script.onload=show;
  script.onerror=()=>{loaded=false;status.textContent='Выберите направление в списке ниже.'};
  document.head.append(script)
 }

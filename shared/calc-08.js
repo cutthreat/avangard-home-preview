@@ -550,7 +550,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     const summary = dialog.querySelector('#lc-schedule-summary');
     if (compactSchedule) {
       const subject = subjectSelect ? subjectSelect.selectedOptions[0].textContent + ' · ' : '';
-      summary.textContent = subject + state.term + ' мес. · Суммы в ' + state.currency;
+      summary.textContent = subject + state.term + ' мес. · ' + state.currency;
       dialog.querySelector('[data-apply-schedule]').textContent = root.querySelector('[data-apply][data-draft]') ? 'Обсудить расчёт' : requestMode(mode) === 'both'
         ? 'Оставить заявку с двумя графиками' : 'Оставить заявку с графиком';
       const metrics = {
@@ -616,6 +616,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   }
 
   function render() {
+    root.dataset.calcAudience = state.client;
     if (priceLocked && !paymentLocked && !canEditTarget()) {
       if (targetDraft && (selectedResultMode() !== 'annuity' || comparison?.hidden === false)) {
         closeTargetEditor(false);

@@ -608,3 +608,301 @@ body.v81 .calc81 .lc-inputs .lc-input .term-approval:not([hidden]) {
   font-size:var(--av-copy-compact);
   line-height:1.5;
 }
+
+/* B68. Page hierarchy. Layout changes belong to the task, not the URL. */
+body.v81 #main {
+  --page-grid-gap: clamp(24px, 3.5vw, 56px);
+  --page-start: clamp(12px, 1.5vw, 24px);
+  --page-block: clamp(40px, 4.5vw, 64px);
+  --page-title: clamp(2rem, 3.55vw, 3rem);
+  --page-subtitle: clamp(1.5rem, 2.55vw, 2.125rem);
+  --page-media-radius: var(--v81-media-radius, 16px);
+}
+body.v81 #main :is(.land-hero, .lp81-hero, .ld81-hero, .v81-page-hero, .mc-hero, .mk-hero) > * {
+  min-inline-size: 0;
+}
+body.v81 #main :is(.v81-inner,.land,.iv-record,.news-story-head,.v81-home) h1 {
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+body.v81 #main :is(.v81-crumbs,.land-trail) {row-gap:4px}
+body.v81 #main .land {padding-block-start:0}
+body.v81 #main .land-trail {margin-block-end:var(--page-start)}
+body.v81 #main .land-hero > div:first-child {min-width:0}
+body.v81 #main .land-hero p {text-wrap:pretty}
+body.v81 #main .land-actions {margin-block-start:20px;gap:8px 16px}
+body.v81 #main .land-hero .mk-sign {display:block;object-position:left center}
+body.v81 #main .land-hero aside {align-self:center}
+body.v81 #main :is(.lp81,.ld81) {--lp81-section:var(--page-block)}
+body.v81 #main :is(.lp81,.ld81) > .lp81-jump {margin-block-start:24px}
+body.v81 #main .lp81-jump + :is(.lp81-band,.lp81-options,.ld81-section) {margin-block-start:clamp(28px,3vw,44px)}
+/* Product and detail pages. Same axis for title, lead and first action.
+   Content controls the height of the text column. A picture has its own frame. */
+body.v81 #main :is(.lp81-hero-copy,.ld81-copy) > .lp81-lead {
+  max-width:60ch; margin-block-start:12px; text-wrap:pretty;
+}
+body.v81 #main :is(.lp81-hero-copy,.ld81-copy) > .v81-actions {margin-block-start:20px}
+body.v81 #main .ld81 .ld81-hero {background:transparent;overflow:visible;border-radius:0}
+body.v81 #main .ld81 .ld81-hero .ld81-copy {padding:0}
+body.v81 #main .ld81 .ld81-hero > .v81-media {border-radius:var(--page-media-radius);overflow:hidden}
+body.v81 #main .ld81 .ld81-key-terms {flex-wrap:wrap;row-gap:12px;margin-top:16px;padding-top:14px}
+body.v81 #main .ld81 .ld81-hero .ld81-copy .ld81-key-terms dd {font-size:1.125rem;line-height:1.35}
+body.v81 #main .lp81-hero-copy .lp81-facts {margin-top:20px}
+body.v81 #main .lp81-hero-copy .lp81-facts p {margin:10px 0 0;line-height:1.45}
+body.v81 #main .lp81-hero-copy .lp81-facts dt {font-size:.875rem}
+body.v81 #main .lp81-hero-copy .lp81-facts dd {font-variant-numeric:tabular-nums}
+body.v81 #main .lp81-hero-copy .lp81-facts dd .av-money {white-space:nowrap}
+/* A catalogue of alternatives is a separate destination below the section bar. */
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) > ul {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;
+}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice.lp81-choice--icon {
+  grid-column:auto;grid-template-columns:24px minmax(0,1fr);gap:0 12px;
+  border:0;border-block-start:var(--av-rule);border-radius:0;
+  background:transparent;padding:16px 8px 16px 0;align-items:start;
+}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice-copy {
+  grid-template-columns:minmax(0,1fr) 20px;gap:0 8px;align-content:start;
+}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice h3 {
+  font-size:1.125rem;line-height:1.333;text-wrap:pretty;
+}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice h3 a:not(:hover) {text-decoration:none}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice p {
+  margin:6px 0 0;line-height:1.5;max-width:54ch;text-wrap:pretty
+}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice-arrow {
+  grid-area:1/2;align-self:start;justify-self:end;line-height:24px;color:var(--ink)
+}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice:is(:hover,:focus-within) :is(a,.lp81-choice-arrow) {color:var(--v81-action-ink,#a32c1b)}
+body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-siblings {margin-top:8px}
+@media (min-width:761px) {
+  body.v81 #main :is(.v81-crumbs,.land-trail) {padding-block:14px 8px}
+  body.v81 #main .v81-inner h1, body.v81 #main .v81-inner [class] h1,
+  body.v81 #main .v81-inner #direct-search-title, body.v81 #main .land .land-hero h1 {
+    font-size:var(--page-title);line-height:1.1;letter-spacing:-.038em;
+  }
+  body.v81 #main .v81-inner :is(.lp81-hero-copy,.ld81-copy,.v81-category-hero,.mc-hero,.mk-hero) h1 {max-width:100%}
+  body.v81 #main .v81-inner .v81-page-hero:not(.v81-page-split) {margin-top:var(--page-start);padding-top:0}
+  body.v81 #main .v81-inner .v81-category-hero:has(+ .v81-asset-choice) {padding-block-end:0}
+  body.v81 #main .v81-inner .v81-category-hero:has(+ .v81-asset-choice) > div:has(.v81-actions) {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px;
+  }
+  body.v81 #main .v81-category-hero:has(+ .v81-asset-choice) .v81-actions {grid-area:1/2/3; margin:0}
+  body.v81 #main .v81-inner .v81-category-hero + .v81-asset-choice {margin-top:28px}
+  body.v81 #main .v81-inner > :is(.sv81-head,.iv-head,.news-index-head,.fr81-heading,.enc81,.sd81-head,.inner-head) {margin-block-start:var(--page-start)}
+  body.v81 #main .v81-inner > :is(.lp81-hero,.ld81-hero,.mc-hero,.mk-hero,.so-hero) {margin-top:var(--page-start)}
+  body.v81 #main .v81-inner .lp81-hero:has(> .v81-media),
+  body.v81 #main .ld81 .ld81-hero:has(> .v81-media) {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--page-grid-gap);
+    align-items:center;min-height:0;overflow:visible;
+  }
+  body.v81 #main .v81-inner .lp81-hero:has(> .v81-media) .lp81-hero-copy {padding:0}
+  body.v81 #main .v81-inner :is(.lp81-hero,.ld81-hero) > .v81-media {
+    align-self:center;position:relative;overflow:hidden;min-height:0;width:100%;height:auto;
+    aspect-ratio:16/9;border-radius:var(--page-media-radius)
+  }
+  body.v81 #main .v81-inner :is(.lp81-hero,.ld81-hero):has(.lp81-facts,.ld81-key-terms) > .v81-media {aspect-ratio:3/2}
+  body.v81 #main .v81-inner :is(.lp81-hero,.ld81-hero) > .v81-media img:not(.sel-photo) {position:absolute;inset:0;width:100%;height:100%}
+  body.v81 #main .lp81-hero-copy .lp81-facts {padding:16px 20px}
+  body.v81 #main .lp81-hero-copy .lp81-facts dd {font-size:1.125rem}
+  body.v81 #main .v81-inner > :is(.lp81-options,.lp81-band,.lp81-family-guide,.land-list,.land-steps,.v81-band) > h2 {font-size:var(--page-subtitle);line-height:1.16}
+}
+@media (min-width:1160px) {
+  body.v81 #main .lp81--business > :is(.lp81-options--property,.lp81-options--equipment) > ul:has(>li:nth-child(4):last-child) {grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.v81 #main .lp81--business > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice h3 {font-size:1rem;line-height:1.5}
+  body.v81 #main .v81-inner .lp81-hero:has(.lp81-facts) > .v81-media {
+    align-self:stretch;aspect-ratio:auto;max-height:490px;
+  }
+}
+@media (min-width:761px) and (max-width:1159px) {
+  /* Move the four conditions together under both columns, preserving DOM reading order. */
+  body.v81 #main .v81-inner .lp81-hero:has(.lp81-facts) {row-gap:0;align-items:start}
+  body.v81 #main .v81-inner .lp81-hero-copy:has(.lp81-facts) {display:contents}
+  body.v81 #main .v81-inner .lp81-hero-copy:has(.lp81-facts) > :is(h1,.lp81-lead,.v81-actions) {grid-column:1}
+  body.v81 #main .v81-inner .lp81-hero:has(.lp81-facts) > .v81-media {grid-area:1 / 2 / 4;align-self:stretch;aspect-ratio:auto;min-height:200px;max-height:320px}
+  body.v81 #main .lp81-hero-copy .lp81-facts {grid-column:1/-1;container-name:lease-facts}
+  body.v81 #main .lp81-hero-copy .lp81-facts dl {grid-auto-columns:minmax(0,1fr);column-gap:16px}
+  body.v81 #main .lp81-hero-copy .lp81-facts dl > div + div {padding-inline-start:14px}
+  body.v81 #main .lp81-hero--car > .v81-media img {object-position:80% center}
+  @container lease-facts (min-width:37rem) {
+    body.v81 #main .lp81-hero-copy .lp81-facts dl:has(>div:nth-child(4):last-child) {grid-template-columns:1.3fr 1fr 1fr 1.2fr;grid-auto-flow:row}
+  }
+  body.v81 #main .lp81-hero-copy .lp81-facts dl dt {font-size:.8125rem}
+}
+@media (min-width:841px) and (max-width:1000px) {
+  body.v81 #main .lp81 .lp81-jump {--lp81-jump-gap:12px}
+  body.v81 #main .lp81 .lp81-jump li a {font-size:.8125rem}
+}
+@media (max-width:760px) {
+  body.v81 #main {--page-start:8px;--page-block:36px}
+  body.v81 #main .v81-inner > :is(.lp81-hero,.ld81-hero,.mk-hero,.mc-hero,.v81-page-hero:not(.v81-page-split),.iv-head,.news-index-head,.fr81-heading,.enc81,.sd81-head,.sv81-head) {margin-top:var(--page-start);padding-top:0}
+  body.v81 #main .land-trail {margin-bottom:8px;padding-block:2px}
+  body.v81 #main .land-actions {margin-top:16px}
+  body.v81 #main .lp81-hero-copy .lp81-facts {padding:12px;margin-top:16px}
+  body.v81 #main :is(.lp81-hero-copy,.ld81-copy) > .v81-actions {margin-top:16px}
+  body.v81 #main .ld81 .ld81-hero > .v81-media {height:auto;margin-top:16px;aspect-ratio:16/9}
+  body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) > ul {grid-template-columns:minmax(0,1fr)}
+  body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice.lp81-choice--icon {padding-block:12px}
+  body.v81 #main .lp81 > :is(.lp81-options--property,.lp81-options--equipment) .lp81-choice h3 {font-size:1rem;line-height:1.5}
+  body.v81 #main .lp81 .lp81-jump {margin-top:16px}
+  body.v81 #main .lp81 .lp81-hero > .lp81-hero-options {padding:0;background:transparent;margin-top:12px}
+  body.v81 #main .lp81 .lp81-hero-options > ul {gap:0;grid-template-columns:minmax(0,1fr)}
+  body.v81 #main .lp81 .lp81-hero-options .lp81-choice.lp81-choice--icon {
+    grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 8px 12px 0;
+    border:0;border-top:var(--av-rule);border-radius:0;
+  }
+  body.v81 #main .lp81 .lp81-hero-options .lp81-choice-copy {grid-template-columns:minmax(0,1fr) 20px}
+  body.v81 #main .lp81 .lp81-hero-options .lp81-choice h3 {font-size:1rem;line-height:1.5}
+  body.v81 #main .lp81 .lp81-hero-options .lp81-choice p {margin-top:4px}
+  body.v81 #main .lp81 .lp81-options > h2 {padding-inline-end:52px;text-wrap:pretty}
+  body.v81 #main .lp81-type #lease-conditions + .lp81-type-tabs {margin-block:32px 0}
+  body.v81 #main .lp81-jump + :is(.lp81-band,.lp81-options,.ld81-section) {margin-top:24px}
+}
+@media (max-width:360px) {
+  body.v81 #main .lp81 .lp81-hero-copy .lp81-facts {padding:10px}
+  body.v81 #main .lp81 .lp81-hero-copy .lp81-facts dt {font-size:.8125rem}
+}
+/* B68. Feedback for real links. Keep the border as the static and forced-colours fallback. */
+body.v81 #main .lp81 .lp81-choice.lp81-choice--icon:has(a):is(:hover,:focus-within) {
+  background-color:var(--canvas,#f7f7f5)
+}
+@media (prefers-reduced-motion:no-preference) {
+  body.v81 #main .lp81 .lp81-choice--icon .lp81-choice-arrow {
+    transition:transform 140ms ease-out
+  }
+  body.v81 #main .lp81 .lp81-choice--icon:focus-within .lp81-choice-arrow {
+    transform:translateX(3px)
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body.v81 #main .lp81 .lp81-choice--icon:has(a):hover .lp81-choice-arrow {
+    transform:translateX(3px)
+  }
+}
+@media (min-width:841px) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  body.v81 #main .lp81 .lp81-jump > ul a[aria-current="location"] {
+    position:relative;border-bottom-color:transparent
+  }
+  body.v81 #main .lp81 .lp81-jump > ul a[aria-current="location"]::after {
+    content:"";position:absolute;inset:auto 0 -3px;height:3px;
+    background:var(--brand-yellow);pointer-events:none;
+    transform-origin:left center;animation:av-section-line 150ms ease-out both
+  }
+}
+@keyframes av-section-line {
+  from {transform:scaleX(.35)}
+  to {transform:scaleX(1)}
+}
+@media (forced-colors:active) {
+  body.v81 #main .lp81 .lp81-jump a[aria-current="location"] {border-color:Highlight}
+}
+
+/* B69. Match the two-column page grid without changing the spacing of stacked rows. */
+@media (min-width:761px) {
+  body.v81 #main .ld81 .ld81-hero,
+  body.v81 #main .lp81 .lp81-hero,
+  body.v81 #main :is(.sel-head,.sel-guide),
+  body.v81 #main .land .land-hero,
+  body.v81 #main .land .land-hero:has(> img.sel-photo) {
+    column-gap:var(--page-grid-gap,clamp(24px,3.5vw,56px));
+  }
+  body.v81 #main .ld81 .ld81-copy > .ld81-key-terms {margin-top:20px}
+}
+
+/* Keep the domestic unit at its original size even in a wide business-style layout. */
+body.v81 #main .ld81 .ld81-hero > .v81-media.v81-media-room-ac {
+  max-width:450px;
+  height:auto;
+  aspect-ratio:450/338;
+  margin-inline:auto;
+}
+body.v81 #main .ld81 .ld81-hero > .v81-media-room-ac img {object-fit:scale-down}
+@media (max-width:760px) {
+  body.v81 #main .ld81 .ld81-hero > .v81-media:has(> img[src$="/front-excavator.webp"]) {
+    aspect-ratio:3/2;
+  }
+}
+
+/* Keep both ends of the vehicle within the frame at narrow desktop widths. */
+body.v81 #main .v81-media img[src$="/assets/car.webp"] {object-position:86% 76%}
+@media (min-width:761px) {
+  body.v81 #main .mc-choice-intro > .v81-media {align-self:start;aspect-ratio:4/3;height:auto}
+  body.v81 #main .mc-choice-intro {column-gap:var(--page-grid-gap)}
+}
+body.v81 #main .income81 .lc-output .income81-assumption {color:var(--muted);line-height:1.5}
+
+body.v81 #main .ld81-variants .lp81-option-followup a.text-link {
+  font-weight:600;text-decoration:underline;text-underline-offset:4px
+}
+
+/* On very narrow screens keep the disclosure and the value out of the chat gutter. */
+@media (max-width:359px) {
+  body.v81 #main .news-ledger .ledger-item > summary {margin-inline-end:46px;column-gap:4px}
+}
+@media (max-width:319px) {
+ body.v81 #main #leasing-offers .v81-asset-grid--details .v81-asset-link {
+  margin-inline-end:48px; width:auto; grid-template-columns:44px minmax(0,1fr); gap:6px 10px;align-items:center
+ }
+ body.v81 #main #leasing-offers .v81-asset-grid--details .v81-asset-link .v81-media {width:44px;height:44px}
+ body.v81 #main #leasing-offers .v81-asset-grid--details .v81-asset-link .v81-category-copy {display:contents}
+ body.v81 #main #leasing-offers .v81-asset-grid--details .v81-asset-link .v81-category-copy p {grid-column:1/-1;margin:0}
+ body.v81 #main #leasing-offers .v81-asset-grid--details .v81-asset-link .v81-category-copy h2 {position:relative;font-size:15px;overflow-wrap:anywhere}
+}
+
+/* B69. Topic groups in the local page directory. */
+body.v81 #main .hub69-groups {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,222px),1fr));
+  gap:24px clamp(24px,3vw,48px);
+}
+body.v81 #main .hub69-groups > section {min-width:0}
+body.v81 #main .hub69-groups h2 {
+  margin:0 0 12px;
+  font-size:clamp(1.25rem,1.75vw,1.5rem);
+  line-height:1.2;
+  text-wrap:balance;
+}
+body.v81 #main .hub69-groups ul {margin:0;padding:0;list-style:none}
+body.v81 #main .hub69-groups a,
+body.v81 #main .hub69-business a {
+  display:flex;
+  align-items:center;
+  min-height:46px;
+  padding-block:9px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+  text-decoration:underline;
+  text-decoration-color:var(--line);
+  text-underline-offset:.22em;
+}
+body.v81 #main .hub69-groups li {border-top:var(--av-rule)}
+body.v81 #main .hub69-business {margin:24px 0 0;border-top:var(--av-rule)}
+body.v81 #main :is(.hub69-groups,.hub69-business) a:is(:hover,:focus-visible) {
+  text-decoration-color:currentColor;
+}
+@media(min-width:761px) {
+  body.v81 #main .hub69-groups > :only-child ul {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;
+  }
+  @supports (grid-template-rows:subgrid) {
+    body.v81 #main .hub69-groups > section {
+      display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;
+    }
+  }
+}
+@media(max-width:760px) {
+  body.v81 #main .hub69-groups {grid-template-columns:minmax(0,1fr)}
+}
+
+body.v81 #main .hub69-groups a {
+  gap:12px;justify-content:space-between;width:100%;text-decoration:none;
+}
+body.v81 #main .hub69-groups a::after {
+  content:"";width:8px;height:8px;flex:none;margin-right:5px;
+  border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg)
+}
+body.v81 #main .hub69-groups a:is(:hover,:focus-visible) {text-decoration:underline;text-decoration-thickness:1px}
+@media (max-width:760px) {
+ body.v81 #main .v81-catalog-resources > :is(h2,p) {padding-inline-end:52px}
+}

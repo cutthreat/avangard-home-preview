@@ -50,6 +50,29 @@
   // The local simulator never loads a third-party widget or sends data.
   launcher.hidden=false;
   const dock = document.querySelector('.v81-mobile-destinations');
+  // Check the actual text lines under the handle. Empty parts of a column
+  // and section backgrounds are safe. Do not change consent or its timer.
+  function hidesReadableContent(panel) {
+    const hit = r => r.width && r.height && r.right > panel.left - 3 && r.left < panel.right + 3 &&
+      r.bottom > panel.top - 3 && r.top < panel.bottom + 3;
+    const seen = new Set();
+    const line = document.createRange();
+    for (let y=panel.top+1; y<=panel.bottom; y+=11) {
+      for (let x=panel.left+1; x<=panel.right; x+=14) {
+        for (const el of document.elementsFromPoint(x,y)) {
+          if (seen.has(el) || host.contains(el)) continue;
+          seen.add(el);
+          if (el.matches('a[href],button,input,textarea,select,summary,[role=button],img,video')) return true;
+          for (const node of el.childNodes) {
+            if (node.nodeType!==3 || !node.textContent.trim()) continue;
+            line.selectNodeContents(node);
+            if (Array.from(line.getClientRects()).some(hit)) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
   function placeLauncher(){
     const {height} = launcher.getBoundingClientRect();
     if (!height) return;
@@ -59,14 +82,27 @@
     const bottom = dock?.getBoundingClientRect();
     const panel = banner.getBoundingClientRect();
     const dockHeight = bottom?.height ? innerHeight-bottom.top : 0;
-    const panelHeight = panel.height ? dockHeight+panel.height : 0;
+    // Yield the bottom edge while the closed handle would obscure a request.
+    // This neither records a preference nor changes the inactivity timer.
+    const obstructsRequest = panel.height && !banner.classList.contains('is-expanded') &&
+      !banner.contains(document.activeElement) && (hidesReadableContent(panel) || [...document.querySelectorAll('#contact.lp81-inquiry,.lp81-contact-bar,.lp81-contact-bar + .foot-service:not([hidden]),main .calc81 .calc81-layout,main .lp81-jump,main .lp81-choice,main .lp81-hero-copy .lp81-facts,main .lp81-sibling,main .v81-asset-link,main .land-actions,main .v81-actions')].some(area => {
+        const r = area.getBoundingClientRect();
+        return r.bottom > panel.top && r.top < panel.bottom && r.right > panel.left && r.left < panel.right;
+      }));
+    banner.style.visibility = obstructsRequest ? 'hidden' : '';
+    const panelHeight = !obstructsRequest && panel.height ? dockHeight+panel.height : 0;
     const clearance = Math.max(0, dockHeight, panel.right > width-inset-height-10 ? panelHeight : 0);
     const floor = Math.ceil(clearance+inset);
     const limit = innerHeight-floor;
     const left = width-offset-height;
     const footerTop = footerRoot?.getBoundingClientRect().top ?? Infinity;
     const inFooter = footerTop < limit;
-    const top = Math.max(68, limit-height-(inFooter ? Math.min(innerHeight*.43,330) : Math.min(innerHeight*.29,220)));
+    // Allow extra travel only if the normal corner would cover a choice.
+    const protectedRow = [...document.querySelectorAll('.news-filters [data-topic],.land-find .land-grid a,.lp81-jump,.lp81-choice,.lp81-hero-copy .lp81-facts,.lp81-sibling,#contact .lp81-form,.lp81-contact-bar,main .calc81 .calc81-layout')].some(el=>{
+      const r=el.getBoundingClientRect();
+      return r.right>left-4 && r.top<limit && r.bottom>limit-height-4;
+    });
+    const top = protectedRow ? 68 : Math.max(68, limit-height-(inFooter ? Math.min(innerHeight*.43,330) : (width<=760 ? Math.min(innerHeight*.56,470) : Math.min(innerHeight*.29,220))));
     // Sample the right-hand strip. Gather real line boxes instead of treating
     // an entire paragraph or full-width row as an obstacle.
     const obstacles=[], visited=new Set();
@@ -76,15 +112,15 @@
     };
     const text=document.createRange();
     // These rows are clickable over their full area, including the space by the arrow.
-    const controls='button,select,input,textarea,summary,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group,'+
-      '.foot-actions a,.foot-up,.v81-asset-link,.v81-home-audience a,.v81-task-routes > li,.lp81-choice:has(a),.sd81-categories > li,.sd81-dealers > li';
+    const controls='button,select,input,textarea,summary,.calc81 .lc-output dd,.calc81 .calc81-comparison td,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group,'+
+      '.lp81-contact-bar a,.av-consent,.foot-actions a,.foot-up,.lp81-jump,.lp81-sibling,.v81-asset-link,.v81-home-audience a,.v81-task-routes > li,.lp81-choice:has(a),.sd81-categories > li,.sd81-dealers > li';
     // Footer rows have predictable markup. Read their labels directly, including
     // the rightmost line of a wrapped link, without hit-testing the entire strip.
     if (inFooter) {
       for (const item of footerRoot.querySelectorAll('a,button,p')) {
         const box=item.getBoundingClientRect();
         if (box.bottom<top || box.top>limit+4 || box.right<left-4 || !box.height) continue;
-        if (item.matches('.foot-actions a,.foot-up,.av-foot-button')) collect(box);
+        if (item.matches('.lp81-contact-bar a,.av-consent,.foot-actions a,.foot-up,.av-foot-button')) collect(box);
         else {
           text.selectNodeContents(item);
           for (const rect of text.getClientRects()) collect(rect);
@@ -124,6 +160,8 @@
   }
   const observer = new ResizeObserver(placeLauncher);
   for(const node of [banner,dock,launcher]) if(node) observer.observe(node);
+  // Opening optional fields can shift consent or a submit action without scrolling.
+  for (const area of document.querySelectorAll('#contact.lp81-inquiry,.lp81-contact-bar')) observer.observe(area);
   window.addEventListener('resize',placeLauncher);
   function finishMotion(event){
     if(event.target!==banner)return;
@@ -148,7 +186,7 @@
   document.addEventListener('input',afterScroll);
   document.addEventListener('click',afterScroll);
   window.addEventListener('load',afterScroll);
-  document.fonts.ready.then(afterScroll);
+  document.fonts.ready.then(placeLauncher);
   document.addEventListener('toggle',afterScroll,true);
   document.addEventListener('close',afterScroll,true);
   // Inactivity only changes the visibility of the handle. Only decide() records a choice.
@@ -237,12 +275,21 @@
     if(window.av81LiveLine) action.dataset.lineLaunch='';
     else action.onclick=()=>openLine('',action);
     nav.append(action);
+    const leadChat=document.querySelector('.lp81-hero [data-deal-chat],.ld81-hero [data-deal-chat]');
+    let duplicate=!!leadChat;
     const fit=()=>{
       const gap=parseFloat(getComputedStyle(links).columnGap)||0;
       const items=Array.from(links.children);
       const used=items.reduce((n,el)=>n+el.offsetWidth,0)+gap*(items.length-1);
-      nav.classList.toggle('has-chat',innerWidth>840 && nav.clientWidth>=used+action.offsetWidth+24);
+      nav.classList.toggle('has-chat',!duplicate && innerWidth>840 && nav.clientWidth>=used+action.offsetWidth+24);
     };
+    // Keep a single visible text action until its counterpart has scrolled out.
+    if (leadChat && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry])=>{
+        duplicate=entry.isIntersecting;
+        fit();
+      },{rootMargin:'-52px 0px 0px'}).observe(leadChat);
+    } else duplicate=false;
     const sizes=new ResizeObserver(fit);
     sizes.observe(nav);
     sizes.observe(action);

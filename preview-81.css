@@ -78,8 +78,8 @@ body.v81 .av-preview input[role=switch] {position:relative;appearance:none;width
 body.v81 .av-preview input[role=switch]:checked {background:var(--red)}
 .av-preview input[role=switch]:checked::before {transform:translateX(20px)}
 .av-preview input[role=switch]:disabled {opacity:.7}
-body.v81 .av-preview .av-launch {position:fixed;inset:auto 25px calc(var(--safe) + 14px) auto;z-index:6;width:56px;height:56px;color:white;background:#ec650c;box-shadow:0 0 0 6px #ff832533,0 5px 15px #5b250d33;border-radius:50%}
-body.v81 .av-preview .av-launch:hover {background:#cc5000}
+body.v81 .av-preview .av-launch {position:fixed;inset:auto 25px calc(var(--safe) + 14px) auto;z-index:6;width:56px;height:56px;color:white;background:#d67e29;box-shadow:0 0 0 6px #d67e292e,0 5px 15px #0000001f;border-radius:50%}
+body.v81 .av-preview .av-launch:hover {background:var(--brand-red)}
 body.v81 .av-preview .av-line {position:fixed;inset:auto 22px 22px auto;width:390px;height:min(580px,92dvh);margin:0;padding:0;background:#f1f4f6}
 body.v81 .av-preview .av-line[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
 body.v81 .av-preview .av-line header {padding:14px 16px;color:white;background:#aa3916;gap:11px}

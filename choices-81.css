@@ -94,7 +94,7 @@ body.v81 #main .iv-resources .iv-actions {display:contents}
 body.v81 #main .iv-resources :is(a,button):not([hidden]){min-height:44px;display:inline-flex;gap:9px;align-items:center;margin:0;color:#202121;font-size:.9rem;line-height:1.35;font-weight:550}
 body.v81 #main .iv-resources :is(a,button)[hidden]{display:none}
 body.v81 #main .iv-resources :is(a,button)::before {content:'';width:20px;height:20px;flex:none;background:#c43b27;mask:var(--mark) center/contain no-repeat}
-.iv-resources a {--mark:url(assets/al81/web/904.svg)}
+.iv-resources a[href*="avangard_financials"] {--mark:url(assets/al81/web/report.svg)}
 .iv-resources a[data-iv-guide] {--mark:url(assets/al81/web/bond.svg)}
 .iv-resources a[data-iv-token] {--mark:url(assets/al81/web/token.svg)}
 .iv-resources a[href="#income-calculator"] {--mark:url(assets/al81/web/calc.svg)}
@@ -186,4 +186,161 @@ body.v81 .av-choice-items .av-unit-icon[data-unit="Br"]::before {
 }
 @media (max-width:460px) {
   .large-type body.v81 #main .lp81-type-tabs {display:grid;grid-template-columns:1fr;justify-items:start;gap:0}
+}
+/* B67: audience denotes selection, never an error or a change of terms. */
+body.v81 {--private-accent:var(--brand-yellow,#edc226);--business-accent:var(--brand-red,#c63c29)}
+body.v81 .menu-bar>li:has(>.av-section[href*="/home/fizlitsa/"]),
+body.v81 .av-section[href*="/home/fizlitsa/"] {--section-accent:var(--private-accent)}
+body.v81 .menu-bar>li:has(>.av-section[href*="/home/lessees/"]),
+body.v81 .av-section[href*="/home/lessees/"],
+body.v81:has(.v81-desktop-nav .av-section[aria-current][href*="/home/lessees/"]) {--section-accent:var(--business-accent)}
+body.v81 .menu-bar>li:has(>.av-section[href*="/home/investors/"]),
+body.v81 .av-section[href*="/home/investors/"],
+body.v81[data-area=investments] {--section-accent:var(--invest-accent)}
+body.v81 .v81-desktop-nav .menu-bar>li:has(>.av-section:is([href*="/home/lessees/"],[href*="/home/fizlitsa/"],[href*="/home/investors/"])):has(details[open]),
+body.v81 .v81-desktop-nav:not(:has(details[open])) li:has(>.av-section[aria-current]) {box-shadow:inset 0 -4px var(--section-accent,var(--private-accent))}
+body.v81 .v81-mobile-drawer .v81-menu .av-section[aria-current] .v81-nav-full::after {background:var(--section-accent,var(--private-accent))}
+body.v81 .v81-quick a[aria-current=page] {background:linear-gradient(var(--section-accent,var(--private-accent)) 0 0) bottom/100% 4px no-repeat}
+/* HIG 1.9. Brand guide 3.1 p.11. One line marks selection, red is the next action. */
+body.v81 {--invest-accent:var(--brand-yellow)}
+body.v81 #main #invest-catalog .iv-top nav,
+body.v81 #main .income81 .income81-period .calc81-segment {background:var(--warm)}
+body.v81 #main #invest-catalog .iv-kind {align-items:center;grid-auto-rows:auto}
+body.v81 #main #invest-catalog .iv-kind small {grid-column:2/-1;text-align:left;justify-self:stretch}
+body.v81 #main #invest-catalog .iv-kind:not([aria-current]) img {filter:grayscale(1) brightness(.85)}
+@media (max-width:360px) {
+ body.v81 #main #invest-catalog .iv-kind small {grid-column:1/-1;text-align:center}
+}
+body.v81 #main #invest-catalog .iv-kind[aria-current],
+body.v81[data-area=investments] #main .av-choices .av-choice-items button[role=radio][aria-checked=true],
+body.v81 #main #invest-catalog .iv-foot nav button[aria-current],
+body.v81 #main .income81-switch input:checked + span,
+body.v81 #main .income81 .income81-period .calc81-segment label:has(input:checked),
+body.v81 #main .b62-calc .b62-choices input:checked + span,
+body.v81 #main .income81 .income81-breakdown[open] summary {
+  color:var(--ink);background:var(--paper);border-color:var(--av-field-border);
+  box-shadow:inset 0 -3px var(--invest-accent);font-weight:650
+}
+body.v81 #main #invest-catalog .iv-kind[aria-current] :is(span,small) {color:inherit}
+body.v81 #main #invest-catalog .iv-kind[aria-current] img {filter:none}
+body.v81 #main .income81 .income81-period .calc81-segment label::before {content:none}
+body.v81 #main .income81 .income81-period .calc81-segment label {min-height:44px}
+body.v81 #main .income81-switch label > input[name=instrument]:not(:checked) + span::before {background:var(--muted)}
+body.v81 #main .income81-switch label > input[name=instrument]:checked + span::before {background:var(--brand-red)}
+body.v81 #main .av-invest-channel a {color:var(--ink);background:var(--paper);border:1px solid var(--av-field-border)}
+body.v81 #main .iv-record-state {border-inline-start-color:var(--invest-accent)}
+body.v81 #main .av-bond-state {color:var(--ink);background:var(--warm)}
+body.v81 #main .v81-home #investments.v81-invest {background:var(--canvas);color:var(--ink)}
+body.v81 #main #investments .v81-investor-routes {background:var(--line);color:var(--ink)}
+body.v81 #main #investments .v81-investor-routes > div {background:var(--paper)}
+body.v81 #main #investments .v81-investor-routes a {color:var(--ink);text-decoration-color:var(--brand-yellow)}
+body.v81 #main #investments .v81-investor-routes p {color:var(--muted)}
+body.v81 #main #investments .v81-investor-routes a:focus-visible {outline-color:var(--ink)}
+@media (hover:hover) {
+  body.v81 #main #investments .v81-investor-routes > div:hover,
+  body.v81 #main .av-invest-channel a:hover {background:var(--av-hover)}
+  body.v81 #main #invest-catalog .iv-kind:not([aria-current]):hover,
+  body.v81 #main #invest-catalog .iv-row:hover {background:var(--canvas);color:var(--ink)}
+}
+@media (forced-colors:active) {
+  body.v81 #main #invest-catalog .iv-kind[aria-current],
+  body.v81[data-area=investments] #main :is([aria-checked=true],label:has(input:checked),button[aria-current]) {outline:2px solid Highlight;outline-offset:-3px}
+}
+/* Reserve one column for the document label and extension. */
+@media (min-width:981px) and (max-width:1260px) {
+ body.v81 #main #invest-catalog :is(.iv-row,.iv-labels) {grid-template-columns:minmax(114px,1fr) minmax(75px,.65fr) minmax(120px,1.2fr) minmax(110px,1fr) minmax(106px,1fr) minmax(203px,1.5fr);gap:10px}
+}
+@media (min-width:801px) and (max-width:980px) {
+ body.v81 #main #invest-catalog :is(.iv-row,.iv-labels) {grid-template-columns:minmax(100px,1fr) 60px minmax(110px,1.1fr) minmax(104px,1fr) 94px minmax(177px,1.5fr);gap:7px}
+ body.v81 #main #invest-catalog .iv-document .av-file-link {font-size:.8125rem;column-gap:4px}
+}
+body.v81 #main #invest-catalog .iv-document .av-file-format {white-space:nowrap}
+body.v81 #main .iv-guide-entry {text-wrap:pretty}
+/* Use the audience accent only on the selected client. */
+body.v81 .calc81 {
+  --calc-client-line:var(--brand-yellow);
+  --calc-accent:var(--brand-yellow);
+  --calc-wash:var(--paper)
+}
+body.v81 .calc81[data-calc-audience=legal] {--calc-client-line:var(--brand-red)}
+body.v81 .calc81 .calc81-layout fieldset.calc81-segment:has([name=client]) label:has(input:checked) {
+  background:var(--paper);color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--calc-client-line)
+}
+body.v81 .calc81 .calc81-segment label:has(input:focus-visible) {outline:2px solid var(--ink);outline-offset:-3px}
+body.v81 #main .calc81 .lc-settings .asset-rail label img,
+body.v81 .calc-drawer .calc81 .lc-settings .asset-rail label img {filter:grayscale(1) brightness(.85)}
+body.v81 .calc81 .lc-settings .asset-rail label:not([hidden]):has(input:checked),
+body.v81 .calc81 .lc-settings .av-choices[data-field=currency] .av-choice-items button[role=radio][aria-checked=true] {
+  background:var(--brand-yellow);color:var(--ink);font-weight:700;box-shadow:none
+}
+body.v81 :is(#main,.calc-drawer) .calc81 .lc-settings .asset-rail label:has(:checked) img {filter:brightness(0)}
+
+body.v81 .calc81 .lc-input input[type=range]:enabled::-webkit-slider-thumb {box-shadow:inset 0 0 0 1.5px var(--ink)}
+body.v81 .calc81 .lc-input input[type=range]:enabled::-moz-range-thumb {box-shadow:inset 0 0 0 1.5px var(--ink)}
+body.v81 #main .calc81 .calc81-segment label:has(input:checked),
+body.v81 .calc-drawer .calc81 .calc81-segment label:has(input:checked) {font-weight:700}
+body.v81 .calc81[data-tyre-program] .calc81-controls { width:100%; min-width:0; box-sizing:border-box; }
+
+body.v81 .calc81 .calc81-layout .calc81-schedule-toggle:not(:has([aria-expanded=true])) label:has(input:checked),
+body.v81 .calc81 .lc81-schedule #lc-schedule-mode label:has(input:checked),
+body.v81 .calc81 .calc81-compare-button[aria-expanded=true] {
+  background:var(--calc-wash);box-shadow:inset 0 -3px var(--calc-accent);color:var(--ink)
+}
+body.v81 .calc81 .lc-input input[type=range]:enabled::-webkit-slider-thumb {background:var(--calc-accent)}
+body.v81 .calc81 .lc-input input[type=range]:enabled::-moz-range-thumb {background:var(--calc-accent)}
+/* Focus moves to a static heading for announcement. Real controls keep a keyboard ring. */
+body.v81 .calc81 :is(h2,h3,.calc81-controls)[tabindex="-1"]:focus,
+body.v81 .calc-drawer :is(h2,h3)[tabindex="-1"]:focus {outline:none;box-shadow:none}
+body.v81 .calc81 :is(button,a,summary):focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+body.v81 .calc81 .lc81-schedule .lc-payment-list summary:focus-visible {outline-offset:-3px}
+body.v81 .calc81 .lc81-schedule-action-row > button[data-use-schedule-summary]:not([hidden]) {
+  display:inline-grid;place-items:center;flex:0 0 48px;align-self:stretch;
+  inline-size:48px;min-inline-size:48px;min-block-size:48px;padding:0;
+  color:var(--ink);background:var(--warm,#f1f1ef);border:0;border-radius:10px;text-decoration:none
+}
+body.v81 .calc81 .lc81-schedule-action-row > button[data-use-schedule-summary]:hover {background:#e4e4e1}
+body.v81 .calc81 [data-use-schedule-summary]::before {content:none}
+body.v81 .calc81 [data-use-schedule-summary] svg {width:24px;height:24px;display:block}
+body.v81 .calc81 .calc81-pencil {display:grid;place-items:center;flex:0 0 20px;inline-size:20px;block-size:20px;background:none;color:var(--business-accent)}
+body.v81 .calc81 .calc81-example-hint {display:none}
+body.v81 .calc81:has([data-calc-example-price]:not([hidden])) .calc81-example-hint {
+  display:block;color:var(--muted);font-size:.875rem;line-height:1.45;margin:0 0 12px;
+}
+body.v81 .calc81:has(.calc81-example-hint) .lc-output [data-calc-example-price] {display:none}
+body.v81 .calc81 .calc81-result-header {margin-bottom:12px}
+body.v81 .calc81 .calc81-result-header h3 {margin:0}
+body.v81 .calc81 .calc81-result-header .calc81-mobile-edit {display:none}
+@media(max-width:760px) {
+  body.v81 .calc81[data-mobile-result] .lc-output [data-calc-example-price]:not([hidden]) {display:block;margin:0 0 10px}
+  body.v81 .calc81[data-mobile-result] .calc81-result-header {display:flex;flex-direction:column;align-items:flex-start}
+  body.v81 .calc81[data-mobile-result] .calc81-result-header .calc81-mobile-edit {
+    display:inline-flex;order:-1;align-items:center;gap:8px;min-height:44px;padding:0;font-size:.875rem;text-decoration:none
+  }
+  body.v81 .calc81[data-mobile-result] .calc81-result-header .calc81-mobile-edit::before {
+    content:"";width:9px;height:9px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg);margin-left:3px
+  }
+  body.v81 .calc81[data-mobile-result] #lc-payment-results {scroll-margin-top:128px}
+  body.v81 .calc-drawer .calc81[data-mobile-result] #lc-payment-results {scroll-margin-top:60px}
+}
+@media(forced-colors:active) {
+  body.v81 .calc81 .calc81-segment label:has(input:checked),body.v81 #invest-catalog .iv-kind[aria-current] {border:2px solid Highlight}
+  body.v81 .calc81 :is(button,a,summary):focus-visible {outline-color:Highlight}
+}
+
+/* Text and accessible name come from the same comparison state. */
+body.v81 .calc81 .calc81-segment .calc81-compare-button[aria-expanded] .calc81-compare-label::after {content:none}
+body.v81 .calc81 .calc81-segment .calc81-compare-button[aria-expanded] .calc81-compare-label {font-size:var(--av-control-caption,.875rem)}
+body.v81 .calc81 .calc81-segment:has(.calc81-compare-button[aria-expanded=true]) label:has(input:checked) {background:transparent;box-shadow:none}
+body.v81 .v81-mobile-destinations a[href*="/home/investors/"][aria-current]::before {background:var(--invest-accent)}
+body.v81:has(main .calc81[data-calc-audience=legal]) .v81-mobile-destinations a[aria-current][href*="/home/lessees/ca/"]::before {background:var(--business-accent)}
+body.v81:has(main .calc81[data-calc-audience=physical]) .v81-mobile-destinations a[aria-current][href*="/home/lessees/ca/"]::before {background:var(--private-accent)}
+body.v81 .calc81 #lc-schedule-summary {text-wrap:balance}
+@media(max-width:360px) {
+  body.v81 .calc81 .lc81-schedule-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.v81 .calc81 .lc81-schedule-metrics > div:nth-child(n) {margin:0;border:0;padding:4px 8px}
+  body.v81 .calc81 .lc81-schedule-metrics > div:nth-child(even) {border-inline-start:var(--av-rule)}
+  body.v81 .calc81 .lc81-schedule-metrics > div:nth-child(n+3) {border-block-start:var(--av-rule)}
+  body.v81 .calc81 .lc81-schedule-metrics dd {white-space:normal}
+  body.v81 .calc81 .lc81-schedule-head {padding-block:6px}
+  body.v81 .calc81 .lc81-schedule-tools {margin-top:6px;gap:6px}
 }

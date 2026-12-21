@@ -3,8 +3,8 @@
   const assets = new URL('assets/al81/web/',document.currentScript.src);
   const labels = {
     auto: ['201','Легковое авто'], transport: ['607','Транспорт и спецтехника'],
-    housing: ['411','Жильё'], realty: ['402','Коммерческая недвижимость'],
-    equipment: ['503','Оборудование'], tires: ['wheel','Шины и диски'], other:['108','Другое']
+    housing: ['home','Жильё'], realty: ['402','Коммерческая недвижимость'],
+    equipment: ['503','Оборудование'], tires: ['wheel','Шины и диски'], other:['catalog','Другое']
   };
   let group = 0;
   // Keep the select as the common source for deep links, restoration, examples and validation.
@@ -23,7 +23,7 @@
     set.append(legend,rail,caption);
     const name = 'asset-choice-' + (++group);
     const items = Array.from(select.options, option => {
-      const [icon] = labels[option.value] || ['108',option.text];
+      const [icon] = labels[option.value] || ['catalog',option.text];
       const label = document.createElement('label');
       const input = document.createElement('input');
       input.type = 'radio';
@@ -32,8 +32,7 @@
       input.setAttribute('aria-label',option.text);
       label.title = option.text;
       const image = new Image(22,22);
-      image.src = icon === 'wheel' ? 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="#e83b26"><circle cx="12" cy="12" r="9" stroke-width="5"/><circle cx="12" cy="12" r="3" stroke-width="3"/></g></svg>') : new URL(icon+'.svg',assets);
-      if (option.value === 'housing') image.src = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#e83b26" d="M2 10 11 2q1-1 2 0l9 8q1 2-1 3h-1v7q0 2-2 2h-4v-7h-4v7H6q-2 0-2-2v-7H3q-2-1-1-3"/></svg>');
+      image.src = new URL(icon+'.svg',assets);
       image.alt = '';
       label.append(input,image);
       rail.append(label);
@@ -269,11 +268,12 @@
     ['[download],[data-iv-export]','download'], ['[data-print-document],[data-print]','print'],
     ['[data-ask-topic],[data-invest-ask],[data-deal-chat]','903'],
     ['[data-calculator-open],[data-calc],[data-calc-open],.lease-payment-action','calc'],
-    ['[data-compare-toggle],.calc81-compare-button','102'],
+    ['[data-compare-toggle],.calc81-compare-button','compare'],
     ['[data-schedule],.income81-breakdown > summary','calendar'],
     ['[data-apply],[data-apply-schedule],[data-lp81-inquiry],.lp81-form-actions [type="submit"],.calc81-request-send [type="submit"]','901'],
     ['.iv-form [type="submit"]','call'],
-    ['.mc-model-audience a[href="#contact"],.button-primary[href="#contact"],.button-secondary[href="#contact"],[href="#lease-offer"]','901'],
+    ['.mc-model-audience a[href="#contact"],.button-primary[href="#contact"],.button-secondary[href="#contact"]','901'],
+    ['[href="#lease-offer"],.lp81-offer-launch','attach'],
     ['.button-primary[href$="/home/lizing-dlya-chastnyh-lits-i-biznesa/"],.button-primary[href="#catalog"],.button-primary[href="#property"],.button-primary[href="#assets"],.button-primary[href="#land-q"]','catalog'],
     ['.iv-resources a[href*="avangard_financials"]','report'],
     ['.iv-resources a[href*="/bonds/"]','bond'],['.iv-resources a[href*="/tokens/"]','token'],

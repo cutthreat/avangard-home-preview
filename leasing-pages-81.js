@@ -445,7 +445,8 @@
       button.type = 'button';
       button.textContent = label;
       if (window.av81ChoiceImage && !/^(←|Очистить|Отмена)/.test(label)) {
-        button.prepend(window.av81ChoiceImage(label,'subject'));
+        const icon = window.av81ChoiceImage(label,'subject');
+        if (icon) button.prepend(icon);
       }
       if (checked) button.setAttribute('aria-current','true');
       button.onclick = action;
@@ -680,4 +681,112 @@
     window.addEventListener('hashchange', restore);
     restore();
   }
+
+  // The request is the only open contact form. Keep fields and their listeners
+  // in the original form so changes, validation and the example picker still work.
+  if (!contact || !contact.closest('main')) return;
+  const intro = contact.querySelector('.lp81-inquiry-intro');
+  // Only merge the two neighbouring contact areas at the actual end of main.
+  // In particular, leave catalogues with related items after the form intact.
+  function isLastInquiry() {
+    for (let node = contact; node && node.tagName !== 'MAIN'; node = node.parentElement) {
+      for (let next = node.nextElementSibling; next; next = next.nextElementSibling) {
+        if (!next.matches('template,script,dialog')) return false;
+      }
+    }
+    return true;
+  }
+  const terminal = isLastInquiry();
+
+  if ((terminal || document.querySelector('#lease-faq')) && !form.closest('dialog') && !form.querySelector('[data-lp81-optional-fields]')) {
+    const note = form.querySelector(':scope > .application-comment');
+    const kind = subject?.closest('details.lp81-offer-help');
+    const housing = Boolean(exampleTemplate);
+    if (note && !(kind && subject.required) && !form.classList.contains('preview-draft') && !form.elements.comment.required) {
+      const extra = document.createElement('details');
+      extra.className = 'lp81-offer-help lp81-extra';
+      const summary = document.createElement('summary');
+      summary.textContent = kind ? (subject.getAttribute('aria-label') || 'Вид имущества') + ' и комментарий'
+                                 : 'Добавить комментарий';
+      const url = form.elements.offer;
+      const offerRow = url?.closest('label');
+      const phoneRow = form.elements.phone?.closest('label');
+      const supplementary = !kind && url?.type === 'url' && !url.required && phoneRow &&
+        offerRow?.parentElement === form && phoneRow.nextElementSibling === offerRow &&
+        !page.querySelector('a[href="#lp81-offer-url"]');
+      (kind || (supplementary && offerRow) || note).before(extra);
+      extra.append(summary);
+      if (kind) {
+        extra.append(...Array.from(kind.children).filter(child => child.tagName !== 'SUMMARY'));
+        kind.remove();
+      }
+      if (supplementary) {
+        summary.textContent = 'Добавить ссылку или комментарий';
+        extra.append(offerRow);
+        if (url.value || location.hash === '#' + url.id) extra.open = true;
+      }
+      extra.append(note);
+      extra.addEventListener('invalid', () => { extra.open = true; }, true);
+      form.addEventListener('reset', () => { extra.open = false; });
+    }
+    if (equipmentList && proposalWorkspace) {
+      intro.querySelector('h2 + p').textContent = 'Укажите оборудование и количество или приложите предложение продавца.';
+      const hint = proposalWorkspace.querySelector('#horeca-list-help');
+      if (hint) hint.textContent = 'Можно вставить ссылку на предложение.';
+      equipmentList.rows = 2;
+    }
+    if (housing) {
+      const heading = intro.querySelector('h2');
+      const title = [...heading.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+      if (title) title.textContent = 'Расчёт по жилью';
+      intro.querySelector('h2 + p').textContent = 'Есть объявление? Добавьте ссылку. Без неё укажите район и цену.';
+      contact.classList.add('lp81-housing-request');
+    }
+    if (contact.matches('.lp81-inquiry--known-subject') && subject) {
+      // Keep explicit selections visible, even when the extra fields are folded.
+      const sync = () => form.classList.toggle('lp81-default-kind', subject.selectedIndex === 0);
+      sync();
+      form.addEventListener('change', sync);
+      form.addEventListener('reset', () => queueMicrotask(sync));
+    }
+  }
+
+  if (!terminal) return;
+  const service = document.querySelector('.v81-footer .foot-service');
+  const officePhone = service?.querySelector('.foot-phones [href^="tel:"]');
+  if (!officePhone || !intro) return;
+  const phone = contact.querySelector(':scope > a[href^="tel:"],.lp81-inquiry-intro > a[href^="tel:"],.preview-alternatives > a[href^="tel:"]');
+  const footerChat = service.querySelector('.foot-chat');
+  const chat = intro.querySelector(':scope > [data-deal-chat]') || footerChat;
+  const bar = document.createElement('div');
+  bar.className = 'lp81-contact-bar';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.textContent = 'Все контакты и часы работы';
+  service.id ||= 'lp81-office';
+  toggle.setAttribute('aria-controls', service.id);
+  const expand = open => {
+    service.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => expand(service.hidden));
+  service.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      expand(false);
+      toggle.focus();
+    }
+  });
+  service.before(bar);
+  bar.append(phone || officePhone.cloneNode(true));
+  if (!phone || phone.href === officePhone.href) officePhone.hidden = true;
+  if (chat) {
+    chat.className = 'text-link';
+    bar.append(chat);
+    // The widget reveals all its launchers on DOMContentLoaded. Keep one node.
+    if (footerChat && footerChat !== chat) footerChat.remove();
+  }
+  bar.append(toggle);
+  expand(false);
+  contact.classList.add('lp81-final');
+  document.body.classList.add('lp81-final-page');
 })();
