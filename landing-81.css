@@ -1,0 +1,40 @@
+.land{padding-block:24px 56px;overflow-wrap:anywhere}
+.land-trail{font-size:14px;line-height:1.6;margin-bottom:32px;color:#585858}
+.land-trail a{text-decoration:underline;text-underline-offset:4px}
+.land-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:5%;align-items:center}
+.land .land-hero h1{font-size:clamp(28px,3.5vw,52px);line-height:1.12;text-wrap:balance;margin:0 0 18px}
+.land-hero p{font-size:17px;line-height:1.55;max-width:60ch}
+.land-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.land-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;text-align:center}
+.land-actions .button-primary img{filter:brightness(0) invert(1)}
+.land-hero aside,.land-find{background:#f6f6f4;padding:clamp(16px,2vw,30px);border-radius:18px}
+.land-hero aside h2,.land-find label{font-size:20px;font-weight:600;line-height:1.3}
+.land-hero aside ul{list-style:none;padding:0;margin:18px 0}
+.land-hero aside li{display:grid;grid-template-columns:20px 1fr;gap:12px;margin-block:12px;line-height:1.45}
+.land img,.land-find img{width:20px;height:20px;object-fit:contain}
+.land-find{margin:24px 0}
+.land-find input{display:block;width:100%;background:white;padding:12px;font:inherit;font-size:16px;margin:12px 0 0;border:1px solid #888;border-radius:10px}
+.land-find [role=status]:not(:empty){margin-top:16px}
+.land-grid,.land-steps ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+.land-grid a{display:grid;grid-template-columns:20px minmax(0,1fr) 18px;align-items:center;gap:12px;min-height:54px;padding-block:12px;border-bottom:1px solid #ddd;line-height:1.4;font-size:15px;overflow-wrap:anywhere}
+.land-grid a:hover,.land-list summary:hover{color:#ae2816}
+.land-list summary{cursor:pointer;padding:15px 0;border-bottom:1px solid #ddd;font-weight:600}
+.land-list,.land-steps,.land #contact{margin:44px 0}
+.land-list h2,.land-steps h2{margin:0 0 18px}
+.land-steps ol{list-style:none;padding:0;counter-reset:step}
+.land-steps li{border-top:1px solid #ccc;padding:16px 0;line-height:1.55}
+.land-steps b{display:block;margin-bottom:8px}
+.land-steps b:before{counter-increment:step;content:'0' counter(step);margin-right:10px;color:#b42f1a}
+.land p a img{vertical-align:middle;margin-right:8px}
+@media(max-width:900px){.land-hero{grid-template-columns:1fr;gap:24px}.land-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.land-grid,.land-steps ol{grid-template-columns:1fr}.land-actions a{width:100%}.land-hero p{font-size:16px}.land-trail{margin-bottom:20px}.land-hero>div,.land-hero aside{min-width:0}.land-list,.land-steps,.land #contact{margin:32px 0}.land-find input::placeholder{font-size:14px}}
+body.v81 main .land .land-hero aside h2{font-size:clamp(20px,1.6vw,24px)!important;line-height:1.25}
+body.v81 main .land .land-trail{display:flex;flex-wrap:wrap;gap:6px;height:auto;white-space:normal;overflow:visible}
+.land-trail a{max-width:100%;white-space:normal}
+.land-list details details{padding-left:14px}
+
+.land-list details p{max-width:72ch;line-height:1.55;margin-block:16px}
+
+.land-trust{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-block:1px solid #ddd;padding:20px 0}
+.land-trust p{margin-top:6px;font-size:15px;line-height:1.5}
+.land-trust .land-actions{margin:0;gap:16px}

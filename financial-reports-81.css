@@ -24,7 +24,7 @@
 }
 .fr81-archive { width: min(100%, 54rem); margin: .65rem 0 0; }
 .fr81-archive summary { display: list-item; width: fit-content; min-height: 44px; padding: .65rem 0; cursor: pointer; font-weight: 600; }
-.fr81-archive ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr)); gap: .25rem; }
+.fr81-archive ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr)); gap: .25rem; }
 .fr81-archive a, .fr81-fragments > a {
   display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .16em;
 }

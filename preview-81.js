@@ -16,24 +16,24 @@
     '<div class="av-prefs"></div><p>В макете сохраняется только ваш выбор. Внешние сервисы отключены. <a href="'+policy+'" target="_blank" rel="noopener">Политика cookie</a></p>'+
     '<div class="av-decisions"><button type="button" data-mode="basic">Только необходимые</button><button type="button" data-mode="save">Сохранить выбор</button><button type="button" data-mode="all">Разрешить все</button></div></dialog>'+
     '<button type="button" class="av-launch" aria-haspopup="dialog" aria-label="Открыть чат" hidden>'+mark+'</button>'+
-    '<dialog class="av-line" aria-labelledby="av-line-title"><header>'+mark+'<div><h2 id="av-line-title">АВАНГАРД ЛИЗИНГ</h2><span>Открытая линия · Демо</span></div><button type="button" class="preview-x" aria-label="Закрыть чат">×</button></header>'+
-    '<p class="av-demo-badge">Тестовый чат. Сообщения остаются на этой странице. Не вводите личные данные.</p>'+
+    '<dialog class="av-line" aria-labelledby="av-line-title"><header>'+mark+'<div><h2 id="av-line-title">АВАНГАРД ЛИЗИНГ</h2><span>Открытая линия</span></div><button type="button" class="preview-x" aria-label="Закрыть чат">×</button></header>'+
     '<div role="log" aria-label="Диалог" aria-live="polite" class="av-log"><p>Здравствуйте! Чем можем помочь?</p></div>'+
     '<form method="dialog"><textarea placeholder="Напишите сообщение…" aria-label="Сообщение" rows="2" maxlength="8000" required></textarea>'+
-    '<button type="submit" aria-label="Отправить в тестовом чате" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 2 23 12 2 22l2-8 12-2L4 10Z"/></svg></button></form></dialog>';
+    '<button type="submit" aria-label="Подготовить сообщение" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 2 23 12 2 22l2-8 12-2L4 10Z"/></svg></button></form></dialog>';
   document.body.append(host);
   const $=s=>host.querySelector(s);
   const banner=$('.av-cookie'),settings=$('.av-config'),chat=$('.av-line'),launcher=$('.av-launch');
   const footer=document.querySelector('.v81-footer-links');
-  const manage=document.createElement('button'),contact=document.createElement('button');
-  manage.type=contact.type='button';manage.className=contact.className='av-foot-button';
-  manage.textContent='Настройки cookie';contact.innerHTML=mark+'Чат';
-  manage.setAttribute('aria-haspopup','dialog');contact.setAttribute('aria-haspopup','dialog');
-  (footer||host).append(manage,contact);
+  const footerRoot=footer?.closest('footer');
+  const manage=document.createElement('button');
+  manage.type='button';manage.className='av-foot-button';
+  manage.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Настройки cookie';
+  manage.setAttribute('aria-haspopup','dialog');
+  (footer||host).append(manage);
   const groups=[
     ['essential','Необходимые','Работа сайта, безопасность форм и сохранение выбора. Всегда включены.'],
     ['analytics','Аналитика','Статистика посещений и действий помогает улучшать страницы и сервисы.'],
-    ['functional','Функциональные','Дополнительные функции сайта. Демо-чат доступен при любом выборе.'],
+    ['functional','Функциональные','Дополнительные функции сайта. Чат открывается по вашему запросу.'],
     ['marketing','Маркетинг','Оценка эффективности рекламы и подбор предложений.']
   ];
   const controls=groups.map(([key,title,detail],i)=>{
@@ -55,7 +55,7 @@
     if (!height) return;
     const width = document.documentElement.clientWidth;
     const inset = parseFloat(getComputedStyle(launcher).right) || 14;
-    const offset = launcher.classList.contains('av-chat-rail') ? 14 : inset;
+    const offset = inset;
     const bottom = dock?.getBoundingClientRect();
     const panel = banner.getBoundingClientRect();
     const dockHeight = bottom?.height ? innerHeight-bottom.top : 0;
@@ -64,7 +64,9 @@
     const floor = Math.ceil(clearance+inset);
     const limit = innerHeight-floor;
     const left = width-offset-height;
-    const top = Math.max(68, limit-height-Math.min(innerHeight*.29,220));
+    const footerTop = footerRoot?.getBoundingClientRect().top ?? Infinity;
+    const inFooter = footerTop < limit;
+    const top = Math.max(68, limit-height-(inFooter ? Math.min(innerHeight*.43,330) : Math.min(innerHeight*.29,220)));
     // Sample the right-hand strip. Gather real line boxes instead of treating
     // an entire paragraph or full-width row as an obstacle.
     const obstacles=[], visited=new Set();
@@ -75,8 +77,21 @@
     const text=document.createRange();
     // These rows are clickable over their full area, including the space by the arrow.
     const controls='button,select,input,textarea,summary,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group,'+
-      '.v81-asset-link,.v81-home-audience a,.v81-task-routes > li,.lp81-choice:has(a),.sd81-categories > li,.sd81-dealers > li';
-    for (let y=limit;y>=top;y-=12) {
+      '.foot-actions a,.foot-up,.v81-asset-link,.v81-home-audience a,.v81-task-routes > li,.lp81-choice:has(a),.sd81-categories > li,.sd81-dealers > li';
+    // Footer rows have predictable markup. Read their labels directly, including
+    // the rightmost line of a wrapped link, without hit-testing the entire strip.
+    if (inFooter) {
+      for (const item of footerRoot.querySelectorAll('a,button,p')) {
+        const box=item.getBoundingClientRect();
+        if (box.bottom<top || box.top>limit+4 || box.right<left-4 || !box.height) continue;
+        if (item.matches('.foot-actions a,.foot-up,.av-foot-button')) collect(box);
+        else {
+          text.selectNodeContents(item);
+          for (const rect of text.getClientRects()) collect(rect);
+        }
+      }
+    }
+    for (let y=Math.min(limit,footerTop-1);y>=top;y-=12) {
       for (let x=left+2;x<width-offset;x+=16) {
         for (const hit of document.elementsFromPoint(x,y)) {
           if (host.contains(hit) || visited.has(hit) || hit===document.documentElement || hit===document.body) continue;
@@ -103,12 +118,9 @@
     let edge=limit;
     obstacles.sort((a,b)=>b[1]-a[1]);
     for (const [start,end] of obstacles) if (end>edge-height && start<edge) edge=start;
-    // On a dense form or list use a continuous boundary above the navigation.
-    // No text or slider can disappear behind an isolated floating circle.
-    const rail=edge-height<top && width<=760 && limit>145;
-    launcher.classList.toggle('av-chat-rail',rail);
-    launcher.style.bottom = (rail ? Math.ceil(Math.max(clearance,panelHeight)) + 4 :
-      Math.ceil(innerHeight - (edge-height>=top ? edge : limit)))+'px';
+    // Keep the same circular launcher even when no free slot exists.
+    const safeEdge = edge-height>=top ? edge : limit;
+    launcher.style.bottom = Math.ceil(innerHeight-safeEdge)+'px';
   }
   const observer = new ResizeObserver(placeLauncher);
   for(const node of [banner,dock,launcher]) if(node) observer.observe(node);
@@ -124,7 +136,12 @@
   let settled;
   function afterScroll() {
     clearTimeout(settled);
-    settled=setTimeout(placeLauncher,120);
+    // The footer can scroll past several controls in 120 ms.
+    if (footerRoot && footerRoot.getBoundingClientRect().top < innerHeight) {
+      placeLauncher();
+    } else {
+      settled=setTimeout(placeLauncher,120);
+    }
   }
   window.addEventListener('scroll',afterScroll,{passive:true});
   document.addEventListener('focusin',afterScroll);
@@ -217,7 +234,8 @@
     action.className='av-jump-chat';
     action.innerHTML=mark+'Обсудить сделку';
     action.setAttribute('aria-haspopup','dialog');
-    action.onclick=()=>openLine('',action);
+    if(window.av81LiveLine) action.dataset.lineLaunch='';
+    else action.onclick=()=>openLine('',action);
     nav.append(action);
     const fit=()=>{
       const gap=parseFloat(getComputedStyle(links).columnGap)||0;
@@ -262,12 +280,18 @@
       if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) dismiss();
     });
   }
+  if(window.av81LiveLine){
+    launcher.dataset.lineLaunch='';
+    chat.remove();
+    return;
+  }
   const input=$('textarea'),submit=$('[type=submit]'),log=$('.av-log');
   let origin,initial='',field,thread;
   const drafts=new WeakMap();
   const remaining=document.createElement('span');
   remaining.id='av-line-limit';
-  chat.querySelector('.av-demo-badge').append(remaining);
+  remaining.setAttribute('role','status');
+  chat.querySelector('form').before(remaining);
   input.setAttribute('aria-describedby',remaining.id);
   const sync=()=>{
     submit.disabled=!input.value.trim();
@@ -297,7 +321,6 @@
     log.scrollTop=log.scrollHeight;
   }
   launcher.onclick=()=>openLine();
-  contact.onclick=()=>openLine('',contact);
   function finishChat(){
     if(chat.open||!thread)return;
     thread.bubbles=Array.from(log.querySelectorAll('.av-outgoing,.av-outgoing + small'));
@@ -324,7 +347,7 @@
     if(!input.value.trim())return;
     const bubble=document.createElement('p'),receipt=document.createElement('small');
     bubble.className='av-outgoing';bubble.textContent=input.value.trim();
-    receipt.textContent='Демо · оператору не отправлено';
+    receipt.textContent='Черновик сообщения';
     thread.sent=true;
     log.append(bubble,receipt);
     input.value='';sync();input.focus({preventScroll:true});log.scrollTop=log.scrollHeight;

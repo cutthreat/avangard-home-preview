@@ -201,7 +201,7 @@
         if (fallback.childElementCount) intro.closest('.lp81-inquiry').append(fallback);
         if (form.elements.objectDescription) form.elements.objectDescription.placeholder = 'Модель или задача';
       }
-      if (intro) intro.textContent = offline ? 'Добавьте ссылку на предложение продавца или опишите, что хотите приобрести.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
+      if (intro && !page.hasAttribute('data-electronics-request')) intro.textContent = offline ? 'Добавьте ссылку на предложение продавца или опишите, что хотите приобрести.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
       for (const trigger of page.querySelectorAll('a[href="#lease-offer"]')) {
         trigger.href = '#contact';
         trigger.textContent = 'Подготовить запрос';
@@ -444,6 +444,9 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label;
+      if (window.av81ChoiceImage && !/^(←|Очистить|Отмена)/.test(label)) {
+        button.prepend(window.av81ChoiceImage(label,'subject'));
+      }
       if (checked) button.setAttribute('aria-current','true');
       button.onclick = action;
       list.append(button);
@@ -500,13 +503,19 @@
     };
   }
 
+  if (page.hasAttribute('data-electronics-request')) {
+    // Keep customer input separate from the programme and CRM metadata.
+    form.avOfferText = () => ['objectDescription', 'offer', 'comment']
+      .map(name => form.elements[name]).filter(field => field && !field.disabled)
+      .map(field => field.value.trim()).filter(Boolean).join('\n');
+  }
   const request = initApplication(container, () => {
     const client = form.elements.audience?.value ||
       (audience === 'both' ? '' : audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП');
     if (selection) {
       const choice = selection();
       const description = form.elements.objectDescription?.value.trim();
-      return {...choice, ...comparisonFields(), 'Источник': applicationSourcePage(),
+      return {...choice, ...comparisonFields(), ...(page.dataset.category ? {'Категория':page.dataset.category} : {}), 'Источник': applicationSourcePage(),
         ...(audience !== 'general' && client ? {'Клиент':client} : {}),
         ...(description ? {'Описание':description} : {})};
     }
@@ -515,6 +524,7 @@
     const program = region?.value ? subjectProgram + ' · ' + region.value : subjectProgram;
     const tireFacts = page.querySelector('[data-tires-request]')?.dataset.tiresFacts;
     return {
+      ...(page.dataset.category ? {'Категория':page.dataset.category} : {}),
       'Программа': program, 'Имущество': description ? selected + ' · ' + description : selected, 'Клиент': client,
       'Стоимость': container.dataset.propertyPrice || 'Уточняется по объекту', 'Срок': 'По согласованию',
       'Источник': applicationSourcePage(),
@@ -544,5 +554,130 @@
         requestAnimationFrame(() => subject.focus({preventScroll: true}));
       }
     });
+  }
+
+  // Upgrade only programmes that already offer the seller's file as an entry point.
+  // Keep the original form (including FileList and all validation/preview listeners) in the DOM.
+  const attachLinks = [...page.querySelectorAll('a[href="#lease-offer"]')];
+  const contact = container.closest('#contact.lp81-inquiry');
+  if (attachLinks.length && contact && comparison && attachment && !attachment.disabled &&
+      typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    const drawer = document.createElement('dialog');
+    drawer.className = 'lp81-offer-drawer';
+    drawer.id = 'lp81-offer-drawer';
+    drawer.setAttribute('aria-labelledby', 'lp81-offer-title');
+    drawer.innerHTML = `
+      <div class="lp81-offer-head">
+        <h2 id="lp81-offer-title" tabindex="-1" autofocus>Приложить предложение</h2>
+        <button type="button" aria-label="Закрыть форму"><span aria-hidden="true">×</span></button>
+      </div>
+      <div class="lp81-offer-body"></div>`;
+    const body = drawer.querySelector('.lp81-offer-body');
+    const launch = document.createElement('button');
+    launch.type = 'button';
+    launch.className = 'button-secondary lp81-offer-launch';
+    launch.textContent = 'Приложить предложение';
+    contact.classList.add('lp81-inquiry--compact');
+    const intro = contact.querySelector('.lp81-inquiry-intro');
+    container.before(drawer);
+    body.append(container);
+    form.setAttribute('aria-labelledby', 'lp81-offer-title');
+    const upload = attachment.closest('.lp81-upload');
+    comparison.before(upload);
+    if (form.elements.offer?.type === 'url') upload.after(form.elements.offer.closest('label'));
+    comparison.querySelector('summary').textContent = 'Сравнить условия предложения';
+    comparison.open = false;
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'text-link lp81-offer-back';
+    back.textContent = 'Вернуться на страницу';
+    body.append(back);
+    if (form.elements.comment && typeof prepareWrittenPreview === 'function') {
+      // A short enquiry can go straight to the existing channel chooser without
+      // requiring the full proposal's optional data or validating its unfinished fields.
+      const quick = document.createElement('form');
+      quick.className = 'av-request lp81-form lp81-offer-quick';
+      quick.setAttribute('aria-labelledby', 'lp81-inquiry-title');
+      quick.innerHTML = `
+        <label class="application-comment">Ваш комментарий
+          <textarea name="comment" rows="2" maxlength="1500" placeholder="Что хотите уточнить?"></textarea>
+        </label>
+        <div class="lp81-form-actions"><button type="submit" class="button-primary" disabled>Выбрать способ связи</button>
+          <p class="av-channel" hidden></p></div>`;
+      prepareWrittenPreview(quick, quick.querySelector('button'), quick.querySelector('.av-channel'), () => ({
+        'Программа': subjectProgram, 'Источник': applicationSourcePage(),
+        'Имущество': subject?.value || container.dataset.selectedSubject || subjectProgram,
+      }));
+      const note = quick.elements.comment;
+      const comment = form.elements.comment;
+      const mirror = (from, to) => {
+        if (to.value === from.value) return;
+        to.value = from.value;
+        to.dispatchEvent(new Event('input', {bubbles:true}));
+      };
+      note.value = comment.value;
+      note.addEventListener('input', () => mirror(note, comment));
+      comment.addEventListener('input', () => mirror(comment, note));
+      form.addEventListener('reset', () => queueMicrotask(() => mirror(comment, note)));
+      // The quick form's channel chooser includes the chat and preserves its draft.
+      const chat = intro.querySelector('[data-deal-chat]');
+      if (chat) chat.replaceWith(launch);
+      else intro.append(launch);
+      intro.querySelector('p').textContent = 'Укажите, что хотите взять в лизинг, или добавьте предложение продавца.';
+      drawer.before(quick);
+    } else {
+      drawer.before(launch);
+    }
+    const route = '#lease-offer';
+    let opener;
+    function open(trigger) {
+      if (drawer.open) return;
+      opener = trigger || opener || launch;
+      drawer.showModal();
+      body.scrollTop = 0;
+      if (trigger && location.hash !== route) {
+        try {
+          history.pushState({...history.state, lp81Offer: true}, '', route);
+        } catch { /* Offline copies may disallow history changes. */ }
+      }
+    }
+    const triggers = [launch, ...attachLinks, ...page.querySelectorAll('.ld81-hero a[href="#contact"]')];
+    for (const trigger of triggers) {
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.setAttribute('aria-controls', drawer.id);
+      trigger.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        open(trigger);
+      });
+    }
+    drawer.querySelector('.lp81-offer-head button').onclick = back.onclick = () => drawer.close();
+    const outside = event => {
+      const r = drawer.getBoundingClientRect();
+      return event.target === drawer && (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom);
+    };
+    let onBackdrop = false;
+    drawer.addEventListener('pointerdown', event => {onBackdrop = outside(event);});
+    drawer.addEventListener('click', event => {
+      if (onBackdrop && outside(event)) drawer.close();
+      onBackdrop = false;
+    });
+    drawer.addEventListener('close', () => {
+      if (drawer.open) return;
+      if (location.hash === route) {
+        if (history.state?.lp81Offer) history.back();
+        else history.replaceState(history.state, '', location.pathname + location.search);
+      }
+      const destination = opener?.getClientRects().length ? opener : launch;
+      destination.focus({preventScroll:true});
+    });
+    function restore() {
+      if (location.hash === route) open();
+      else if (drawer.open) drawer.close();
+    }
+    window.addEventListener('popstate', restore);
+    window.addEventListener('hashchange', restore);
+    restore();
   }
 })();

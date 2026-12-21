@@ -46,11 +46,10 @@
  .schedule-paper tr {break-inside:avoid}
 }
 @media(max-width:760px) {
- .v81 .v81-footer .v81-fold summary h2 {min-width:0;overflow-wrap:anywhere;hyphens:auto}
- .v81 .v81-header .brand span:last-child {font-size:clamp(11px,3.2vw,14px)}
+ .v81 .v81-header .brand span:last-child {font-size:clamp(.75rem,3.2vw,.875rem)}
  /* One row of actions. Only the label may wrap with enlarged type. */
  .v81 .v81-mobile-destinations a {grid-template-columns:minmax(0,1fr);grid-template-rows:24px auto;align-items:center;align-content:start;padding-block:7px 5px}
- .v81 .v81-mobile-destinations a span {max-width:100%;overflow-wrap:anywhere}
+ .v81 .v81-mobile-destinations a span {max-width:100%;overflow-wrap:normal}
  #main .lc-output {container:payment / inline-size}
  @container payment (width < 14rem){
   #main .calc81-schedule-toggle {grid-template-columns:1fr;display:grid;max-width:100%}
@@ -169,7 +168,7 @@ body.v81 #main :is(.v81-lead,.lp81-lead) {font-weight:var(--av-weight-text,440)}
 .v81 .iv-record aside p{margin:0}
 @media(max-width:760px){.v81 .iv-record{grid-template-columns:100%;gap:24px}.v81 .iv-record aside .button-primary{width:100%}}
 
-@media(width > 840px) and (max-width:880px){.v81 .v81-desktop-nav .menu-bar {gap:1px} .v81 .v81-desktop-nav .menu-bar :is(.av-section,.nav-calculator){font-size:11.8px}}
+@media(width > 840px) and (max-width:880px){.v81 .v81-desktop-nav .menu-bar {gap:1px} .v81 .v81-desktop-nav .menu-bar :is(.av-section,.nav-calculator){font-size:.75rem}}
 @media(min-width:1200px){.v81 .v81-desktop-nav .menu-bar{gap:clamp(10px,1.65vw,28px)}}
 
 .v81 .iv-record dt{font-weight:500}
@@ -180,16 +179,6 @@ body.v81 #main :is(.v81-lead,.lp81-lead) {font-weight:var(--av-weight-text,440)}
 .v81 .v81-home .v81-media-stage picture {display:block;width:100%;height:100%;filter:url(#av-portrait)}
 .v81 #lease-options .lp81-choice > .v81-media {aspect-ratio:2/1;background:#f2f2f0}
 .v81 #lease-options .lp81-choice > .v81-media img {object-fit:cover;object-position:50% 52%;filter:saturate(.82) contrast(.96)}
-.v81 .v81-footer-top,.v81 .av-networks,.v81 .av-networks a {display:flex;align-items:center;flex-wrap:wrap}
-.v81 .v81-footer-top {justify-content:space-between;gap:10px 24px}
-.v81 .av-networks {gap:0 20px}
-.v81 .av-networks a {min-height:44px;gap:6px;font-size:14px;font-weight:550;color:var(--ink);text-decoration:none}
-.v81 .av-networks svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.v81 .av-networks a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
-@media(max-width:560px) {
- .v81 .av-networks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0 8px}
- .v81 .av-networks a {font-size:13px}
-}
 @media(max-width:480px){
  #main .v81-home .v81-mobile-service{grid-template-columns:1fr;gap:4px;padding-block:18px 10px}
  #main .v81-home .v81-mobile-service div{gap:0 20px}
@@ -212,7 +201,7 @@ body.v81 #main :is(.v81-lead,.lp81-lead) {font-weight:var(--av-weight-text,440)}
 /* Wrap at word boundaries, then reflow dense columns. */
 .v81 #main :is(.enc81-definition,.sv81-facts dd,.v81-program-links a,.lp81-type-tabs a,.lp81-choice-copy h3,.lp81-choice-copy a,.v81-category-copy h2) {hyphens:manual;word-break:normal;overflow-wrap:normal}
 @media(max-width:480px){
- .v81 #main .av-request label:has(>span) {grid-template-columns:1fr;flex-wrap:wrap}
+ .v81 #main .av-request label:has(>span):not(:has(>input[type=checkbox])) {grid-template-columns:1fr;flex-wrap:wrap}
  .v81 #main .av-request label > span:first-child:not([data-pick-offer]) {grid-column:1}
  .v81 #main .av-request label > span:first-child:only-of-type:not([data-pick-offer]) {justify-self:start}
  .v81 #main .sv81-facts > div,.v81 #main .news-redemption details dl > div {display:grid;grid-template-columns:1fr;gap:4px}
@@ -313,7 +302,7 @@ html:has(> body.v81 dialog[open]) { overflow:hidden; overscroll-behavior:none; }
 .v81 #main .erip-destination {overflow-wrap:anywhere;hyphens:auto;margin-top:12px;line-height:1.5;font-size:.9375rem;color:var(--muted)}
 .v81 #invest-catalog .iv-top nav {display:flex;gap:4px;padding:4px;background:var(--canvas);border-radius:12px;max-width:100%;flex-wrap:wrap}
 .v81 #invest-catalog .iv-kind {border:0;min-height:44px;justify-content:center;padding:8px 12px;border-radius:9px;line-height:1.35}
-.v81 #invest-catalog .iv-kind[aria-current] {background:#ffed9e;color:#171717}
+.v81 #invest-catalog .iv-kind[aria-current] {background:#fff;color:#171717;box-shadow:inset 0 -3px 0 var(--choice-yellow,#ffcf24)}
 .v81 #invest-catalog .iv-kind[aria-current] span {color:#3a3730}
 .v81 #main .iv-head:has(.iv-guide-entry) .iv-actions .button-secondary {min-height:44px}
 @media(max-width:760px){
@@ -380,21 +369,13 @@ html:has(> body.v81 dialog[open]) { overflow:hidden; overscroll-behavior:none; }
 .v81 .subject81 p {font-weight:400;font-size:.875rem}
 .v81 .v81-stage-facts dl > div .v81-fact-period {margin-top:auto}
 .v81 .v81-stage-facts dl > div dt {margin-bottom:6px}
-.v81 .v81-footer-contacts a[href^="tel:"] {white-space:nowrap}
 @media (min-width:761px) {
-  .large-type .v81 .v81-footer-groups {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px) {
   .v81 #main .v81-home .v81-mobile-service {grid-template-columns:minmax(0,1fr);gap:4px}
   .v81 #main .v81-home .v81-mobile-service div {display:grid;gap:0;align-items:start}
   .v81 #main .v81-home .v81-mobile-service a {min-height:44px;justify-content:flex-start;font-size:.9375rem}
   .v81 #main .v81-home .v81-stage-copy .v81-actions {display:none}
-  .v81 .v81-footer-contacts ul {display:grid;grid-template-columns:minmax(0,1fr);container-type:inline-size}
-  .v81 .v81-footer-contacts a:is([href^="tel:"],[href^="mailto:"]) {
-    display:flex;align-items:center;min-height:44px;
-    /* Fit the address or number alongside its icon at enlarged text sizes. */
-    font-size:min(.8125rem,calc((100cqi - 28px) / 9.25));
-  }
 }
 @media(max-width:350px) {
   .v81 #main .v81-home .v81-stage-facts dl {grid-template-columns:minmax(0,1fr);gap:14px}
@@ -509,3 +490,121 @@ html:not(.large-type) body.v81 #main :is(p,a,.enc81 p.enc81-definition) {hyphens
 }
 body.v81 #main .co81-hero figure img {object-fit:cover;object-position:center}
 
+
+/* HIG 1.7 · text roles. Keep small metadata separate from explanatory copy. */
+body.v81 {
+  --av-copy-compact: .9375rem;
+  --av-control-caption: .8125rem;
+}
+@media (max-width:760px) {
+  .v81 #main h1 {font-size:clamp(1.75rem,7.4vw,2.5rem)}
+  /* The last two labels are longer. Allow short labels to give up space first. */
+  .v81 .v81-mobile-destinations {
+    grid-template-columns:repeat(4,minmax(max-content,1fr));
+    justify-content:space-between;
+  }
+  .v81 .v81-mobile-destinations a {font-size:clamp(.75rem,3.05vw,.8125rem);padding-inline:1px}
+  .v81 .v81-mobile-destinations a span {white-space:normal}
+}
+.v81 #main .inner-section > h2 {font-size:clamp(1.5rem,3.2vw,2.625rem)}
+.v81 #main .v81-asset-link h3 {font-size:clamp(.9375rem,1.3vw,1.25rem)}
+body.v81 #main :is(
+  .v81-article .inner-section > p,
+  .v81-article .inner-section > :is(ul,ol):not([class]) > li,
+  .v81-fold > p,
+  .rd81-detail p,
+  .rd81-destinations li > p,
+  .lp81-benefit-grid li p,
+  .lp81-criteria dd,
+  .lp81-funding-note,
+  .v81-task-routes p,
+  .sv81-property-note,
+  .lp81-choice-copy p,
+  .lp81-funding-grid li p,
+  .lp81-compare-cards li > p,
+  .lp81-process li > p,
+  .lp81-calculate > div > p,
+  .lp81-facts > p,
+  .lp81-faq details p,
+  .v81-journey li p,
+  .v81-category-copy p,
+  .v81-investor-routes p,
+  .sv81-deal-feature p,
+  .b62-calendar p,
+  .b62-files li p,
+  .calc81-vat-info p,
+  .iv-note > p,
+  .sv81-fee-basis,
+  .sd81-directory-note,
+  .company-brand-options section > p,
+  .v81-article table td > p,
+  .v81-article dt > p,
+  .v81-article dd > p,
+  .news-prose :is(ul,ol) > li,
+  .news-prose table td > p
+) {
+  font-size:var(--av-copy-compact);
+  line-height:1.55;
+}
+body.v81 #main :is(.v81-article .inner-section > p,.v81-article .inner-section > :is(ul,ol):not([class]) > li,.v81-fold > p,.rd81-detail p,.news-prose :is(ul,ol) > li) {
+  font-size:var(--av-text);
+}
+.v81 #main .lp81-type-tabs a, .v81 #main .calc81-mobile-edit,
+.v81 #main .fr81-date time a.text-link {font-size:var(--av-control-caption)}
+body.v81 #main .v81-crumbs :is(a,span) {font-size:inherit;line-height:1.45}
+
+/* The corporate logo sheet also styles the rating badge. */
+.v81 #main .av-file-format {font-size:.75rem}
+
+/* At larger reading sizes do not squeeze text into four equal columns. */
+@media (max-width:760px) {
+  html.large-type:has(.v81-mobile-destinations) {
+    --v81-bottom-nav-space:calc(max(89px,min(5.6rem + 1px,32vw + 1px)) + env(safe-area-inset-bottom));
+  }
+  .large-type body.v81 .v81-mobile-destinations {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .large-type body.v81 .v81-mobile-destinations a {
+    display:flex; justify-content:center; align-items:center; min-height:max(44px,min(2.8rem,16vw));
+    padding:3px; gap:5px; line-height:1.25; font-size:min(.75rem,4.75vw);
+  }
+  .large-type body.v81 .v81-mobile-destinations a :is(img,svg) {width:1.45em;height:1.45em;flex:none}
+}
+
+/* A full sentence about limits, fees or assumptions is reading text. */
+body.v81 #main :is(.fr81-funding figcaption details p,
+  .v81-company-intro p,
+  .v81-lease-types dd,
+  .calc81-note,
+  .sv81-consent-facts dd,
+  .issue81-summary p,
+  .deal-route li > div p,
+  .b62-fine,
+  .lp81-advance-note,
+  .iv-availability,
+  .ld81-term-note,
+  .lp81-market-proof,
+  .horeca-proposal > p,
+  .income81-assumption,
+  .enc81-definition,
+  .news-lead,
+  .av-statement :is(th,td) > p) {
+  font-size:var(--av-copy-compact);line-height:1.5
+}
+body.v81 #main .v81-company-intro p > span,
+body.v81 #main .lp81-market-proof > span {font-size:inherit}
+body.v81 #main :is(.enc81-definition, .news-lead) {
+  font-size:clamp(1rem,1.32vw,1.125rem)
+}
+body.v81 #main .fr81-funding figcaption summary {font-size:.875rem;line-height:1.45}
+body.v81 .calc81 .calc81-segment :is(label, .calc81-compare-button),
+body.v81 .calc81 .calc81-segment :is(label, .calc81-compare-button) > :is(span,.calc81-compare-label) {
+  font-size:var(--av-control-caption)
+}
+body.v81 .calc-drawer .calc81 .calc81-vat-info p,
+body.v81 .calc81 .lc-note,
+body.v81 .calc81 .lc-output .calc81-price-origin,
+body.v81 .calc81 .lc-inputs .lc-input .term-approval:not([hidden]) {
+  font-size:var(--av-copy-compact);
+  line-height:1.5;
+}

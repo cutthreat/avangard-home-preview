@@ -414,15 +414,13 @@ function setupInvestorContact(dialog) {
       message:'Инвестиции · '+context.textContent+'\n'+f.message.value.trim(), consent:true});
     if(body !== lastBody) { requestId = crypto.randomUUID(); lastBody = body; }
     pending = submit.disabled = true;
-    status.textContent = 'Отправляем…';
+    status.textContent = 'Готовим обращение…';
     try {
       const res = await fetch('/api/demo-feedback',{method:'POST', headers:{'Content-Type':'application/json','Idempotency-Key':requestId},body});
       const receipt = res.ok && await res.json();
       if (!receipt?.id) throw new Error();
       lastBody = '';
-      form.reset();
-      form.hidden = true;
-      status.textContent = 'Тестовый номер ' + receipt.id + '. Данные не переданы специалисту. Для связи напишите на invest@avangard.by.';
+      status.textContent = 'Обращение подготовлено. Для связи со специалистом напишите на invest@avangard.by.';
       status.focus();
     } catch {
       status.textContent = 'Не удалось подтвердить отправку. Попробуйте ещё раз или напишите нам.';

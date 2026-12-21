@@ -173,7 +173,7 @@
     gap: 3px;
     min-height: 57px;
     padding: 5px 1px;
-    font-size: .6875rem;
+    font-size: .75rem;
     font-weight: var(--av-weight-label);
     line-height: 1.22;
     text-align: center;
@@ -190,7 +190,7 @@
 
   .v81 .v81-stage { display: block; margin: 0; overflow: visible; border-radius: 0; background: var(--paper); }
   .v81 .v81-stage-copy { padding: 21px 0 0; }
-  .v81 .v81-home .v81-stage-copy h1 { font-size: clamp(1.65rem, 7.9vw, 2.625rem); max-width: 22ch; text-wrap: balance; }
+  .v81 .v81-home .v81-stage-copy h1 { font-size: clamp(1.65rem, 7.9vw, 2.5rem); max-width: 22ch; text-wrap: balance; }
   .v81 .v81-stage-copy .v81-lead { max-width: 42ch; margin-top: 9px; }
   .v81 .v81-stage-copy .v81-actions { margin-top: 13px; }
   .v81 .v81-stage-copy .v81-actions .text-link { display: none; }
@@ -380,20 +380,13 @@
   .v81 .v81-home > .v81-stage-facts { margin-top: 18px; padding-top: 0; border-top: 0; }
   .v81 .v81-home > .v81-company-intro { margin-top: 10px; padding-block: 12px 4px; gap: 4px; border-bottom: 0; }
   .v81 .v81-home > .v81-company-intro p { font-size: .875rem; }
-  .v81 .v81-home > .v81-company-intro .text-link { margin-inline-start: 32px; }
   .v81 .co81 > figure { margin: 30px 0 0; }
   .v81 .co81 > figure img { display: block; width: 100%; max-height: 238px; object-fit: cover; object-position: center 34%; border-radius: var(--v81-media-radius); }
   .v81 .co81 > figure figcaption { display: grid; padding-block-start: 10px; font-size: .875rem; }
   .v81 .co81 > figure figcaption span { color: var(--muted); }
   .v81 .co81 > figure figcaption a { padding-block: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
 
-  .v81 .v81-footer-groups, .v81 #home-resources .v81-resources { display: block; padding-block: 0; }
-  .v81 .v81-footer-groups .v81-footer-contacts { padding-block: 18px 12px; border-top: var(--av-rule); }
-  .v81 .v81-footer-contacts ul { display: flex; flex-wrap: wrap; gap: 0 16px; }
-  .v81 .v81-footer-contacts address { margin-top: 0; padding-top: 4px; border: 0; }
-  .v81 .v81-footer-contacts h2 { margin: 0; }
-  .v81 .v81-footer-groups .v81-link-fold ul { padding-bottom: 10px; }
-  .v81 .v81-footer-groups .v81-link-fold li { padding-left: 12px; }
+  .v81 #home-resources .v81-resources { display: block; padding-block: 0; }
   .v81 .v81-home .v81-resources .v81-link-fold li:last-child { border-bottom: 0; }
   .v81 .v81-home .v81-resources { border-bottom: var(--av-rule); }
   .v81 .v81-fold { margin: 0; padding: 0; border: 0; border-top: var(--av-rule); scroll-margin-top: 84px; }
@@ -421,7 +414,6 @@
   }
   .v81 .v81-fold :is([id],.issue81-terms) { scroll-margin-block-start: 86px; }
   .v81 .v81-fold[open] > :last-child { margin-bottom: 16px; }
-  .v81 .v81-footer-groups .v81-link-fold[open] ul { margin-bottom: 0; }
   .v81 .v81-archive-expand { display: inline-flex; align-items: center; min-height: 48px; margin-top: 12px; }
   .v81 .corp81 .v81-archive-later, .v81 .v81-archive-expand[hidden],
   .v81 .inv81-terms dd[hidden], .v81 .v81-investor-dictionary li[hidden],
@@ -505,16 +497,19 @@
     font-size: .875rem; font-weight: 600; line-height: 1.4; text-align: start;
     text-decoration: none; cursor: pointer; gap: 12px;
   }
-  .v81 button.v81-archive-expand::after {
-    content: ''; width: 8px; height: 8px; flex: none; margin-right: 4px;
-    border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
-  }
-  .v81 button.v81-archive-expand[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
   .v81 .inv81-terms .v81-archive-expand { min-height: 44px; }
   .v81 .inv81-terms section > .v81-archive-expand + p { margin-block-start: 2px; }
   .v81 .v81-archive-expand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .v81 .v81-archive-expand:active { color: var(--v81-action-ink, #a83120); }
 }
+
+/* Archive disclosure keeps the same indicator at every width. */
+.v81 button.v81-archive-expand {gap:12px}
+.v81 button.v81-archive-expand::after {
+  content: ''; width: 8px; height: 8px; flex: none; margin-right: 4px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
+}
+.v81 button.v81-archive-expand[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
 
 .v81 .v81-phone-directory td > a { font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {

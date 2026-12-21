@@ -133,7 +133,7 @@
   border-color: color-mix(in srgb, var(--av-field-border) 90%, var(--paper));
 }
 .v81 .calc81 .lc-value input { min-height: 44px; font-size: 1.0625rem; }
-.v81 .calc81 .lc-value span { white-space: nowrap; font-size: .75rem; }
+.v81 .calc81 .lc-value span { white-space: nowrap; font-size: .75rem; flex-shrink:0; min-width:max-content; }
 .v81 .calc81 .calc81-edit-number { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; flex: 1 1 auto; min-width: 0; }
 .v81 .calc81 .calc81-edit-number > * { grid-area: 1 / 1; }
 .v81 .calc81 .calc81-edit-number [data-formatted-price] {
@@ -395,7 +395,7 @@
 .v81 .calc81 .calc81-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 8px 18px; margin-top: 13px; }
 .v81 .calc81 .calc81-actions .av-application { margin: 0; max-width: 100%; }
 .v81 .calc81 .calc81-actions [data-schedule] { margin-top: 0; }
-.v81 .calc81 .calc81-note { color: var(--muted); font-size: .75rem; margin: 10px 0 0; line-height: 1.5; }
+.v81 .calc81 .calc81-note { color: var(--muted); font-size: var(--av-copy-compact); margin: 10px 0 0; line-height: 1.5; }
 .v81 .calc81 .calc81-individual-info { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
 .v81 .calc81[data-individual-price] .lc-output > :not(.calc81-result-header, [data-individual-info], .calc81-actions),
 .v81 .calc81[data-individual-price] .calc81-actions > [data-schedule] { display: none; }
@@ -698,7 +698,7 @@
 }
 .v81 .calc81 .lc81-schedule-tools {
   display: grid;
-  grid-template-columns: var(--lc81-identity-group) minmax(0, 1fr);
+  grid-template-columns: max(16rem, var(--lc81-identity-group)) minmax(0, 1fr);
   align-items: stretch;
   margin-top: 17px;
 }
@@ -785,7 +785,7 @@
 }
 
 @media (max-width: 1024px) {
-  .v81 .calc81 .lc81-schedule .lc-table-scroll table { font-size: clamp(.6875rem, 1.32vw, .75rem); }
+  .v81 .calc81 .lc81-schedule .lc-table-scroll table { font-size: .75rem; }
   .v81 .calc81 .lc81-schedule .lc-table-scroll :is(th, td) { padding-inline: 5px; }
   .v81 .calc81 .lc81-schedule .lc-table-unit { display: none; }
   .v81 .calc81 .lc81-schedule-tools > .calc81-segment label { padding-inline: 4px; }

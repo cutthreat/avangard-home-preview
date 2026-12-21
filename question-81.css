@@ -39,7 +39,6 @@ html:has(#ask81[open]),body:has(#ask81[open]) {overflow:hidden}
 .v81 .ask81 .av-consent-field {margin:0;display:grid;gap:3px}
 .v81 .ask81 .ask81-consent {display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:400;font-size:.9rem}
 .v81 .ask81 input[type=checkbox] {flex:none;width:20px;height:20px;margin:0;accent-color:#212121}
-.v81 .ask81 .av-consent-field a {font-size:.85rem;justify-self:start;margin-left:30px;min-height:28px}
 .v81 .ask81 form .button-primary {justify-self:start;min-height:46px}
 .v81 .ask81 .ask81-result {margin:1rem 0 0;font-size:1rem;line-height:1.5}
 .v81 .ask81 .ask81-channels {margin-top:20px;padding-top:8px;border-top:1px solid var(--line);

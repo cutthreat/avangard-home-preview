@@ -6,8 +6,8 @@ html:has(.av-preview dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 body.v81 .av-preview :is(button,textarea),body.v81 .av-foot-button {font-family:inherit}
 body.v81 .av-preview button,body.v81 .av-foot-button {display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:none;margin:0;min-height:44px}
 body.v81 .av-preview :focus-visible,body.v81 .av-foot-button:focus-visible {outline:3px solid #202633;outline-offset:2px}
-body.v81 .v81-footer .av-foot-button{color:inherit;background:transparent;gap:7px;font-weight:500;font-size:.85rem;padding:0}
-body.v81 .av-foot-button svg {width:19px;height:19px;color:#bf341e}
+body.v81 .v81-footer .av-foot-button{color:inherit;background:transparent;gap:7px;font-weight:500;font-size:.875rem;padding:0}
+body.v81 .av-foot-button svg {width:18px;height:18px;color:inherit}
 body.v81 .av-foot-button:hover{text-decoration:underline;text-underline-offset:3px}
 .av-preview :is(.av-cookie,dialog){box-sizing:border-box;max-width:calc(100% - 24px);border-radius:22px;border:1px solid #dededa;color:var(--ink);background:white;box-shadow:0 12px 50px #181e2d24;overscroll-behavior:contain}
 /* A button attached to the bottom edge. Opening keeps navigation and chat available. */
@@ -81,11 +81,11 @@ body.v81 .av-preview input[role=switch]:checked {background:var(--red)}
 body.v81 .av-preview .av-launch {position:fixed;inset:auto 25px calc(var(--safe) + 14px) auto;z-index:6;width:56px;height:56px;color:white;background:#ec650c;box-shadow:0 0 0 6px #ff832533,0 5px 15px #5b250d33;border-radius:50%}
 body.v81 .av-preview .av-launch:hover {background:#cc5000}
 body.v81 .av-preview .av-line {position:fixed;inset:auto 22px 22px auto;width:390px;height:min(580px,92dvh);margin:0;padding:0;background:#f1f4f6}
-body.v81 .av-preview .av-line[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+body.v81 .av-preview .av-line[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
 body.v81 .av-preview .av-line header {padding:14px 16px;color:white;background:#aa3916;gap:11px}
 .av-line h2 {font-size:1rem}
 .av-line header span {font-size:.82rem}
-.av-preview .av-line .av-demo-badge {font-size:.8rem;background:#fff5d2;color:#543909;padding:12px 16px}
+.av-line #av-line-limit:not(:empty) {font-size:.8rem;background:white;color:#4a4b4a;padding:6px 14px 0}
 .av-line .av-log {padding:20px 14px;overflow:auto;overscroll-behavior:contain;display:flex;flex-flow:column;gap:8px;align-items:start}
 .av-line .av-log p {max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:15px 15px 15px 3px;padding:12px 15px;background:white}
 .av-line .av-log p.av-outgoing {align-self:end;background:#d9f4ef;border-radius:15px 15px 3px 15px}
@@ -126,7 +126,8 @@ body.v81 .av-line form button:disabled {background:#84878a;cursor:default}
  body.v81 .av-preview .av-prefs label {display:flex;flex-direction:column;align-items:flex-start}
 }
 body.v81 .av-preview .av-launch {z-index:16;right:24px;scroll-margin:80px}
-body.v81:has(.av-launch) .v81-footer {padding-block-end:calc(var(--v81-bottom-nav-space,0px) + 82px)}
+/* The body already reserves the fixed navigation below the footer. */
+body.v81:has(.av-launch) .v81-footer {padding-block-end:82px}
 body.v81:has(.av-launch) :is(a,button,input,textarea,summary,select) {scroll-margin-bottom:calc(var(--v81-bottom-nav-space,0px) + 86px)}
 body.v81 .lp81-jump .av-jump-chat {display:none}
 @media screen and (min-width:841px) {
@@ -149,13 +150,4 @@ body.v81 .lp81-jump .av-jump-chat {display:none}
   body.v81 .lp81 .lp81-jump {--lp81-jump-gap:clamp(12px,1.7vw,20px)}
 }
 
-@media(max-width:760px) {
-  body.v81 .av-preview .av-launch.av-chat-rail {
-    width:100%; right:0; justify-content:flex-end; gap:8px; border-radius:0;
-    color:#952e1d; background:white; padding-inline:16px; box-shadow:0 -1px 0 #e2e2df,0 4px 0 white;
-    font-size:14px; font-weight:600;
-  }
-  body.v81 .av-preview .av-launch.av-chat-rail::before {content:'Открыть чат'}
-  body.v81 .av-preview .av-launch.av-chat-rail:active {background:#fff6dc}
-}
 

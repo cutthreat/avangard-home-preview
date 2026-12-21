@@ -1,0 +1,41 @@
+.v81 #main .mk-sign{display:inline-block;object-fit:contain;flex:none;width:48px;height:32px;vertical-align:middle}
+.v81 #main .mk-sign[src$="seres.svg"]{filter:brightness(.2)}
+.v81 #main .mk-monogram{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:#f1f1ef;color:#333;font-size:13px;font-weight:600}
+.v81 #main a.mk-back{display:inline-flex;align-items:center;gap:10px;min-height:48px;text-decoration:underline;text-underline-offset:4px}
+.v81 #main .mc-return{margin-top:16px}
+.v81 #main :is(.mk-back,.mk-picks a,.mk-brand-link)::before{display:none!important}
+.mk-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4%;margin-top:24px}
+.v81 #main .mk-hero .mk-sign{width:106px;height:40px;object-fit:cover;margin-bottom:12px}
+.mk-hero figure{margin:0;position:relative}
+.mk-hero figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px}
+.mk-hero figcaption{position:absolute;bottom:12px;left:16px;background:#fff;color:#232323;font-size:13px;padding:5px 10px;border-radius:6px}
+.mk-hero p,.mk-guide p{line-height:1.55;margin:14px 0}
+.mk-hero .text-link,.mk-guide .text-link{min-height:44px;display:inline-flex;align-items:center}
+.mk-nav{display:flex;gap:4px 22px;flex-wrap:wrap;margin-top:24px;border-block:1px solid #ddd}
+.mk-nav a{min-height:46px;display:inline-flex;align-items:center;font-size:14px;font-weight:600}
+.mk-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.mk-picks,.mk-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:24px 0}
+.mk-picks a{display:grid;gap:8px;align-content:start}
+.mk-picks img{aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:14px}
+.mk-picks strong{text-decoration:underline;text-underline-offset:4px;font-size:18px}
+.mk-picks span{font-size:15px;line-height:1.5}
+.mk-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mk-pair article{background:#f6f6f4;padding:clamp(18px,2vw,30px);border-radius:16px;display:flex;flex-direction:column;align-items:flex-start}
+.mk-pair article>:last-child{margin-top:auto}
+.mk-guide details{border-top:1px solid #ddd}
+.mk-guide summary{padding:16px 0;cursor:pointer;font-weight:600}
+.mk-guide details p{margin:0 0 20px;max-width:76ch}
+.mk-guide,.mc-page #models,.mc-page #contact,.mc-page #catalog-consultation,.mk-brand #models{scroll-margin-top:120px}
+.mk-brand-link{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.v81 #main .land-grid a.mk-brand-link{display:grid;grid-template-columns:48px minmax(0,1fr) 18px}
+@media(max-width:800px){
+.mk-hero,.mk-pair,.mk-picks{grid-template-columns:minmax(0,1fr);gap:16px}
+.mk-hero figure img{max-height:260px}
+.mk-picks a{grid-template-columns:32% minmax(0,1fr);gap:4px 12px;align-items:center}
+.mk-picks img{grid-row:1/3;aspect-ratio:4/3}
+.mk-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.mk-nav a{line-height:1.35}
+.mk-hero .v81-actions a{width:100%}
+}
+.v81 #main .mk-hero > div > a.text-link{box-sizing:border-box;max-width:100%;padding-inline:14px;gap:8px}
+.v81 #main .mk-hero > div > a.text-link::before{position:static;margin:0;flex:0 0 16px;width:16px;height:16px}

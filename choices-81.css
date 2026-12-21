@@ -1,3 +1,4 @@
+body.v81 {--choice-yellow:#ffcf24}
 /* One selection, one action. The hidden source remains the form's original field. */
 body.v81 :is(.av-choice-source,.av-choice-label,.av-choices[hidden],.av-choice-error[hidden]) {display:none!important}
 body.v81 .av-choices {min-width:0;max-width:100%;margin:0;display:grid;gap:8px;align-content:start;color:#191919}
@@ -10,7 +11,7 @@ body.v81 .av-choices .av-choice-items button[role=radio] {
   white-space:normal;overflow-wrap:normal;cursor:pointer;margin:0;padding:8px 12px;
   color:#202122;background:#fff;text-decoration:none
 }
-body.v81 .av-choices .av-choice-items button[aria-checked=true] {background:#ffcf24;color:#171817;border-color:#e6b917;font-weight:650}
+body.v81 .av-choices .av-choice-items button[aria-checked=true] {background:var(--choice-yellow);color:#171817;border-color:#e6b917;font-weight:650}
 body.v81 .av-choices .av-choice-items button[role=radio]:focus-visible,
 body.v81 .calc81 .asset-choices label:has(:focus-visible) {outline:2px solid #171817;outline-offset:2px}
 body.v81 .av-choice-error {font-size:.875rem;color:#ad2915}
@@ -35,7 +36,7 @@ body.v81 .calc81 .lc-settings .asset-rail label:not([hidden]) {
 }
 body.v81 .calc81 .asset-rail label img {width:clamp(22px,7cqi,28px);height:28px;object-fit:contain}
 body.v81 .calc81 .asset-rail label input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;min-width:0}
-body.v81 .calc81 .lc-settings .asset-rail label:has(:checked) {background:#ffcf24;border-color:transparent}
+body.v81 .calc81 .lc-settings .asset-rail label:has(:checked) {background:var(--choice-yellow);border-color:transparent}
 body.v81 .calc81 .asset-rail label:has(:checked) img {filter:brightness(0) invert(30%)}
 body.v81 .calc81 .asset-caption {display:block;margin-top:6px;font-size:.875rem;font-weight:550;line-height:1.4}
 body.v81 .calc81 .av-choices[data-field=currency] {margin:0 0 16px;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
@@ -111,9 +112,6 @@ body.v81 #main .iv-resources .button-secondary::before{display:none}
  body.v81 #main .iv-resources {display:grid;grid-template-columns:minmax(0,1fr);padding:10px 16px 16px;gap:0}
  body.v81 #main .iv-resources .button-secondary:not([hidden]) {margin:10px 0 0;width:100%}
 }
-@media(max-width:400px) {
- body.v81 .av-networks {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media (forced-colors:active) {
  body.v81 .av-choices button[aria-checked=true],body.v81 .asset-rail label:has(:checked) {outline:2px solid Highlight;outline-offset:-4px}
 }
@@ -126,17 +124,14 @@ body.v81 #main .lp81-type-tabs a {display:block}
  body.v81 #main .lp81-type-tabs a span {display:none}
 }
 @media(max-width:374px) {
- body.v81 #main .lp81-type-tabs {gap:0 5px}
- body.v81 #main .lp81-type-tabs a {font-size:.775rem;letter-spacing:-.02em}
+ body.v81 #main .lp81-type-tabs {gap:0 6px}
+ body.v81 #main .lp81-type-tabs a {font-size:var(--av-control-caption);letter-spacing:-.03em}
 }
 body.v81 #main .av-request [data-comparison] fieldset > .av-choices {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;width:100%;padding:0;gap:8px;margin:0}
 body.v81 #main [data-comparison] .av-choices .av-choice-items {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,3.35rem),1fr));gap:5px;margin:0;padding:0}
 body.v81 #main [data-comparison] .av-choice-items button[role=radio] {width:100%;padding-inline:3px;font-size:.84rem}
 body.v81 #main .lp81-type .route-icon img.v81-diagram-art {max-width:25px;max-height:25px;min-width:0;min-height:0}
 body.v81 .av-choices[data-field=subject] .av-choice-items {grid-template-columns:repeat(auto-fit,minmax(min(100%,8.8rem),1fr))}
-@media(min-width:761px) and (max-width:979px){
- body.v81 .v81-footer .v81-footer-groups {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 /* Calculator symbol controls share a quiet surface and retain the keyboard focus ring. */
 body.v81 .calc81 .lc-settings .asset-rail label:not([hidden]),
 body.v81 .calc81 .av-choices[data-field=currency] .av-choice-items button[role=radio] {
@@ -150,11 +145,45 @@ body.v81 .calc81 .av-choices[data-field=currency] .av-choice-items button[role=r
   body.v81 .calc81 .av-choices[data-field=currency] .av-choice-items button[role=radio]:hover {background:#eeeeda}
 }
 body.v81 .calc81 .lc-settings .asset-rail label:not([hidden]):has(:checked),
-body.v81 .calc81 .av-choices[data-field=currency] .av-choice-items button[role=radio][aria-checked=true] {background:#ffcf24;color:#42423f}
+body.v81 .calc81 .av-choices[data-field=currency] .av-choice-items button[role=radio][aria-checked=true] {background:var(--choice-yellow);color:#42423f}
 @media(min-width:1150px) {
   @container parameters (min-width:24rem) {
     body.v81 .calc81 .lc-inputs {grid-template-columns:minmax(0,1fr);row-gap:13px}
     body.v81 .calc81 .lc-inputs [data-calc-field] .calc81-field {grid-template-columns:minmax(0,1fr) minmax(0,44%);align-items:center;gap:12px}
     body.v81 .calc81 .lc-inputs [data-calc-field] .calc81-field label {min-height:0;align-items:center}
   }
+}
+
+/* The choice occupies one tap target, with a common column for the picture. */
+body.v81 .av-choices:has(.av-choice-icon) {container-type:inline-size}
+body.v81 .av-choices:has(.av-choice-icon) .av-choice-items {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+body.v81 .av-choices .av-choice-items button[role=radio]:has(.av-choice-icon),
+body.v81 #subject-options button:has(.av-choice-icon) {
+  display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;
+  justify-items:start;gap:10px;text-align:left;padding:10px 12px;min-height:48px;width:100%;
+  line-height:1.35;font-size:.875rem
+}
+body.v81 .av-choice-items .av-choice-icon,body.v81 #subject-options .av-choice-icon {
+  display:block;width:20px;height:20px;object-fit:contain;margin:0
+}
+body.v81 button[aria-checked=true] .av-choice-icon {filter:grayscale(1) brightness(.65)}
+@container (max-width: 24rem) {
+  body.v81 .av-choices:has(.av-choice-icon) .av-choice-items {grid-template-columns:minmax(0,1fr);gap:6px}
+}
+
+body.v81 .av-choice-items .av-unit-icon::before {content:attr(data-unit);font:600 1rem/1 Arial,sans-serif}
+body.v81 .av-choices[data-field=compareCurrency] .av-choice-items {grid-template-columns:repeat(auto-fit,minmax(min(100%,4.2rem),1fr))}
+
+body.v81 .av-choice-items .av-unit-icon[data-unit="Br"]::before {
+ content:"";display:block;background:currentColor;width:14px;height:14px;mask:url(belarusian-ruble.svg) center/contain no-repeat
+}
+
+/* Reinstate a vertical list if all three distinct tab names cannot share a line. */
+@media (max-width:339px) {
+  body.v81 #main .lp81-type-tabs {display:grid;grid-template-columns:1fr;justify-items:start;gap:0}
+}
+@media (max-width:460px) {
+  .large-type body.v81 #main .lp81-type-tabs {display:grid;grid-template-columns:1fr;justify-items:start;gap:0}
 }

@@ -13,21 +13,6 @@
     const context = section.querySelector('.v81-recovery-context');
     const field = section.querySelector('#recovery-query');
     const pages = avangardSearchIndex.filter(item => item.url.startsWith('/home/') && item.url.endsWith('/'));
-    if (/^\/(?:eng|en)\//.test(path)) {
-      section.lang = 'en';
-      section.querySelector('h1').textContent = 'Page not found';
-      document.title = 'Page not found · AVANGARD LEASING';
-      section.querySelector('[data-english-recovery]').hidden = false;
-      section.querySelector('label').textContent = 'Search the Russian site';
-      field.title = 'Enter a name or number';
-      section.querySelector('button').textContent = 'Search';
-      const links = section.querySelectorAll('nav a');
-      links[0].textContent = 'Home in Russian';
-      links[1].textContent = 'Site map in Russian';
-      section.querySelector('nav').setAttribute('aria-label', 'Other links');
-      return;
-    }
-
     let closest;
     let title;
     for (const item of pages) {
@@ -210,7 +195,7 @@
     const meta = document.createElement('p');
     meta.className = 'search-result-meta';
     const audience = item.audiences?.length === 1 ? item.audiences[0] : '';
-    const section = ((scope || audience) && scopes.get(scope || audience)) || item.group;
+    const section = item.section || ((scope || audience) && scopes.get(scope || audience)) || item.group;
     meta.textContent = [...new Set([item.context || section, item.kind !== 'Страница' && item.kind]
       .filter(Boolean))].join(' · ');
     const heading = document.createElement('h3');

@@ -2,6 +2,33 @@
 // The visible buttons implement the single-choice keyboard pattern.
 (() => {
   'use strict';
+  // Shared by the short radio group and the full asset catalogue.
+  const art = new URL('assets/al81/web/', document.currentScript.src);
+  const subjects = [
+    [/друго[ей]|предмет лизинга|выберите имущество/i,'catalog'],
+    [/физлицо|физическое лицо|для себя/i,'107'], [/юрлицо|бизнес|предпринимател|организаци|юридическое лицо/i,'108'],
+    [/смартфон|телефон|iphone/i,'701'], [/холодил/i,'fridge'], [/кофемаш/i,'coffee-machine'],
+    [/парок|печи/i,'oven'], [/раздач/i,'serving-counter'],
+    [/бытов/i,'02'], [/жил[аь]|квартир|апартамент/i,'411'], [/таунхаус|^дом /i,'404'],
+    [/офис|рабочие мест/i,'402'], [/недвижим|помещени/i,'407'], [/склад|стеллаж/i,'406'],
+    [/магазин|торгов|точки продаж/i,'409'], [/солнеч/i,'05'], [/энерг|электростанц/i,'04'],
+    [/вентиляц|климат|кондиц/i,'208'], [/мастерск|инструмент/i,'706'], [/станки|производств|оборудован/i,'503'],
+    [/ноутбук|компьютер|электроник/i,'09'], [/участк|трактор|садов/i,'204'],
+    [/экскаватор|строительн|^спецтех/i,'shovel'], [/грузов|автотранспорт|транспорт|прицеп/i,'607'],
+    [/коммерческ|фургон|автобус/i,'305'], [/автомоб|легков|автопарк|byd/i,'201'],
+    [/облигаци/i,'bond'], [/токен/i,'token'], [/расч[её]т/i,'calc'], [/договор|документ/i,'902'],
+    [/вопрос|обращени/i,'903'], [/сотрудничеств/i,'108'], [/оплат|плат[её]ж/i,'101']
+  ];
+  window.av81ChoiceImage = (label, field) => {
+    const code = field === 'region' ? 'location-pin' : subjects.find(([pattern])=>pattern.test(label))?.[1] ||
+      (field==='topic' ? '903' : 'catalog');
+    const image = document.createElement('img');
+    image.src = new URL(code + '.svg',art);
+    image.width = image.height = 20;
+    image.className = 'av-choice-icon';
+    image.alt = '';
+    return image;
+  };
   const bindings = new WeakMap();
   let sequence = 0;
   function upgrade(el) {
@@ -62,6 +89,16 @@
         b.append(symbol);
         b.title = ({BYN:'Белорусский рубль',USD:'Доллар США',EUR:'Евро',RUB:'Российский рубль'})[opt.value] || opt.value;
         b.setAttribute('aria-label',b.title + ' (' + opt.value + ')');
+      } else if (el.name==='compareCurrency' && ['BYN','EUR','USD','RUB'].includes(opt.value)) {
+        const glyph=document.createElement('i');
+        glyph.className='av-unit-icon';
+        glyph.dataset.unit=({BYN:'Br',USD:'$',EUR:'€',RUB:'₽'})[opt.value];
+        glyph.setAttribute('aria-hidden','true');
+        b.append(glyph,name(opt));
+      } else if (['subject','audience','topic','purpose','region'].includes(group.dataset.field)) {
+        const caption = document.createElement('span');
+        caption.textContent = name(opt);
+        b.append(window.av81ChoiceImage(name(opt),group.dataset.field), caption);
       } else b.textContent=name(opt);
       b.value=opt.value;
       b.onclick=()=>{

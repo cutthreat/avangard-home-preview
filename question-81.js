@@ -71,9 +71,9 @@
     again.hidden = !receipt;
     for (const field of inputs) if (local || field === question) field.disabled = !!pending;
     submit.disabled = !!pending;
-    submit.textContent = local ? (cooperation() ? 'Отправить предложение' : 'Отправить вопрос') : 'Открыть почту';
-    result.textContent = pending ? 'Отправляем обращение…' : receipt ?
-      'Демонстрационный номер обращения ' + receipt + '. Данные не переданы специалисту. Для связи напишите или позвоните.' : failure || '';
+    submit.textContent = local ? (cooperation() ? 'Подготовить предложение' : 'Подготовить вопрос') : 'Открыть почту';
+    result.textContent = pending ? 'Готовим обращение…' : receipt ?
+      'Обращение подготовлено. Чтобы связаться со специалистом, напишите на ' + address + '.' : failure || '';
   }
   function focusOn(element) {
     element.focus({preventScroll:true});
@@ -95,7 +95,7 @@
     address = link.hasAttribute('data-ask-invest') ? 'invest@avangard.by' : 'info@avangard.by';
     mail.textContent = address;
     mail.href = 'mailto:'+address+'?subject='+encodeURIComponent(title);
-    hint.textContent = [data.askHint || '',local ? 'Тестовая форма. Используйте вымышленные данные.' : window.av81PreviewChat ? 'Для проверки откройте тестовый чат или подготовьте письмо.' : 'Текст скопируется при выборе канала. Вставьте его и отправьте самостоятельно.'].filter(Boolean).join(' ');
+    hint.textContent = [data.askHint, local ? '' : 'Скопируйте текст и вставьте его в чат или письмо.'].filter(Boolean).join(' ');
     form.querySelector('[for="ask81-question"]').textContent = cooperation() ? 'Ваше предложение' : 'Ваш вопрос';
     for (const field of inputs) error(field,'');
     question.value = link.closest('.programme-question')?.querySelector('textarea').value ?? current.question ?? data.askDraft ?? '';

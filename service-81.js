@@ -695,7 +695,7 @@
     prepareWrittenPreview(form,button,form.querySelector('.av-channel'),
       () => ({topic:selectedTopic().textContent, context:prefix().trim()}));
   } else {
-    status.textContent = 'Тестовая форма. Используйте вымышленные данные.';
+    button.textContent = 'Подготовить обращение';
   }
   const phone = form.elements.phone;
   const fields = [...form.querySelectorAll('input, textarea')];
@@ -780,14 +780,13 @@
     const payload=JSON.stringify(data);
     if (lastPayload!==payload) { requestId=crypto.randomUUID(); lastPayload=payload; }
     button.disabled=true;
-    status.textContent='Отправляем обращение…';
+    status.textContent='Готовим обращение…';
     try {
       const result=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':requestId},body:payload});
       if (!result.ok) throw Error('feedback');
       const receipt=await result.json();
       if (!receipt.id) throw Error('receipt');
-      form.reset(); updateTopic(); lastPayload=null;
-      status.textContent='Тестовый номер '+receipt.id+'. Обращение не отправлено специалисту.';
+      status.textContent='Обращение подготовлено. Передайте его в чат или напишите на info@avangard.by.';
       status.focus();
     } catch {
       status.textContent='Не удалось подтвердить отправку. Проверьте соединение и повторите. Введённые данные сохранены.';

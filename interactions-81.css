@@ -29,7 +29,6 @@
 .v81 .v81-stage-facts dt { text-wrap: pretty; }
 .v81 .v81-actions .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .v81 .v81-crumbs a { display: inline-flex; align-items: center; min-height: 28px; }
-.v81 .v81-footer-links a { display: inline-flex; align-items: center; min-height: 30px; }
 .v81 .v81-asset-grid :is(h2,h3) span[aria-hidden] { display: inline-block; }
 .v81 .v81-lease-types dl > div:has(a:focus-visible),
 .v81 .v81-investor-routes > div:has(a:focus-visible) {
@@ -239,7 +238,7 @@
     position: relative;
     gap: 4px;
     color: var(--muted);
-    font-size: clamp(.6875rem, 3.05vw, .8125rem);
+    font-size: clamp(.75rem, 3.05vw, .8125rem);
   }
   .v81 .v81-mobile-destinations a[aria-current] {
     color: var(--ink);
@@ -267,9 +266,6 @@
   }
   .v81 .v81-article a[href*="maps.app.goo.gl/"] { margin-inline-start: 8px; }
   .v81 .v81-page-hero--compact h1 { hyphens: manual; text-wrap: balance; overflow-wrap: anywhere; }
-  .v81 .v81-footer :is(.v81-footer-groups,.v81-footer-links) a { min-height: 44px; }
-  .v81 .v81-footer-links { row-gap: 0; padding-block: 6px; }
-  .v81 .v81-footer-contacts > a { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
   .v81 .v81-asset-grid .v81-asset-link:active .v81-media { opacity: .84; }
   .v81 .v81-home .v81-asset-grid h3 { font-size: clamp(.875rem,4vw,1rem); gap: 4px; }
   .v81 .v81-investor-routes > div { padding: clamp(10px,3.5vw,18px); }

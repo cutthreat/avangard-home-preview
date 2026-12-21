@@ -64,10 +64,9 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
       return details;
     });
   } else {
-    submit.textContent = 'Отправить заявку';
-    channel.textContent = cms ? 'Специалист свяжется с вами по указанному телефону.' :
-      'Тестовая форма. Используйте вымышленные данные. Заявка не поступит специалисту.';
-    channel.hidden = false;
+    submit.textContent = cms ? 'Отправить заявку' : 'Подготовить заявку';
+    channel.hidden = !cms;
+    channel.textContent = cms ? 'Специалист свяжется с вами по указанному телефону.' : '';
   }
 
   // A calculator can be reopened for another asset. Keep notes in this form only.
@@ -212,7 +211,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     const previousAvailability = Array.from(form.elements, control => [control, control.disabled]);
     for (const control of form.elements) control.disabled = true;
     form.setAttribute('aria-busy', 'true');
-    status.textContent = 'Отправляем заявку…';
+    status.textContent = 'Готовим заявку…';
     try {
       const response = await fetch('/api/demo-applications', {method: 'POST', headers, body,
         signal: AbortSignal.timeout(12000)});
@@ -231,10 +230,8 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
       if (!/^TEST-[0-9a-f]{12}$/.test(receipt.id)) throw new Error('receipt');
       if (file && (receipt.attachment?.name !== file.name || receipt.attachment.size !== file.size)) throw new Error('attachment');
       const wasOpen = !form.hidden;
-      form.reset();
-      collapse();
-      status.textContent = 'Тестовый номер ' + receipt.id + '. Специалисту заявка не отправлена.';
-      if (file) status.textContent += ' Получен файл «' + receipt.attachment.name + '».';
+      status.textContent = 'Заявка подготовлена. Для передачи специалисту откройте чат или напишите на info@avangard.by.';
+      if (file) status.textContent += ' Приложите файл «' + file.name + '».';
       if (wasOpen && container.isConnected && !container.closest('dialog:not([open])')) status.focus();
       previousPayload = '';
       previousAttachment = undefined;
@@ -304,8 +301,7 @@ function prepareWrittenPreview(form, button, channel, compose) {
   }
   button.disabled = false;
   button.textContent = 'Выбрать способ связи';
-  channel.hidden = false;
-  channel.textContent = 'Это превью. Данные не отправляются. Не указывайте личные сведения.';
+  channel.hidden = true;
   const text = form.elements.comment || form.elements.message;
   const context = document.createElement('input');
   context.type = 'hidden';
@@ -313,29 +309,40 @@ function prepareWrittenPreview(form, button, channel, compose) {
   const draft = document.createElement('div');
   draft.className = 'written-preview';
   draft.hidden = true;
-  draft.innerHTML = '<div><button type="button" class="button-primary" data-open-line hidden>Обсудить в чате</button>' +
+  draft.innerHTML = '<div><button type="button" class="button-primary" data-open-line hidden>Обсудить сделку</button>' +
     '<a class="button-secondary" href="mailto:info@avangard.by">Открыть почту</a>' +
     '<button class="text-link" type="button" data-copy-comment>Скопировать комментарий</button></div><p role="status"></p>';
   form.append(context,draft);
   const chat = draft.querySelector('[data-open-line]');
-  if (window.av81PreviewChat) { chat.hidden=false; chat.setAttribute('aria-haspopup','dialog'); }
+  if (window.av81LiveLine || window.av81PreviewChat) { chat.hidden=false; chat.setAttribute('aria-haspopup','dialog'); }
   const status = draft.querySelector('p');
   const copy = draft.querySelector('[data-copy-comment]');
+  const toCopy = () => form.avOfferText ? form.avOfferText() : text.value.trim();
+  if (form.avOfferText) copy.textContent = 'Скопировать запрос';
   const localAttachment = form.querySelector(':is([data-proposal-workspace],[data-comparison]) input[type="file"]');
   copy.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(text.value);
-      status.textContent = 'Комментарий скопирован. Вставьте его в письмо.' +
+      await navigator.clipboard.writeText(toCopy());
+      status.textContent = (form.avOfferText ? 'Запрос скопирован. Вставьте его в письмо.' : 'Комментарий скопирован. Вставьте его в письмо.') +
         (localAttachment?.files.length ? ' Приложите выбранный файл вручную.' : '');
     } catch {
-      text.focus();
-      text.select();
-      status.textContent = 'Скопируйте выделенный комментарий вручную.';
+      if (form.avOfferText) {
+        const manual = document.createElement('textarea');
+        manual.readOnly = true;
+        manual.value = toCopy();
+        manual.setAttribute('aria-label', 'Текст запроса');
+        status.textContent = 'Скопируйте выделенный запрос вручную.';
+        status.append(manual);
+        manual.focus(); manual.select();
+      } else {
+        text.focus(); text.select();
+        status.textContent = 'Скопируйте выделенный комментарий вручную.';
+      }
     }
   };
   function invalidate(event) {
     if (event.target === text) {
-      copy.hidden = !text.value.trim();
+      copy.hidden = !toCopy();
       status.textContent = hint();
       return;
     }
@@ -343,6 +350,13 @@ function prepareWrittenPreview(form, button, channel, compose) {
     context.value = '';
   }
   function hint(){
+    if (form.avOfferText && toCopy()) return window.av81LiveLine
+      ? 'При открытии чата запрос скопируется. Вставьте его в сообщение и проверьте перед отправкой.'
+      : 'Скопируйте запрос и вставьте его в письмо.';
+    if (window.av81LiveLine) return (text.value.trim()
+      ? 'При открытии чата комментарий скопируется. Вставьте и отправьте его самостоятельно.'
+      : 'Откройте чат или напишите на info@avangard.by.') +
+      (localAttachment?.files.length ? ' Приложите файл вручную.' : '');
     return (text.value.trim() ? 'Вставьте свой комментарий в письмо для info@avangard.by.' : 'Адрес для письма — info@avangard.by.') +
       (localAttachment?.files.length ? ' Приложите выбранный файл вручную.' : '');
   }
@@ -355,7 +369,7 @@ function prepareWrittenPreview(form, button, channel, compose) {
     if (!details) return;
     const file = localAttachment?.files[0];
     context.value = JSON.stringify(file ? {...details, attachmentName:file.name} : details);
-    copy.hidden = !text.value.trim();
+    copy.hidden = !toCopy();
     draft.hidden = false;
     status.textContent = hint();
     (chat.hidden ? draft.querySelector('a') : chat).focus({preventScroll:true});

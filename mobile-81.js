@@ -163,8 +163,45 @@
     else onPhone(setupFold);
   }
 
-  // Direct contact, service actions and legal links stay visible on every page.
-  document.querySelectorAll('.v81-footer-groups > section:not(.v81-footer-contacts), #home-resources .v81-resources > section')
+  // Keep the links in place across rotation, zoom and changes in text size.
+  const directory = document.querySelector('.v81-footer-groups');
+  if (directory) {
+    const groups = Array.from(directory.children, section => {
+      const title = section.querySelector('h2'), list = section.querySelector('ul');
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.textContent = title.textContent;
+      toggle.setAttribute('aria-controls', list.id);
+      const expand = value => {
+        toggle.setAttribute('aria-expanded', String(value));
+        list.hidden = !value;
+      };
+      toggle.onclick = () => expand(list.hidden);
+      return {title, list, toggle, expand};
+    });
+    let compact;
+    function arrange() {
+      const small = directory.clientWidth < parseFloat(getComputedStyle(directory).fontSize) * 56;
+      if (small === compact) return;
+      compact = small;
+      directory.classList.toggle('foot-compact', compact);
+      for (const {title, list, toggle, expand} of groups) {
+        if (compact) {
+          title.replaceChildren(toggle);
+          expand(list.contains(document.activeElement) || toggle.getAttribute('aria-expanded') === 'true');
+        } else {
+          const focused = toggle === document.activeElement;
+          title.textContent = toggle.textContent;
+          list.hidden = false;
+          if (focused) list.querySelector('a')?.focus({preventScroll:true});
+        }
+      }
+    }
+    arrange();
+    new ResizeObserver(arrange).observe(directory);
+  }
+
+  document.querySelectorAll('#home-resources .v81-resources > section')
     .forEach(section => {
       const label = section.querySelector('h2,h3');
       if (label) fold(section.children, label, 'v81-link-fold');
@@ -182,7 +219,6 @@
     ['#leasing-fl-page #scheme-section', 'Схема передачи имущества и расчётов'],
     ['#leasing-fl-page #benefits-section', 'Дополнительные преимущества'],
     ['#leasing-fl-page #catalog-section', 'Что можно взять в лизинг'],
-    ['.news-payout #income-table', 'Таблица выплат по всем выпускам'],
   ]) {
     const item = document.querySelector(selector);
     if (item) fold([item], label, '', item.id === 'about-company');
@@ -512,7 +548,7 @@
 
   // Only index long pages without an existing outline. Use stable fragment targets.
   const reading = document.querySelector('main .news-prose, main article.v81-landing');
-  if (reading && !document.querySelector('main .news-toc') && !reading.querySelector('nav, .v81-outline')) {
+  if (reading && !reading.closest('.news-record, .news-payout') && !document.querySelector('main .news-toc') && !reading.querySelector('nav, .v81-outline')) {
     const topics = [...reading.querySelectorAll('h2')].filter(h =>
       h.textContent.trim() && !h.closest('.v81-landing-cta, [hidden], #about-company, #stats-block, #contact, form'));
     if (topics.length >= 3 && reading.textContent.length > 3000) {

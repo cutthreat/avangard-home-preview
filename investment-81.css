@@ -5,6 +5,7 @@
 .v81 .iv-actions,.v81 .iv-top nav,.v81 .iv-tools,.v81 .iv-kind,.v81 .iv-foot nav{display:flex;align-items:center;gap:20px}
 .v81 .iv-actions{flex-wrap:wrap;row-gap:4px}
 .v81 .iv-shelf{scroll-margin-top:105px;outline:none}
+.v81 .iv-shelf .iv-availability{margin:0 0 16px;padding-left:12px;border-left:3px solid var(--av-yellow,#efc325);font-size:.875rem;line-height:1.5;color:var(--ink)}
 .v81 .iv-top{margin-bottom:16px;gap:16px}
 .v81 .iv-top nav{gap:26px}
 .v81 .iv-kind{min-height:48px;gap:8px;color:inherit;text-decoration:none;font-weight:600;font-size:18px;border-bottom:3px solid transparent}

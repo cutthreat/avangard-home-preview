@@ -95,9 +95,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const historyKey = JSON.stringify([location.pathname, program, slot, client]);
   const individualAdvance = root.hasAttribute('data-individual-advance');
   const priceCanBeBlank = Boolean(compactResult);
-  const currencyNote = root.querySelector('.calc81-currency-note');
-  let priceBeforeCurrencyChange;
-  const enteredPrices = new Map();
+
   const objectContext = root.hasAttribute('data-object-price');
   const objectPriceNote = root.querySelector('#lc-object-price-origin');
   const objectPriceOrigins = {listing: 'Цена из объявления', example: 'Цена из примера расчёта'};
@@ -292,8 +290,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         'Для расчёта использовано ' + number.format(state[name]) + ' ' + units[name] + '.';
     }
     if (targetPanel) {
-      if (currencySelect) currencySelect.disabled = priceLocked || paymentLocked;
-      for (const control of [asset, subjectSelect, currencySelect, ...root.querySelectorAll('input[name="currency"]')]) {
+      for (const control of [asset, subjectSelect, ...root.querySelectorAll('input[name="currency"]')]) {
         if (!control) continue;
         if (paymentLocked && !control.disabled) {
           control.disabled = true;
@@ -319,7 +316,11 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     }
     syncTypes?.();
     if (approval) approval.hidden = state.term < 60;
-    window.av81Choice?.(currencySelect);
+    if (currencySelect) {
+      currencySelect.hidden = separateTyres();
+      currencySelect.disabled = priceLocked || paymentLocked || currencySelect.options.length === 1;
+      window.av81Choice?.(currencySelect);
+    }
     if (priceUnlock) {
       priceUnlock.hidden = !priceLocked;
       if (!priceLocked) showPriceConfirmation(false);
@@ -641,11 +642,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       root.toggleAttribute('data-object-price-missing', missingPrice);
       root.querySelector('[data-calc-needs-price]').hidden = !missingPrice;
     }
-    if (currencyNote) {
-      currencyNote.hidden = !missingPrice || !priceBeforeCurrencyChange;
-      currencyNote.textContent = currencyNote.hidden ? '' : 'Введите стоимость в ' + state.currency +
-        '. Прежняя цена: ' + priceBeforeCurrencyChange + '.';
-    }
     if (objectContext) {
       objectPriceNote.textContent = missingPrice ? 'Введите цену из предложения продавца.' : objectPriceOrigins[objectPriceOrigin] || '';
       objectPriceNote.hidden = !objectPriceNote.textContent;
@@ -713,17 +709,17 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
 
   function resetCurrency() {
     state.currency = 'BYN';
-    priceBeforeCurrencyChange = undefined;
     if (currencySelect) currencySelect.value = 'BYN';
     const byn = root.querySelector('input[name="currency"][value="BYN"]');
     if (byn) byn.checked = true;
   }
 
+  function currencyAvailable(code) {
+    return Array.from(currencySelect.options).some(option => option.value === code && !option.disabled && !option.hidden);
+  }
+
   function selectClient() {
-    if (currencies) {
-      currencies.hidden = state.client === 'physical';
-      if (currencies.hidden) resetCurrency();
-    }
+    if (currencySelect && !currencyAvailable(state.currency)) resetCurrency();
     if (!asset) return;
     for (const option of asset.querySelectorAll('[data-business]')) {
       option.disabled = state.client === 'physical';
@@ -733,11 +729,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
 
   function setInput(name, value) {
     if (!targetDraft && value !== state[name]) confirmedTarget = undefined;
-    if (name === 'price') {
-      priceBeforeCurrencyChange = undefined;
-      if (value === null) enteredPrices.delete(state.currency);
-      else inputs.price.number.removeAttribute('aria-invalid');
-    }
+    if (name === 'price' && value !== null) inputs.price.number.removeAttribute('aria-invalid');
     if (name === 'price' && value !== state.price) objectPriceOrigin = undefined;
     state[name] = value;
     render();
@@ -796,10 +788,9 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     checkbox.addEventListener('change', () => {
       if (targetDraft) closeTargetEditor(true);
       confirmedTarget = undefined;
-      const previousCurrency = state.currency;
       state[checkbox.name] = checkbox.value;
       selectClient();
-      if (priceCanBeBlank && previousCurrency !== state.currency) clearPriceForCurrency(previousCurrency);
+
       if (checkbox.name === 'client' && exampleProfiles) {
         state.example = undefined;
         renderExamples();
@@ -807,29 +798,11 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       render();
     });
   }
-  function clearPriceForCurrency(previousCurrency) {
-    if (state.price !== null) {
-      enteredPrices.set(previousCurrency, {price: state.price, origin: objectPriceOrigin});
-      priceBeforeCurrencyChange = money(state.price, 0, previousCurrency);
-    }
-    state.price = null;
-    objectPriceOrigin = undefined;
-  }
-
   currencySelect?.addEventListener('change', () => {
     if (state.currency === currencySelect.value) return;
     confirmedTarget = undefined;
-    const previousCurrency = state.currency;
     state.currency = currencySelect.value;
-    clearPriceForCurrency(previousCurrency);
-    if (enteredPrices.has(state.currency)) {
-      const saved = enteredPrices.get(state.currency);
-      state.price = saved.price;
-      objectPriceOrigin = saved.origin;
-      priceBeforeCurrencyChange = undefined;
-    }
     render();
-    if (currencySelect.tabIndex >= 0 && currencySelect.getClientRects().length) inputs.price.number.focus();
   });
   function refreshResultMode() {
     if (priceLocked && !paymentLocked && !canEditTarget()) {
@@ -1069,7 +1042,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       catalogue: !!catalogueSubject, example: state.example,
       mode: selectedResultMode(), compare: comparison?.hidden === false,
       priceOrigin: objectPriceOrigin, priceLocked, paymentLocked, confirmedTarget,
-      enteredPrices: [...enteredPrices], priceBeforeCurrencyChange
     };
     const previous = history.state?.avLeasingCalculations?.[historyKey];
     if (JSON.stringify(previous) === JSON.stringify(snapshot)) return;
@@ -1108,13 +1080,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     }
     catalogueSubject = saved.catalogue ? root.dataset.catalogueSubject : undefined;
     objectPriceOrigin = Object.hasOwn(objectPriceOrigins, saved.priceOrigin) ? saved.priceOrigin : undefined;
-    enteredPrices.clear();
-    for (const [currency, entry] of saved.enteredPrices || []) {
-      const price = typeof entry === 'number' ? entry : entry?.price;
-      const origin = Object.hasOwn(objectPriceOrigins, entry?.origin) ? entry.origin : undefined;
-      if (Object.hasOwn(rates, currency) && Number.isSafeInteger(price)) enteredPrices.set(currency, {price, origin});
-    }
-    priceBeforeCurrencyChange = saved.priceBeforeCurrencyChange;
     priceLocked = !!saved.priceLocked;
     paymentLocked = !!saved.paymentLocked;
     confirmedTarget = saved.confirmedTarget;
@@ -1152,7 +1117,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   if (objectContext) {
     const listing = root.dataset.objectPrice.match(/^([\d ]+) (BYN|USD|EUR|RUB)$/);
     const [, , advance, term] = scenarios[0];
-    if (listing && currencySelect) {
+    if (listing && currencySelect && currencyAvailable(listing[2])) {
       objectPriceOrigin = 'listing';
       state.currency = currencySelect.value = listing[2];
       setFields(Number(listing[1].replaceAll(' ', '')), advance, term);
@@ -1212,14 +1177,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         if (!calculator.classList.contains('calc81')) {
           calculator.querySelector('#lc-heading').textContent = 'Расчёт платежей · ' + subject;
         }
-        calculator.querySelector('.lc-live').href = trigger.dataset.calcSource;
       }
       if (trigger.hasAttribute('data-calc-object-price')) {
         calculator.dataset.objectPrice = trigger.dataset.calcObjectPrice;
         const name = calculator.querySelector('[data-calc-object-name]');
         name.textContent = subject;
         name.hidden = false;
-        calculator.querySelector('.lc-live').textContent = 'Страница на avangard.by';
         calculator.querySelector('#lc-price').setAttribute('aria-describedby', 'lc-object-price-origin lc-price-limits');
       }
       const preferred = trigger.dataset.calculatorClient;

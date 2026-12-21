@@ -183,7 +183,7 @@
 .v81 .sv81-fee-page h1 { font-size: clamp(1.65rem, 4.3vw, 3rem); line-height: 1.12; }
 .sv81-fee-date { display: flex; flex-wrap: wrap; gap: .25rem .85rem; align-items: baseline; margin: 0 0 .4rem; }
 .sv81-fee-date strong { font-weight: 650; }
-.sv81-fee-basis { margin: 0; max-width: 65ch; color: var(--muted); }
+body.v81 #main .sv81-fee-basis { margin: 0; max-width: none; width:100%; text-wrap:wrap; color: var(--muted); }
 .sv81-fee-nav {
   display: flex;
   flex-wrap: wrap;
@@ -1002,3 +1002,15 @@ html:has(.ico-dialog[open]){overflow:hidden}
 .v81 .ico-list button:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
 @media(hover:hover){.v81 .ico-list button:hover,.v81 .ico-currencies button[aria-pressed=false]:hover{background:#fff5cc}}
 @media(max-width:520px){.v81 #token-selection .ico-dialog{margin:auto 0 0;width:100%;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+
+body.v81 #main .sv81-deal-list li > a {display:grid;grid-template-columns:20px minmax(0,1fr) 9px;gap:12px;align-items:center;min-height:58px;width:100%;padding:12px 8px 12px 0}
+body.v81 #main .sv81-deal-list li > a > img {width:20px;height:20px;margin:0}
+body.v81 #main .sv81-deal-list li > a::after {width:7px;margin:0}
+body.v81 #main .sv81-deal-directory .sv81-deal-all {margin-top:28px;gap:10px 24px;align-items:center;border-top:var(--av-rule);padding-top:20px}
+.sv81-vehicle-case {max-width:48rem}
+.sv81-vehicle-case h2 {display:flex;align-items:center;gap:12px}
+.sv81-vehicle-case section {background:#f7f7f6;border-radius:16px;padding:clamp(16px,3vw,32px);margin:24px 0}
+body.v81 #main .sv81-vehicle-case section h2 {font-size:1.4rem;margin:0 0 10px}
+@media (max-width:760px) {
+ body.v81 #main .sv81-deal-directory .sv81-deal-all {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+}

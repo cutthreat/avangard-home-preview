@@ -146,3 +146,18 @@
   .v81 .mc-programme .mc-steps li {position:relative;padding-inline-start:2.75rem}
   .v81 .mc-steps li::before {position:absolute;inset-inline-start:0;top:-.2rem;width:2rem;height:2rem}
 }
+
+/* Short model links stay in pairs while both columns have room. */
+.v81 #main .mc-choice-list.mc-choice-cars {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:12px;
+}
+.v81 #main .mc-choice-cars a {overflow-wrap:normal}
+@media (max-width:305px) {
+  .v81 #main .mc-choice-list.mc-choice-cars {grid-template-columns:1fr}
+}
+
+.v81 .mc-choice-intro .mc-audience {display:flex;flex-wrap:wrap;gap:4px 22px;margin-block:8px}
+.v81 .mc-audience a {display:inline-flex;gap:7px;align-items:center;min-height:44px;color:var(--ink);font-size:.9rem;font-weight:600;text-underline-offset:4px;text-decoration:underline}
+.v81 .mc-audience a::before {content:"";width:20px;height:20px;background:center/contain no-repeat url("/avangard-home-preview/assets/al81/web/107.svg")}
+.v81 .mc-audience a:last-child::before {background-image:url("/avangard-home-preview/assets/al81/web/108.svg")}
