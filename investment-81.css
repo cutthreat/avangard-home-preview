@@ -381,3 +381,5 @@ body:has(.iv-dialog[open]){overflow:hidden}
 .v81 #main .income81-example {align-items:center;margin-bottom:16px}
 .v81 #main .income81-example output {display:block;padding:11px 14px;border:1px solid #858580;border-radius:9px;color:var(--ink);font-weight:600;line-height:1.4}
 @media(max-width:760px){.v81 #main .income81-example output {width:100%}}
+
+@media (max-width:289px){body.v81 .v81-mobile-destinations:has(a[href="#issue-terms"]){padding-inline:0;column-gap:1px}body.v81 .v81-mobile-destinations a:is([href="#issue-terms"],[href="#issue-terms"] ~ a){letter-spacing:-.036em}}
