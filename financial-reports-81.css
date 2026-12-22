@@ -2,7 +2,7 @@
 .fr81 [tabindex="-1"], .fr81-archive { scroll-margin-top: var(--report-anchor); }
 .fr81-heading { margin: 0 0 clamp(1.1rem, 2.4vw, 2rem); }
 .v81 .fr81-heading h1 {
-  max-width: 23ch; margin: 0; hyphens: none; line-height: 1.08; font-size: clamp(1.65rem, 4.8vw, 3.6rem);
+  max-width: none; margin: 0; hyphens: none; line-height: 1.08; font-size: clamp(1.65rem, 4.8vw, 3.6rem);
 }
 .fr81-heading p { margin: .65rem 0 0; color: var(--muted); font-size: clamp(.94rem, 1.7vw, 1.1rem); }
 .fr81 :is(.fr81-years, .fr81-archive ul, .fr81-pickers ul, .fr81-files, ol) {
@@ -48,6 +48,10 @@
   min-height: 48px; padding: .55rem 0; box-sizing: border-box; font-size: .94rem; line-height: 1.4;
 }
 .v81 main .fr81-files a.av-file-link::before { margin: 0; }
+.v81 main .fr81-files a[data-resource-link="external"] {
+  display: grid; grid-template-columns: 1.35em minmax(0, 1fr); align-items: center; gap: .45em;
+  min-height: 48px; padding: .55rem 0; box-sizing: border-box; font-size: .94rem; line-height: 1.4;
+}
 .fr81-files .av-file-format { justify-self: end; }
 .fr81-source, .fr81-help {
   margin-top: 1.1rem; padding: .9rem 1rem;
@@ -56,6 +60,17 @@
 .v81 .fr81-source h3, .v81 .fr81-help h2 { margin: 0 0 .38rem; font-size: clamp(1rem, 2vw, 1.3rem); hyphens: none; }
 .fr81-source p { margin: 0; max-width: 64ch; }
 .fr81-source div { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.fr81-source div { align-items: center; }
+html body.v81 #main .fr81 :is(.fr81-files, .fr81-source) a.av-file-link[data-file-format] { align-content: center; }
+@media (min-width: 761px) {
+  html body.v81 #main .fr81-pickers .fr81-fragments ul { flex-wrap: nowrap; }
+  html body.v81 #main .fr81-pickers .fr81-fragments li { flex: 0 0 auto; }
+}
+@media (max-width: 760px) {
+  html body.v81 #main .fr81-pickers .fr81-fragments ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html body.v81 #main .fr81-pickers .fr81-fragments li { min-width: 0; }
+  html body.v81 #main .fr81-pickers .fr81-fragments a { font-size: .9375rem; }
+}
 .fr81-source a, .fr81-help a { display: inline-flex; align-items: center; min-height: 44px; }
 .fr81-help a { margin-inline-end: 1rem; }
 

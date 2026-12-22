@@ -565,8 +565,8 @@ body.v81 #main .sv81-fee-basis { margin: 0; max-width: none; width:100%; text-wr
 .tk81-flow { scroll-margin-top:10rem; }
 .v81 .tk81-flow h2 { margin:0; }
 .tk81-flow ol { list-style:none; margin:1.2rem 0; padding:0; counter-reset:step; display:grid; gap:1.15rem; }
-.tk81-flow li { position:relative; padding-left:3.15rem; counter-increment:step; }
-.tk81-flow li::before { content:counter(step); position:absolute; top:0; left:0; width:2.15rem; height:2.15rem; border-radius:50%; background:#fff2c6; font-weight:650; display:grid; place-items:center; }
+.tk81-flow > ol > li { position:relative; padding-left:3.15rem; counter-increment:step; }
+.tk81-flow > ol > li::before { content:counter(step); position:absolute; top:0; left:0; width:2.15rem; height:2.15rem; border-radius:50%; background:#fff2c6; font-weight:650; display:grid; place-items:center; }
 .v81 .tk81-flow h3 { font-size:1.1rem; margin:0 0 .32rem; line-height:1.35; }
 .v81 .tk81-flow p,.v81 .tk81-foot p,.v81 #token-selection p { color:var(--muted); margin:0; line-height:1.55; }
 .v81 .tk81-flow .v81-actions { margin-left:3.15rem; }
@@ -625,8 +625,8 @@ body.v81 #main .sv81-fee-basis { margin: 0; max-width: none; width:100%; text-wr
  .v81 .tk81-nav a { font-size:.875rem; }
  .tk81-flow { scroll-margin-top:9.5rem; }
  .tk81-current:not([hidden]) ~ .tk81-flow { scroll-margin-top:12.5rem; }
- .tk81-flow li { padding-left:2.55rem; }
- .tk81-flow li::before { width:1.8rem; height:1.8rem; }
+ .tk81-flow > ol > li { padding-left:2.55rem; }
+ .tk81-flow > ol > li::before { width:1.8rem; height:1.8rem; }
  .v81 .tk81-flow h3 { font-size:1rem; }
  .v81 .tk81-flow .v81-actions { margin:0; }
  .tk81-flow ol { gap:1.15rem; }

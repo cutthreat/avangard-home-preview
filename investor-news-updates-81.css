@@ -1,0 +1,28 @@
+.v81 #main .inv81-update .news-ledger tr > :last-child {padding-inline:8px;text-align:right}
+.v81 #main .inv81-update .news-ledger tbody td:first-of-type {font-weight:450}
+.v81 #main .inv81-update .news-ledger tbody td.inv81-income {font-weight:650}
+.v81 #main .inv81-update .inv81-bonds tr > :nth-child(2) {text-align:left;max-width:15rem}
+.v81 #main .inv81-update .news-ledger [data-payout-document] {min-height:44px;display:inline-flex;align-items:center}
+.v81 #main .inv81-update .news-ledger .ledger-item :is(dt,dd) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.v81 #main .inv81-update .ledger-item summary strong {white-space:normal;overflow-wrap:anywhere}
+.v81 #main .inv81-update .inv81-doc {display:block}
+.v81 #main .inv81-update .ledger-units > div {flex-wrap:wrap}
+.v81 #main .inv81-update .news-lookup[hidden],.v81 #main .inv81-update [data-number][hidden] {display:none}
+.v81 #main .inv81-update :is([id^="issue-"],[id^="note-"],#offer-result,#offer-issues) {scroll-margin-top:8rem}
+.v81 #main .inv81-update .inv81-offers {list-style:none;padding:0;margin:0 0 1.5rem}
+.v81 #main .inv81-update .inv81-offers li {border-bottom:var(--av-rule);padding:.5rem 0;display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1.5rem}
+.v81 #main .inv81-update .inv81-offers a {display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.v81 #main .inv81-update .inv81-offers li > a:first-child {margin-right:auto}
+.v81 #main .inv81-update .inv81-paid-note {margin:.65rem 0 0;color:var(--muted)}
+.v81 #main .inv81-update .inv81-paid-details {margin:.5rem 0 1rem;border-block:var(--av-rule)}
+.v81 #main .inv81-update .inv81-paid-details summary {min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;font-weight:600;text-align:left}
+.v81 #main .inv81-update .inv81-paid-details summary::after {content:'+';color:var(--brand-red,#c53524);font-size:1.3rem}
+.v81 #main .inv81-update .inv81-paid-details[open] summary::after {content:'−'}
+.v81 #main .inv81-update .inv81-paid-details p {margin:0 0 .75rem}
+.v81 #main .inv81-update .inv81-status {display:block;margin-top:4px;color:var(--muted);font-size:.9375rem;font-weight:450;line-height:1.3}
+html body.v81 #main .inv81-update :is(.inv81-offers,.ledger-actions) a.av-file-link[data-file-format] {align-content:center}
+@media print {
+  .v81 #main .inv81-update .news-ledger thead th {position:static}
+  .v81 #main .inv81-update .ledger-cards {display:none}
+  .v81 #main .inv81-update .news-ledger table {display:table}
+}

@@ -248,7 +248,7 @@
       const paid = issueLink?.pathname.replace(/index\.html$/, '').endsWith('/issue48/');
       setNavigation(payoutAction, income ? new URL('#income-calculator', issue).href :
         paid ? new URL('#issue48-terms', issue).href : issue || '#payout-by-issue',
-        income ? 'Доход' : paid ? 'Погашение' : issue ? 'Выпуск' : 'Выплаты');
+        income ? 'Доход' : paid ? 'Погашение' : issue ? 'Выпуск' : lookup.dataset.baseLabel || 'Выплаты');
       setNavigation(payoutDocuments, file || '#income-table', file ? 'Документы' : 'Таблица');
       if (!save) return;
       missing.hidden = true;

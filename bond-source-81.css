@@ -1,0 +1,53 @@
+.v81 #main .iv-source {
+  max-width: 72rem;
+  margin-block: clamp(2rem, 5vw, 4rem);
+  scroll-margin-top: calc(var(--av-scroll-padding, 96px) + 16px);
+}
+.v81 #main .iv-source h2 { margin: 2.5rem 0 1rem; }
+.v81 #main .iv-source h2:first-child { margin-top: 0; }
+body.v81 #main .iv-source:focus-visible > h2 { text-decoration: none; }
+body.v81 #main .iv-source:focus-visible > h2:first-child { outline: 2px solid var(--red, #c0392b); outline-offset: 4px; }
+.v81 #main .iv-source h3 { margin: 1.75rem 0 .6rem; }
+.v81 #main .iv-source-quick { margin-top: .5rem; }
+.v81 #main .iv-source-quick a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; }
+.v81 #main .iv-source .iv-issue-rows { margin: 0; }
+.v81 #main .iv-source .iv-issue-rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 1rem;
+  padding: .85rem 0;
+  border-top: 1px solid var(--line, #dcdcd9);
+}
+.v81 #main .iv-source dt { font-weight: 550; }
+.v81 #main .iv-source dd { margin: 0; min-width: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.v81 #main .iv-source-caution { padding: 1rem; background: #f5f4f2; border-left: 3px solid var(--yellow, #f4c629); }
+.v81 #main .iv-source-documents { border-top: 1px solid var(--line, #dcdcd9); }
+.v81 #main .iv-source-documents summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 48px;
+  padding-block: .7rem;
+  font-weight: 600;
+  text-align: left;
+}
+.v81 #main .iv-source-documents summary::-webkit-details-marker { display: none; }
+.v81 #main .iv-source-documents summary::after { content: '+'; font-size: 1.4em; font-weight: 400; }
+.v81 #main .iv-source-documents[open] summary::after { content: '−'; }
+.v81 #main .iv-source-documents summary:focus-visible { outline: 2px solid var(--red, #c0392b); outline-offset: 3px; }
+.v81 #main .iv-source .iv-issue-files { max-width: 72rem; }
+body.v81 #main .iv-source .iv-issue-files a,
+body.v81 #main .tk81-reference .iv-issue-files a { font-size: 1rem; line-height: 1.5; }
+body.v81 #main .iv-source > a.av-file-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; }
+body.v81 #main .iv-source-documents summary { font-size: 1rem; }
+body.v81 #main .tk81-reference { margin-top: 2rem; }
+body.v81 #main .tk81-reference .iv-issue-files li { padding-inline-start: 0; }
+body.v81 #main .tk81-reference .iv-issue-files a[data-resource-link] {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+@media (max-width: 760px) {
+  .v81 #main .iv-source .iv-issue-rows > div { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+}
