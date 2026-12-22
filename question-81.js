@@ -8,15 +8,20 @@
   const result = dialog.querySelector('.ask81-result');
   const mail = dialog.querySelector('[data-ask-mail]');
   const submit = form.querySelector('[type=submit]');
+  const chat = form.querySelector('[data-open-line]');
+  const contacts = form.querySelector('.ask81-contact');
+  const calculation = form.querySelector('.ask81-calculation');
+  const letter = dialog.querySelector('.ask81-letter');
   const local = false;
   const drafts = new Map();
   const fields = form.elements;
-  let trigger, current, address;
+  let trigger, current, address, balance = false;
   const again = dialog.querySelector('[data-ask-again]');
   again.addEventListener('click',()=>{
     delete current.receipt;
+    delete current.letter;
     display();
-    focusOn(question);
+    focusOn(balance ? fields.contractNumber : question);
   });
   const question = fields.message;
   const name = fields.namedItem('name');
@@ -29,10 +34,52 @@
       stage, topic:trigger.dataset.askTopic, channel:local?'preview':'email'
     }}));
   }
-  if (!local) {
-    form.querySelector('.ask81-contact').hidden = true;
-    form.querySelector('.av-consent-field').hidden = true;
-    name.disabled = phone.disabled = consent.disabled = true;
+  const purposes = {
+    balance: {
+      title:'Остаток по договору', detail:'Сколько ещё нужно внести по договору.',
+      request:'Прошу сообщить остаток по договору с учётом поступивших платежей.'
+    },
+    buyout: {
+      title:'Полный выкуп', detail:'Сколько нужно для выкупа имущества.',
+      request:'Прошу рассчитать сумму полного выкупа имущества.'
+    },
+    payment: {
+      title:'Ближайший платёж', detail:'Когда и сколько платить по графику.',
+      request:'Прошу сообщить сумму и срок ближайшего платежа по графику.'
+    }
+  };
+  function today() {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  }
+  function calculationRequest() {
+    const {request} = purposes[fields.calculation.value];
+    const date = fields.calculationDate.value.split('-').reverse().join('.');
+    const message = [request, 'Номер договора: ' + fields.contractNumber.value.trim(),
+      'Дата расчёта: ' + date, question.value.trim() && 'Комментарий: ' + question.value.trim()]
+      .filter(Boolean).join('\n');
+    return {message, text:message + '\n\nИмя: ' + name.value.trim() + '\nТелефон: ' + phone.value.trim()};
+  }
+  function updatePurpose() {
+    const {title, detail} = purposes[fields.calculation.value];
+    calculation.querySelector('.ask81-meaning').textContent = detail;
+    mail.href = 'mailto:' + address + '?subject=' + encodeURIComponent(title);
+  }
+  if (letter) {
+    const copy = letter.querySelector('[data-letter-copy]');
+    copy.addEventListener('click', async () => {
+      const draft = current;
+      const text = letter.querySelector('textarea');
+      try {
+        await navigator.clipboard.writeText(text.value);
+        if (draft === current && draft.letter) result.textContent = 'Текст скопирован. Вставьте его в письмо для ' + address + '.';
+      } catch {
+        if (draft !== current || !draft.letter) return;
+        text.focus();
+        text.select();
+        result.textContent = 'Скопируйте выделенный текст и отправьте его на ' + address + '.';
+      }
+    });
   }
   function error(field, message) {
     const container = field.closest('.ask81-field,.av-consent-field');
@@ -56,23 +103,59 @@
     }
   }
   function validate(field) {
-    if (field === question && !question.value.trim())
+    if (field === fields.contractNumber && !/[\p{L}\p{N}]/u.test(field.value))
+      return 'Укажите номер договора.';
+    if (field === fields.calculationDate && (!field.validity.valid || !/^\d{4}-\d\d-\d\d$/.test(field.value)))
+      return 'Укажите дату расчёта.';
+    if (field === question && question.required && !question.value.trim())
       return cooperation() ? 'Опишите предложение.' : 'Напишите, что хотите уточнить.';
     if (field === name && !name.value.trim()) return 'Укажите имя.';
-    if (field === phone && (!/^\+?[0-9 ()-]+$/.test(phone.value.trim()) ||
-        !/^[0-9]{7,15}$/.test(phone.value.replace(/\D/g,'')))) return 'Укажите телефон с кодом города или оператора.';
+    if (field === phone) {
+      const value = phone.value.trim().replace(/[ ()-]/g,'');
+      if (!/^\+?\d{7,15}$/.test(value)) return 'Укажите телефон с кодом города или оператора.';
+      if (balance && value.startsWith('+375') && value.length !== 13) return 'После +375 укажите 9 цифр.';
+    }
     if (field === consent && !consent.checked) return 'Для ответа нужно согласие на обработку данных.';
     return '';
   }
-  const inputs = [question, name, phone, consent];
+  const inputs = calculation ? [fields.contractNumber,fields.calculationDate,name,phone,question,consent]
+    : [question, name, phone, consent];
+  function validRequest() {
+    let first;
+    for (const field of inputs) {
+      if (field.matches(':disabled')) continue;
+      const message = validate(field);
+      error(field,message);
+      if (message) first ||= field;
+    }
+    if (!first) return true;
+    focusOn(first);
+    track('invalid');
+    return false;
+  }
   function display() {
-    const {pending, receipt, failure} = current;
-    form.hidden = !!receipt;
-    again.hidden = !receipt;
-    for (const field of inputs) if (local || field === question) field.disabled = !!pending;
+    const {pending, receipt, failure, letter:ready} = current;
+    form.hidden = !!(receipt || ready);
+    again.hidden = !form.hidden;
+    again.textContent = balance ? 'Изменить запрос' : 'Задать ещё один вопрос';
+    contacts.hidden = form.querySelector('.av-consent-field').hidden = !local && !balance;
+    name.disabled = phone.disabled = consent.disabled = contacts.hidden || !!pending;
+    question.disabled = !!pending;
+    if (calculation) {
+      calculation.hidden = !balance;
+      calculation.disabled = !balance || !!pending;
+      letter.hidden = !ready;
+      letter.querySelector('textarea').value = ready?.text || '';
+      const open = letter.querySelector('[data-letter-open]');
+      open.removeAttribute('href');
+      if (ready) open.href = mail.href + '&body=' + encodeURIComponent(ready.text);
+      mail.hidden = balance;
+    }
     submit.disabled = !!pending;
-    submit.textContent = local ? (cooperation() ? 'Подготовить предложение' : 'Подготовить вопрос') : 'Открыть почту';
-    result.textContent = pending ? 'Готовим обращение…' : receipt ?
+    chat.disabled = !!pending;
+    submit.textContent = balance ? 'Подготовить письмо' : local ? (cooperation() ? 'Подготовить предложение' : 'Подготовить вопрос') : 'Открыть почту';
+    result.textContent = pending ? 'Готовим обращение…' : ready ?
+      'Проверьте текст и отправьте письмо на ' + address + ' из своей почты.' : receipt ?
       'Обращение подготовлено. Чтобы связаться со специалистом, напишите на ' + address + '.' : failure || '';
   }
   function focusOn(element) {
@@ -89,14 +172,36 @@
     const key = data.askTopic + '|' + title;
     if (!drafts.has(key)) drafts.set(key,{});
     current = drafts.get(key);
+    balance = !!calculation && link.hasAttribute('data-ask-balance');
+    dialog.classList.toggle('ask81-balance', balance);
     form.dataset.chatTopic = key;
     heading.textContent = data.askTitle;
-    subject.textContent = title;
+    subject.textContent = balance ? '' : title;
+    question.required = !balance;
+    question.rows = balance ? 2 : 3;
     address = link.hasAttribute('data-ask-invest') ? 'invest@avangard.by' : 'info@avangard.by';
     mail.textContent = address;
     mail.href = 'mailto:'+address+'?subject='+encodeURIComponent(title);
-    hint.textContent = [data.askHint, local ? '' : 'Скопируйте текст и вставьте его в чат или письмо.'].filter(Boolean).join(' ');
-    form.querySelector('[for="ask81-question"]').textContent = cooperation() ? 'Ваше предложение' : 'Ваш вопрос';
+    hint.textContent = [data.askHint, local || balance ? '' : 'Скопируйте текст и вставьте его в чат или письмо.'].filter(Boolean).join(' ');
+    form.querySelector('[for="ask81-question"]').textContent = balance ? 'Комментарий (необязательно)' : cooperation() ? 'Ваше предложение' : 'Ваш вопрос';
+    if (calculation) {
+      name.value = current.name || '';
+      phone.value = current.phone || '';
+      chat.textContent = balance && window.av81LiveLine ? 'Скопировать и открыть чат' : 'Обсудить в чате';
+      form.querySelector('.ask81-paste').hidden = !balance || !window.av81LiveLine;
+      if (balance) {
+        contacts.after(question.parentElement);
+        fields.calculation.value = current.calculation || 'balance';
+        fields.contractNumber.value = current.contractNumber || '';
+        fields.calculationDate.value = current.calculationDate ?? today();
+        updatePurpose();
+        form.avChatDraft = () => !current.pending && !form.hidden && validRequest() ? calculationRequest().text : '';
+      } else {
+        contacts.before(question.parentElement);
+        fields.contractNumber.value = fields.calculationDate.value = '';
+        delete form.avChatDraft;
+      }
+    }
     for (const field of inputs) error(field,'');
     question.value = link.closest('.programme-question')?.querySelector('textarea')?.value ?? current.question ?? data.askDraft ?? '';
     consent.checked = false;
@@ -130,11 +235,16 @@
   dialog.querySelector('.ask81-close').onclick = () => dialog.close();
   dialog.addEventListener('close',()=>{
     if (!dialog.open) {
-      if (!current.pending && !current.receipt) track('close');
+      if (!current.pending && !current.receipt && !current.letter) track('close');
       trigger?.focus({preventScroll:true});
     }
   });
   form.addEventListener('input',e=>{
+    if (!current) return;
+    if (calculation && ['calculation','contractNumber','calculationDate','name','phone'].includes(e.target.name)) {
+      current[e.target.name] = e.target.value;
+      if (e.target.name === 'calculation') updatePurpose();
+    }
     if (!inputs.includes(e.target)) return;
     if (e.target===question) {
       current.question=question.value;
@@ -145,15 +255,15 @@
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();
-    if (!current || current.pending || current.receipt) return;
-    let first;
-    for (const field of inputs) {
-      if (field.disabled) continue;
-      const message = validate(field);
-      error(field,message);
-      if (message) first ||= field;
+    if (!current || current.pending || current.receipt || current.letter || !validRequest()) return;
+    const request = balance ? calculationRequest() : null;
+    if (request && !local) {
+      current.letter = request;
+      track('email-intent');
+      display();
+      focusOn(result);
+      return;
     }
-    if (first) { focusOn(first); track('invalid'); return; }
     if (!local) {
       track('email-intent');
       try {
@@ -171,7 +281,7 @@
     const body = JSON.stringify({
       name:name.value.trim(),phone:phone.value.trim(),company:'',email:'',
       topic:cooperation()?'Сотрудничество':trigger.dataset.askTopic==='general'?'Общие вопросы':'Консультация',
-      message:subject.textContent+'\n'+question.value.trim(),consent:consent.checked
+      message:request ? request.message : subject.textContent+'\n'+question.value.trim(),consent:consent.checked
     });
     if (draft.body !== body) { draft.id = crypto.randomUUID(); draft.body = body; }
     draft.pending = true;
@@ -185,15 +295,21 @@
       if (!response.ok) throw Error();
       const receipt = await response.json();
       if (!receipt.id) throw Error();
-      draft.receipt = receipt.id;
-      delete draft.question;
+      if (request) draft.letter = request;
+      else {
+        draft.receipt = receipt.id;
+        delete draft.question;
+        delete draft.name;
+        delete draft.phone;
+      }
       delete draft.body;
       if (current===draft) {
-        form.reset();
+        if (!request) form.reset();
         track('receipt');
       }
     } catch {
-      draft.failure = 'Не удалось подтвердить отправку. Текст сохранён. Повторите попытку или напишите нам.';
+      draft.failure = request ? 'Не удалось подготовить письмо. Данные сохранены в форме. Повторите попытку или откройте чат.' :
+        'Не удалось подтвердить отправку. Текст сохранён. Повторите попытку или напишите нам.';
       if (current===draft) track('error');
     } finally {
       clearTimeout(timeout);

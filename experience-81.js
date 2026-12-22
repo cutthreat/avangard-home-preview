@@ -159,7 +159,7 @@
     const self = !legal;
     personal.hidden = legal;
     business.hidden = self;
-    nav.parentNode.querySelector('.mc-section').hidden = self;
+    nav.parentNode.querySelectorAll('[data-catalogue-business]').forEach(link => link.hidden = self);
     choices.forEach((link, index) => {
       if (index === 0 ? self : legal) link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');

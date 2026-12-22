@@ -130,13 +130,18 @@
       }
       return;
     }
-    const proposal = request?.avOfferText?.() || '';
+    const form = request || trigger.closest('form');
+    const structured = form?.avChatDraft;
+    const proposal = structured ? structured() : request?.avOfferText?.() || '';
+    if (structured && !proposal) {
+      e.preventDefault();
+      return;
+    }
     if (!live && !line && window.av81PreviewChat) {
       e.preventDefault();
-      const form = trigger.closest('form');
       const field = form?.elements.comment || form?.elements.message || form?.querySelector('textarea');
       const topic = form?.dataset.chatTopic || form?.elements.topic?.value || form?.elements.application_context?.value;
-      if (proposal) window.av81PreviewChat.open(proposal, trigger, 'electronics');
+      if (proposal) window.av81PreviewChat.open(proposal, trigger, structured ? topic : 'electronics');
       else window.av81PreviewChat.open(field?.value || '', trigger, topic, field);
       return;
     }
@@ -145,9 +150,16 @@
     if (pending || document.querySelector('.av-line-alternative[open]')) return;
     pending = true;
     const popup = trigger.closest('dialog[open]');
+    let changed = false;
+    const invalidate = () => { changed = true; };
+    if (structured) {
+      form.addEventListener('input', invalidate);
+      form.addEventListener('submit', invalidate);
+    }
+    const stale = () => changed || (popup && !popup.open) || !trigger.isConnected ||
+      (structured && structured !== form.avChatDraft);
     trigger.setAttribute('aria-busy','true');
     const note = status(trigger,opening);
-    const form = request || trigger.closest('form');
     const draft = form?.elements.comment || form?.elements.message || form?.querySelector('textarea');
     try {
       const toCopy = proposal || draft?.value.trim();
@@ -155,7 +167,7 @@
         ? navigator.clipboard.writeText(toCopy).then(()=>true,()=>false) : false;
       await ensureWidget();
       const copied = await copy;
-      if (popup && !popup.open || !trigger.isConnected) return;
+      if (stale()) return;
       if (proposal && !copied && !trigger.hasAttribute('data-manual-copy')) {
         const manual = document.createElement('textarea');
         manual.readOnly = true;
@@ -164,10 +176,16 @@
         note.textContent = 'Скопируйте текст и ещё раз нажмите кнопку чата.';
         note.append(manual);
         trigger.dataset.manualCopy = '';
-        form.addEventListener('input', () => {
+        const clearManual = () => {
           if (note.contains(manual)) note.remove();
           trigger.removeAttribute('data-manual-copy');
-        }, {once:true});
+          form.removeEventListener('input',clearManual);
+          form.removeEventListener('submit',clearManual);
+          popup?.removeEventListener('close',clearManual);
+        };
+        form.addEventListener('input',clearManual);
+        form.addEventListener('submit',clearManual);
+        popup?.addEventListener('close',clearManual);
         manual.focus(); manual.select();
         return;
       }
@@ -184,7 +202,7 @@
       popup?.close();
     } catch {
       note.remove();
-      if (popup && !popup.open || !trigger.isConnected) return;
+      if (stale()) return;
       const channel = window.BX?.SiteButton?.config?.widgets?.find(w=>w.id==='openline_livechat');
       const closed = channel?.isWorkTimeChecked && channel.isWorkTimeNow === false;
       const fallback = document.createElement('dialog');
@@ -196,7 +214,7 @@
         '<a href="tel:+375173710000">+375 17 371-00-00</a>';
       fallback.querySelector('h2').textContent = closed ? 'Сейчас чат закрыт' : 'Не удалось открыть чат';
       fallback.querySelector('p').textContent = (closed ? 'Сейчас у операторов нерабочее время.' : 'Попробуйте позже или выберите другой способ связи.') +
-        (draft?.value.trim() ? ' Ваш текст остался в форме. Сообщение не отправлено.' : '');
+        (structured || draft?.value.trim() ? ' Ваш текст остался в форме. Сообщение не отправлено.' : '');
       if (english) {
         fallback.querySelector('button').setAttribute('aria-label','Close');
         fallback.querySelector('h2').textContent = closed ? 'Chat is closed' : 'Chat unavailable';
@@ -213,6 +231,10 @@
       fallback.showModal();
       return;
     } finally {
+      if (structured) {
+        form.removeEventListener('input',invalidate);
+        form.removeEventListener('submit',invalidate);
+      }
       if (note.textContent === opening) note.remove();
       pending = false;
       trigger.removeAttribute('aria-busy');
