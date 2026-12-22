@@ -621,17 +621,68 @@
   }
   const gallery = document.querySelector('.sv81-gallery');
   if (gallery) {
-    const links = Array.from(gallery.querySelectorAll('[data-photo]'));
-    links[0].setAttribute('aria-current','true');
-    links.forEach((link,i) => link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      gallery.querySelector('#lot-photo').src = link.href;
-      gallery.querySelector('#lot-photo').alt = link.dataset.photo;
-      gallery.querySelector('.sv81-photo-caption').textContent = (i+1)+' из '+links.length+' · '+link.dataset.photo;
-      links.forEach(item=>item.removeAttribute('aria-current'));
-      link.setAttribute('aria-current','true');
-    }));
+    const previews = Array.from(gallery.querySelectorAll('[data-photo]'));
+    const full = Array.from(gallery.querySelectorAll('[data-photo-full]'));
+    const dialog = gallery.querySelector('.sv81-photo-dialog');
+    const mainImage = gallery.querySelector('#lot-photo');
+    const mainLink = gallery.querySelector('[data-gallery-open]');
+    const largeImage = gallery.querySelector('[data-gallery-large]');
+    const close = gallery.querySelector('[data-gallery-close]');
+    let selected = 0;
+    let opener;
+    function showPhoto(index) {
+      selected = (index + full.length) % full.length;
+      const photo = full[selected];
+      const label = photo.dataset.photoFull;
+      for (const image of [mainImage, largeImage]) { image.src = photo.href; image.alt = label; }
+      mainLink.href = photo.href;
+      gallery.querySelector('.sv81-photo-caption').textContent = label;
+      gallery.querySelector('[data-gallery-caption]').textContent = label;
+      for (const link of [...previews, ...full]) {
+        const active = Number(link.dataset.photoIndex) === selected;
+        if (active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+        if (link.hasAttribute('data-photo-full')) link.tabIndex = active ? 0 : -1;
+      }
+    }
+    if (full.length && dialog && typeof dialog.showModal === 'function') {
+      gallery.querySelector('.sv81-photo-controls').hidden = false;
+      gallery.querySelector('[data-gallery-all]').hidden = false;
+      showPhoto(0);
+      previews.forEach(link => link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        showPhoto(Number(link.dataset.photoIndex));
+      }));
+      full.forEach(link => link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        showPhoto(Number(link.dataset.photoIndex));
+      }));
+      for (const button of gallery.querySelectorAll('[data-gallery-prev], [data-gallery-next]')) {
+        button.addEventListener('click', () => showPhoto(selected + (button.hasAttribute('data-gallery-next') ? 1 : -1)));
+      }
+      for (const trigger of [mainLink, gallery.querySelector('[data-gallery-all]')]) {
+        trigger.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          opener = trigger;
+          dialog.showModal();
+          close.focus();
+        });
+      }
+      close.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => { if (opener && opener.isConnected) opener.focus(); });
+      dialog.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        const withinGrid = event.target.closest('.sv81-dialog-thumbs');
+        if (!withinGrid && !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? full.length - 1 : selected + (event.key === 'ArrowRight' ? 1 : -1);
+        showPhoto(next);
+        if (withinGrid) full[selected].focus();
+      });
+    }
   }
   const feedbackQuery = new URLSearchParams(location.search);
   const topic = feedbackQuery.get('topic');

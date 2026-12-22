@@ -18,7 +18,17 @@
   const relatedApartments = document.querySelector('[data-related-apartments]');
   if (withdrawnReference && relatedApartments) {
     const alternatives = Array.from(relatedApartments.querySelectorAll('[data-apartment-reference]'));
-    for (const apartment of alternatives) apartment.hidden = apartment.dataset.apartmentReference === withdrawnReference;
+    for (const apartment of alternatives) {
+      apartment.hidden = apartment.dataset.apartmentReference === withdrawnReference;
+      const link = apartment.querySelector('a[href]');
+      if (link && !apartment.hidden) {
+        const url = new URL(link.href);
+        if (url.origin === location.origin) {
+          url.searchParams.set('preview-withdrawn', withdrawnReference);
+          link.href = url.pathname + url.search + url.hash;
+        }
+      }
+    }
     relatedApartments.hidden = alternatives.every(apartment => apartment.hidden);
   }
   const programGroups = document.querySelectorAll('.v81-program-group');

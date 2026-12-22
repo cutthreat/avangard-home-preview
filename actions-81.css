@@ -636,8 +636,8 @@ body.v81 #main .lp81-inquiry--compact .lp81-inquiry-intro > p:has(+ .lp81-offer-
 body.v81 #main .lp81-inquiry--compact .lp81-inquiry-intro > p + .lp81-offer-launch { margin-block-start:0; }
 body.v81 #main .mc-choice-intro .v81-actions,
 body.v81 #main .v81-actions:has(> .button-primary + .button-secondary) {row-gap:12px}
-body.v81 #main .v81-program-links > li > a { text-decoration:none; }
-body.v81 #main .v81-program-links > li > a:is(:hover,:focus-visible) > span { text-decoration:underline; text-underline-offset:.18em; }
+body.v81 #main .v81-program-links > li > a {text-decoration:underline;text-decoration-color:#82847f;text-underline-offset:.2em}
+body.v81 #main .v81-program-links > li > a:is(:hover,:focus-visible) {text-decoration-color:currentColor}
 body.v81 #main .fr81-date time a[data-report-route] {font-size:inherit;text-decoration-line:underline;text-underline-offset:.18em;}
 body.v81 #main #general-feedback > .button-primary:not(:disabled,[aria-disabled=true]):not(:hover,:active) {background:#c63c29;color:white}
 body.v81 #main .land-trail [aria-current] {max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -646,3 +646,64 @@ body.v81 #main .lp81-example .lp81-example-cta {margin-top:16px}
 body.v81 #main #general-feedback > .button-primary {transition-property:box-shadow,transform}
 
 body.v81 #main .sv81-vehicle-case > p.v81-lead {max-inline-size:100%;width:100%}
+
+/* File format is the one leading visual; HTML destinations keep their own signs. */
+.v81 [data-signal=automobile] {--mark:url(assets/al81/web/201.svg)}
+.v81 [data-signal=commercial-property] {--mark:url(assets/al81/web/404.svg)}
+html body.v81 #main a.av-file-link[data-file-format] {
+  display:inline-grid!important;grid-template-columns:40px minmax(0,1fr)!important;align-items:start;
+  column-gap:8px!important;max-inline-size:100%;vertical-align:middle;text-decoration:none;
+}
+html body.v81 #main a.av-file-link[data-file-format]::before {content:none!important;display:none!important}
+html body.v81 #main a.av-file-link[data-file-format] > .av-file-format {
+  display:inline-grid;place-items:center;box-sizing:border-box;inline-size:40px;min-block-size:20px;
+  margin:0;padding:2px 3px;border-radius:3px;background:#f5e7a6;color:#423817;
+  font-size:12px;font-weight:650;line-height:1.2;letter-spacing:0;text-decoration:none;white-space:nowrap;
+}
+html body.v81 #main a.av-file-link[data-file-format] > .av-resource-label {
+  min-inline-size:0;text-decoration:underline;text-decoration-color:#82847f;text-underline-offset:.2em;
+}
+html body.v81 #main a.av-file-link[data-file-format]:is(:hover,:focus-visible) > .av-resource-label {text-decoration-color:currentColor}
+body.v81 #main .v81-catalog-resources .v81-actions a:is([data-resource-link],[data-signal]) {
+  display:inline-grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:8px;
+}
+body.v81 #main .v81-catalog-resources .v81-actions a:not(.av-file-link)::before {justify-self:center;margin:2px 0 0}
+body.v81 #main .mk-guide .mk-pair .mc-links {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%}
+body.v81 #main .mk-guide .mk-pair .mc-links a[data-signal] {
+  display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:8px;min-height:44px;padding-block:10px;
+}
+body.v81 #main .mk-guide .mk-pair .mc-links a[data-signal]::before {margin:2px 0 0}
+
+@media(max-width:760px) {
+  /* Full-width section surfaces, with content on the page's reading axis. */
+  body.v81 #main .v81-home > :is(.v81-lease-types,.v81-invest,.v81-calculator) {
+    margin-inline:calc(-1 * var(--av-gutter));border-radius:0;
+  }
+  body.v81 #main .v81-home > :is(.v81-lease-types,.v81-invest,.v81-calculator) > .v81-split-copy {
+    padding-inline:var(--av-gutter);
+  }
+  body.v81 #main .v81-home .v81-invest .v81-investor-routes {margin:0 var(--av-gutter) 24px}
+  body.v81 #main .v81-home .v81-calculator .v81-plans {margin:0 var(--av-gutter) 16px}
+  body.v81 #main #home-resources .v81-link-fold > summary {
+    display:grid;grid-template-columns:minmax(0,1fr) 14px;justify-content:initial;text-align:start;
+  }
+  body.v81 #main :is(#home-resources .v81-link-fold,.v81-program-group) > summary::before {content:none!important;display:none!important}
+  body.v81 #main #home-resources .v81-link-fold > summary h3 {min-width:0;text-align:start}
+  body.v81 #main .v81-company-intro p,
+  body.v81 #main .v81-lease-types .v81-split-copy dt:has(>img) {
+    grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;
+  }
+  body.v81 #main .v81-company-intro p > img.av-pictogram {
+    --al-size:21px;justify-self:center;margin:calc((1lh - 21px)/2) 0 0;
+  }
+  body.v81 #main .v81-lease-types .v81-split-copy dt > img.av-pictogram {
+    justify-self:center;margin:calc((1lh - var(--al-size))/2) 0 0;
+  }
+  body.v81 #main .v81-lease-types .v81-split-copy dt > img[data-al-icon="904"] {--al-size:22px}
+  body.v81 #main .v81-lease-types .v81-split-copy dt:has(>img) + dd {margin-inline-start:32px;padding-inline-start:0}
+  body.v81 #main .v81-catalog-resources .v81-actions a:is([data-resource-link],[data-signal]) {width:100%}
+}
+@container foot (max-width:29rem) {
+  body.v81 .foot-brand {display:grid;grid-template-columns:19px minmax(0,auto);gap:7px;align-items:center}
+  body.v81 .foot-brand img {width:40px;height:34px;max-width:none;justify-self:center;object-fit:contain}
+}

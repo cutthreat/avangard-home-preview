@@ -659,7 +659,9 @@
         if (origin && inputs) {
           const hint = document.createElement('p');
           hint.className = 'calc81-example-hint';
-          hint.textContent = 'Цена для примера. Укажите цену продавца для своего расчёта.';
+          hint.textContent = calculator.dataset.program === 'leaseback'
+            ? 'Стоимость для примера. Укажите ориентировочную стоимость своего имущества.'
+            : 'Цена для примера. Укажите цену продавца для своего расчёта.';
           inputs.before(hint);
           origin.textContent = 'Расчёт по цене из примера.';
         }

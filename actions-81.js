@@ -340,6 +340,9 @@
     return prose ? 'inline' : '';
   }
   function signFor(node) {
+    // These mobile disclosures own their plus/minus indicators. Do not infer
+    // another mark from browser-specific computed pseudo-element styles.
+    if (node.matches('#home-resources .v81-link-fold > summary,.v81-program-group > summary')) return;
     if (node.matches('[data-av-mark],[data-signal],[data-resource-link],[data-open-line],.av-icon-action,.brand,' +
       '.av-file-link,.av-section,.nav-calculator,.button-close,.site-disclosure>summary,.so-programme-title,.calc81-amount-button,' +
       '.news-filters [data-topic],[data-unit-filter],.news-ledger th .ledger-link,.ledger-item > summary') ||

@@ -100,6 +100,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const objectPriceNote = root.querySelector('#lc-object-price-origin');
   const objectPriceOrigins = {listing: 'Цена из объявления', example: 'Цена из примера расчёта'};
   let objectPriceOrigin;
+  const effectivePriceOrigin = () => {
+    if (objectPriceOrigin !== 'listing') return objectPriceOrigin;
+    const listing = root.dataset.objectPrice?.match(/^([\d ]+) (BYN|USD|EUR|RUB)$/);
+    return listing && state.currency === listing[2] &&
+      state.price === Number(listing[1].replaceAll(' ', '')) ? 'listing' : undefined;
+  };
   let result;
   let confirmedTarget;
   let targetDraft;
@@ -134,7 +140,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       'Валюта': state.currency, 'Стоимость': money(state.price), 'Срок': state.term + ' мес.',
       'Источник': applicationSourcePage()
     };
-    if (objectPriceOrigin) details['Источник стоимости'] = objectPriceOrigins[objectPriceOrigin];
+    if (effectivePriceOrigin()) details['Источник стоимости'] = objectPriceOrigins[effectivePriceOrigin()];
     if (!result) {
       details['Программа'] += ' · индивидуальные условия';
       if (individualAdvance) details['Аванс'] = state.advance + '% · по запросу';
@@ -331,7 +337,68 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     return Math.round((value + Number.EPSILON) * 100) / 100;
   }
 
+// Confirmed against the published legal-entity, BYN, real-estate schedules.
+// Other asset/currency/client combinations retain the existing calculation.
+function calculateConfirmedLeaseback(parameters, firstPaymentMode, assetValue) {
+  const {price, advance, term, client, currency} = parameters;
+  if (client !== 'legal' || currency !== 'BYN' || assetValue !== 'realty' ||
+      advance !== 30 || (parameters.residual ?? 1) !== 1 ||
+      !Number.isSafeInteger(price) || price < 10000 || price > 1000000 ||
+      !Number.isInteger(term) || term < 12 || term > 120) return null;
+
+  const roundRatio = (a, b) => (2n * a + b) / (2n * b);
+  const moneyValue = value => Number(value) / 100;
+  const priceCents = BigInt(price) * 100n;
+  const deposit = priceCents * 3n / 10n;
+  const buyout = priceCents / 100n;
+  const financed = priceCents - deposit;
+  const principalTotal = financed - buyout;
+  const n = BigInt(term);
+  // Monthly reward including VAT, using the published term bands.
+  const numerator = term <= 24 ? 52n : term <= 36 ? 55n : 58n;
+  const denominator = 2000n;
+  const factor = (denominator + numerator) ** n;
+  const baseFactor = denominator ** n;
+  const annuity = roundRatio((financed * factor - buyout * baseFactor) * numerator,
+    denominator * (factor - baseFactor));
+  const reward = balance => roundRatio(balance * numerator, denominator);
+  if (firstPaymentMode) {
+    return moneyValue(firstPaymentMode === 'annuity'
+      ? annuity : roundRatio(principalTotal, n) + reward(financed));
+  }
+
+  const plans = {};
+  for (const mode of ['annuity', 'diff']) {
+    let balance = financed;
+    const sum = [0n, 0n, 0n, 0n, 0n, 0n];
+    const rows = [];
+    function add(name, offset, items, extra = false) {
+      items.forEach((value, i) => { sum[i] += value; });
+      rows.push({name, offset, items: items.map(moneyValue), ...(extra ? {type: 'extra'} : {})});
+    }
+    add('Задаток (аванс)', 1, [deposit, 0n, 0n, 0n, 0n, 0n], true);
+    for (let month = 1; month <= term; month++) {
+      const i = BigInt(month);
+      const gross = reward(balance);
+      const net = roundRatio(gross * 5n, 6n);
+      const vat = gross - net;
+      const principal = month === term ? balance - buyout
+        : mode === 'annuity' ? annuity - gross
+        : roundRatio(principalTotal * i, n) - roundRatio(principalTotal * (i - 1n), n);
+      add('Платёж № ' + month, month + 1, [principal + gross, vat, principal, 0n, net, vat]);
+      balance -= principal;
+    }
+    add('Выкуп', term + 2, [buyout, 0n, buyout, 0n, 0n, 0n], true);
+    const total = sum.map(moneyValue);
+    plans[mode] = {first: rows[1].items[0], last: rows[term].items[0], rows, total, vat: total[1]};
+  }
+  return {plans, buyout: moneyValue(buyout), base: moneyValue(financed),
+    deposit: moneyValue(deposit), includesVat: true, housing: false};
+}
+
   function calculate(parameters = state, firstPaymentMode) {
+    const matched = leaseback ? calculateConfirmedLeaseback(parameters, firstPaymentMode, asset?.value) : null;
+    if (matched !== null) return matched;
     const {price, advance, term, client, currency} = parameters;
     const deposit = cents(price * advance / 100);
     const buyout = firstDeal ? 1.2 : cents(price * (parameters.residual ?? 1) / 100);
@@ -498,7 +565,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     const vatHelp = compactResult.querySelector('[data-vat-explanation]');
     if (vatHelp) {
       if (result.includesVat) {
-        vatHelp.textContent = 'НДС на вознаграждение уже включён в платежи. Организация с правом на вычет может уменьшить НДС к уплате при наличии подтверждающих документов. ИП в Беларуси относит входной НДС на стоимость покупки. НДС в цене имущества смотрите в документах продавца.';
+        vatHelp.textContent = 'НДС на вознаграждение уже включён в платежи. Организация с правом на вычет может уменьшить НДС к уплате при наличии подтверждающих документов. ИП в Беларуси относит входной НДС на стоимость покупки. ' + (leaseback ? 'НДС в стоимости вашего имущества уточните по документам.' : 'НДС в цене имущества смотрите в документах продавца.');
       } else {
         vatHelp.textContent = 'Расчёт учитывает льготу по НДС на вознаграждение при лизинге с выкупом для граждан Беларуси и лиц с видом на жительство в Беларуси. Цена имущества может включать НДС продавца.';
       }
@@ -577,7 +644,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       taxNote.className = 'lc81-schedule-tax-note';
       (dialog.querySelector('.lc81-schedule-head') || dialog).append(taxNote);
     }
-    taxNote.textContent = state.client === 'physical' ? "НДС в цене уточните у продавца. Льгота по НДС на вознаграждение действует при выполнении её условий." : "НДС в цене имущества отдельно не рассчитан. Уточните его у продавца.";
+    taxNote.textContent = leaseback ? 'НДС в стоимости вашего имущества уточните по документам.' : state.client === 'physical' ? "НДС в цене уточните у продавца. Льгота по НДС на вознаграждение действует при выполнении её условий." : "НДС в цене имущества отдельно не рассчитан. Уточните его у продавца.";
     const components = row => {
       if (row.type === 'extra' && row.name === 'Задаток (аванс)') {
         return [row.items[0], null, null, null];
@@ -666,7 +733,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       root.querySelector('[data-calc-needs-price]').hidden = !missingPrice;
     }
     if (objectContext) {
-      objectPriceNote.textContent = missingPrice ? 'Введите цену из предложения продавца.' : objectPriceOrigins[objectPriceOrigin] || '';
+      objectPriceNote.textContent = missingPrice ? 'Введите цену из предложения продавца.' : objectPriceOrigins[effectivePriceOrigin()] || '';
       objectPriceNote.hidden = !objectPriceNote.textContent;
     }
     const requestedAdvance = individualAdvance && state.advance < inputLimits().advance[0];
