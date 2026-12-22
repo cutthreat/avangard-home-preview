@@ -13,11 +13,11 @@
     '<div class="av-decisions"><button type="button" data-mode="all">Разрешить все</button><button type="button" data-mode="basic">Только необходимые</button><button type="button" data-config aria-haspopup="dialog">Настроить</button></div></div></section>'+
     '<dialog class="av-config" aria-labelledby="av-config-title"><header><h2 id="av-config-title">Настройки файлов cookie</h2><button type="button" class="preview-x" aria-label="Закрыть">×</button></header>'+
     '<p>Необходимые cookie всегда включены. Остальные категории можно менять в любой момент.</p>'+
-    '<div class="av-prefs"></div><p>В макете сохраняется только ваш выбор. Внешние сервисы отключены. <a href="'+policy+'" target="_blank" rel="noopener">Политика cookie</a></p>'+
+    '<div class="av-prefs"></div><p>Настройки cookie можно изменить в любое время. <a href="'+policy+'" target="_blank" rel="noopener">Политика cookie</a></p>'+
     '<div class="av-decisions"><button type="button" data-mode="basic">Только необходимые</button><button type="button" data-mode="save">Сохранить выбор</button><button type="button" data-mode="all">Разрешить все</button></div></dialog>'+
     '<button type="button" class="av-launch" aria-haspopup="dialog" aria-label="Открыть чат" hidden>'+mark+'</button>'+
     '<dialog class="av-line" aria-labelledby="av-line-title"><header>'+mark+'<div><h2 id="av-line-title">АВАНГАРД ЛИЗИНГ</h2><span>Открытая линия</span></div><button type="button" class="preview-x" aria-label="Закрыть чат">×</button></header>'+
-    '<div role="log" aria-label="Диалог" aria-live="polite" class="av-log"><p>Здравствуйте! Чем можем помочь?</p></div>'+
+    '<div role="log" aria-label="Диалог" aria-live="polite" class="av-log"><p>Здравствуйте! Чем можем помочь?</p><p>Сообщения в этом окне не отправляются. Для связи используйте телефон или электронную почту.</p></div>'+
     '<form method="dialog"><textarea placeholder="Напишите сообщение…" aria-label="Сообщение" rows="2" maxlength="8000" required></textarea>'+
     '<button type="submit" aria-label="Подготовить сообщение" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 2 23 12 2 22l2-8 12-2L4 10Z"/></svg></button></form></dialog>';
   document.body.append(host);

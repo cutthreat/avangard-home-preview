@@ -132,7 +132,7 @@
     }
     const form = request || trigger.closest('form');
     const structured = form?.avChatDraft;
-    const proposal = structured ? structured() : request?.avOfferText?.() || '';
+    const proposal = structured ? structured() : form?.avOfferText?.() || request?.avOfferText?.() || '';
     if (structured && !proposal) {
       e.preventDefault();
       return;
@@ -141,7 +141,7 @@
       e.preventDefault();
       const field = form?.elements.comment || form?.elements.message || form?.querySelector('textarea');
       const topic = form?.dataset.chatTopic || form?.elements.topic?.value || form?.elements.application_context?.value;
-      if (proposal) window.av81PreviewChat.open(proposal, trigger, structured ? topic : 'electronics');
+      if (proposal) window.av81PreviewChat.open(proposal, trigger, structured ? topic : request ? 'electronics' : topic);
       else window.av81PreviewChat.open(field?.value || '', trigger, topic, field);
       return;
     }
@@ -259,6 +259,26 @@
     }
     if (line || live) document.querySelectorAll('[data-open-line]').forEach(el => el.hidden = false);
   }
+  function groupedResource(link, href) {
+    if (link.matches('.lp81-step-link')) {
+      if (link.hash === '#lease-options' || link.hash === '#leasing-offers') return 'catalog';
+      if (link.matches('[href*="/partners_dealers/219/"]')) return 'supplier';
+      if (link.matches('[href$="/payment_options/"]')) return 'payment';
+    }
+    if (link.closest('.rd81-invest')) {
+      if (link.matches('[href$="/leasing_objects/"]')) return 'catalog';
+      if (link.matches('[href$="/company/clients/"]')) return 'clients';
+      if (link.matches('[href$="/company/contacts/"]')) return 'contacts';
+      if (href.startsWith('https://') && link.origin !== location.origin) return 'external';
+    }
+    if (!link.closest('.lp81-resources')) return;
+    if (link.matches('[href*="/leasing_products/leaseback/"],[href$="/lessees/leaseback/"]')) return 'asset-return';
+    if (link.matches('[href*="/usloviya-sdelki/"],[href*="/leasing_tires_conditions/"],[href*="/zhilaya-nedvizhimost/#conditions-section"]')) return 'document';
+    if (link.matches('[href$="/leasing_objects/"],[href$="/oborudovanie-v-lizing/"]')) return 'catalog';
+    if (link.matches('[href*="/239/#"],[href$="/leasing_products/"]')) return 'comparison';
+    if (link.matches('[href$="/first_deal/"]')) return 'application';
+    if (href.startsWith('https://') && link.origin !== location.origin) return 'external';
+  }
   function resourceFor(link) {
     if (!link.matches('main a,footer a,dialog a') || link.closest('nav,.v81-quick,.v81-social,.v81-footer-socials') ||
         link.querySelector('.av-resource-label') ||
@@ -269,7 +289,7 @@
     else if (link.hasAttribute('data-ask-topic') || link.hasAttribute('data-deal-chat')) kind = 'message';
     else if (/\/(?:docs_for_fiz|docsneeded|required_documents|lease_standards(?:\/tariffs)?)\/?(?:#.*)?$/.test(href)) kind = 'document';
     else if (link.matches('.lease-payment-action')) kind = 'calculate';
-    else if (link.closest('.lp81-resources') && !/^https?:/.test(href)) kind = 'link';
+    else if (link.matches('.lp81-step-link') || link.closest('.lp81-resources,.rd81-invest')) kind = groupedResource(link, href);
     else if (link.matches('a[href^="https://"][target="_blank"],.v81-article a[href^="https://"],.mc-grid a[href^="https://"]') &&
       !link.matches('[class*="file"],[class*="download"],[class*="social"],[class*="doc"],[class*="external"]') &&
       !/\.(pdf|docx?|xlsx?|png|svg)(\?|$)/i.test(href) && !link.querySelector('span') &&
@@ -336,6 +356,40 @@
     // Only supply a disclosure indicator when the component has none.
     return {mark:match?.[1] || 'list',display:getComputedStyle(node).display};
   }
+  // Keep the icon and a wrapped label centred as one compact group.
+  const actionLabels = new Set();
+  let actionFitPending = false;
+  function fitActionLabel(label) {
+    if (!label.isConnected) { actionLabels.delete(label); return; }
+    label.style.maxWidth = '';
+    if (!label.getClientRects().length) return;
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const lines = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0);
+    if (lines.length > 1) label.style.maxWidth = (Math.ceil(Math.max(...lines.map(rect => rect.width))) + 2) + 'px';
+  }
+  function scheduleActionFit() {
+    if (actionFitPending) return;
+    actionFitPending = true;
+    requestAnimationFrame(() => {
+      actionFitPending = false;
+      actionLabels.forEach(fitActionLabel);
+    });
+  }
+  function wrapActionLabel(node) {
+    if (!node.matches(':is(a,button):is(.button-primary,.button-secondary)') ||
+        !node.matches('[data-av-mark],[data-signal],[data-open-line]') ||
+        !getComputedStyle(node).display.includes('flex') || node.childNodes.length !== 1 ||
+        node.firstChild.nodeType !== 3 || !node.textContent.trim()) return;
+    const label = document.createElement('span');
+    label.className = 'av-action-label';
+    label.style.minWidth = '0';
+    label.style.textAlign = 'start';
+    label.append(node.firstChild);
+    node.append(label);
+    actionLabels.add(label);
+    fitActionLabel(label);
+  }
   function decorate(nodes) {
     const batch=[];
     for (const node of nodes) {
@@ -356,16 +410,25 @@
         node.style.setProperty('--av-action-picture','url("' + new URL(mark+'.svg',assets).href + '")');
       }
     }
+    for (const node of nodes) wrapActionLabel(node);
   }
   document.addEventListener('DOMContentLoaded',()=>{
     if (!document.body) return;
     enhance();
     decorate(document.querySelectorAll(target));
+    window.addEventListener('resize', scheduleActionFit);
+    document.addEventListener('focusin', scheduleActionFit, true);
+    document.addEventListener('toggle', scheduleActionFit, true);
+    document.fonts?.ready.then(scheduleActionFit);
     // A single mutation delivery is a batch. Some background tabs defer animation
     // frames, so apply the marks before the newly opened panel can be painted.
     new MutationObserver(records=>{
       const added=new Set();
       for (const change of records) for (const child of change.addedNodes) {
+        if (child.nodeType===3) {
+          if (change.target.nodeType===1 && change.target.matches(target)) added.add(change.target);
+          continue;
+        }
         if (child.nodeType!==1) continue;
         if (child.matches(target)) added.add(child);
         child.querySelectorAll(target).forEach(c=>added.add(c));

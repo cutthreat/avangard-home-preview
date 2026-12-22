@@ -1,0 +1,26 @@
+/* The optional enquiry opens in the same right-hand panel as other applications. */
+body.v81 #main .v81-general-drawer:not([open]) { display: none; }
+/* The heading receives initial focus for screen readers; it is not a control. */
+body.v81 #main .v81-general-drawer .lp81-offer-head h2:focus { outline: none; }
+body.v81 #main .v81-general-drawer .lp81-inquiry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+body.v81 #main .v81-general-drawer .lp81-inquiry-intro p { margin: 0 0 8px; }
+body.v81 #main .v81-general-drawer .lp81-inquiry-intro a { margin: 0; }
+body.v81 #main .v81-general-drawer .lp81-form { width: 100%; }
+@media (max-width: 480px) {
+  body.v81 #main .v81-general > [data-general-application-open] { width: 100%; }
+}
+
+/* Brief, factual examples make the homepage categories easier to distinguish. */
+body.v81 #main .v81-home-category-copy {min-width:0}
+body.v81 #main .v81-home-category-copy p {
+  margin:7px 0 0; color:#525451; font-size:.9375rem; font-weight:400; line-height:1.4;
+}
+body.v81 #main .v81-asset-link:is(:hover,:focus-visible,:active) .v81-home-category-copy p {color:#525451}

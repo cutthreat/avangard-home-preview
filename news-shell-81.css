@@ -2150,7 +2150,8 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
   gap: 6px;
   margin-top: 4px;
 }
-.v81 .calc81 .calc81-price-confirm p { margin: 0 4px 0 0; font-size: .8125rem; }
+.v81 .calc81 .calc81-price-confirm p { flex: 0 0 100%; margin: 0 0 2px; font-size: .9375rem; line-height: 1.4; }
+.v81 .calc81 .calc81-price-confirm button { min-width: 100px; padding-inline: 14px; }
 .v81 .calc81 .calc81-price-confirm button {
   min-width: 44px;
   min-height: 44px;
@@ -2494,8 +2495,10 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
 }
 .v81 .calc81 .calc81-request-fields label small { color: var(--muted); font-size: .75rem; font-weight: var(--av-weight-text); }
 .v81 .calc81 .calc81-request-fields :is([type="tel"], [type="url"]) { grid-column: 1 / -1; min-height: 44px; }
-.v81 .calc81 .calc81-request-fields :is(.av-consent, .calc81-request-send) { grid-column: 1 / -1; }
+.v81 .calc81 .calc81-request-fields :is(.av-consent, .calc81-request-send, .av-request-status, .av-request-next) { grid-column: 1 / -1; }
 .v81 .calc81 .calc81-request-fields .av-consent { font-size: .8125rem; }
+.v81 .calc81 .calc81-request-fields .application-comment textarea { grid-column: 1 / -1; width: 100%; }
+.v81 .calc81 .calc81-request-fields > .av-request-status { padding-inline: 0; }
 .v81 .calc81 .calc81-request-send { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; }
 .v81 .calc81 .calc81-request-send .av-channel { font-size: .75rem; }
 .v81 .calc81 .calc81-actions:has(.calc81-request:not([hidden])) .av-request-status { max-width: 52rem; }
@@ -3072,3 +3075,28 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
 .v81 .calc81 .calc81-tyres p, .v81 .calc81 .calc81-lock-hint { font-size:14px; line-height:1.5; margin:0; }
 .v81 .calc81 .calc81-lock-hint { grid-column:1 / -1; margin-block:6px 0; color:var(--ink); }
 .v81 .calc81 #lc-schedule-mode label:has(input:disabled) { opacity:.56; cursor:not-allowed; }
+
+/* V78-006: payment amounts must remain legible at normal scale. */
+.v81 .calc81 .lc81-schedule[open] { width:min(1120px, calc(100% - 32px)); }
+.v81 .calc81 .lc81-schedule .lc-table-scroll table { font-size:.9375rem; }
+.v81 .calc81 .lc81-schedule .lc81-schedule-metrics dt,
+.v81 .calc81 .lc81-schedule .lc81-schedule-columns { font-size:.875rem; }
+.v81 .calc81 .lc81-schedule .lc81-schedule-metrics dd { font-size:clamp(.9375rem,1.7vw,1.0625rem); }
+.v81 .calc81 .lc81-schedule .lc-payment-list summary,
+.v81 .calc81 .lc81-schedule .lc81-row-date,
+.v81 .calc81 .lc81-schedule .lc-payment-list dl { font-size:.9375rem; }
+@media (max-width:980px) {
+  .v81 .calc81 .lc81-schedule .lc-table-scroll { display:none; }
+  .v81 .calc81 .lc81-schedule .lc-payment-list { display:block; }
+}
+@media (max-width:760px) {
+  .v81 .calc81 .lc81-schedule[open] { width:100%; }
+}
+@media (max-width:360px) {
+  .v81 .calc81 .lc81-schedule .lc81-schedule-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .v81 .calc81 .lc81-schedule .lc81-schedule-metrics > div:not(:nth-child(3n + 1)) { border-inline-start:0; }
+  .v81 .calc81 .lc81-schedule .lc81-schedule-metrics > div:nth-child(even) { border-inline-start:var(--av-rule); }
+  .v81 .calc81 .lc81-schedule .lc81-schedule-metrics > div:nth-child(n + 3) {
+    margin-block-start:7px; padding-block-start:7px; border-block-start:var(--av-rule);
+  }
+}

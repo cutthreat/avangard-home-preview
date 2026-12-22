@@ -458,6 +458,10 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
   line-height: 1.35;
   font-weight: var(--av-weight-label);
   overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: #82847f;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
 }
 .v81 .v81-tile a:not(:has(.v81-media, .v81-tile-symbol)) { background: var(--v81-panel); }
 .v81 .v81-important { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -563,7 +567,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
 .v81 .v81-news { list-style: none; border-top: var(--av-rule); margin: 0; padding: 0; }
 .v81 .v81-news li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 18px; border-bottom: var(--av-rule); }
 .v81 .v81-news time { align-self: center; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
-.v81 .v81-news a { display: flex; align-items: center; min-height: 52px; padding: 12px 0; line-height: 1.5; }
+.v81 .v81-news a { display: flex; align-items: center; min-height: 52px; padding: 12px 0; line-height: 1.5; text-decoration: underline; text-decoration-color: #82847f; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .v81 .v81-carousel { scroll-margin-top: 78px; }
 .v81 .v81-carousel-heading { align-items: center; }
 .v81 .v81-carousel-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 14px; margin-inline-start: auto; }
@@ -879,7 +883,7 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
 @media (hover: hover) and (pointer: fine) {
   .v81 :is(.v81-quick, .v81-menu-links, .v81-news, .v81-index-list, .v81-footer, .v81-tree) a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .v81 .v81-tile a:hover { background: var(--v81-panel); }
-  .v81 .v81-tile a:hover > span { text-decoration: underline; text-underline-offset: .27em; }
+  .v81 .v81-tile a:hover > span { text-decoration-color: currentColor; }
   .v81 .v81-carousel-controls button:hover:not([aria-disabled="true"]) { background: var(--av-hover); }
 }
 @media (max-width: 1080px) {

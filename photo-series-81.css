@@ -18,3 +18,9 @@ body.v81 #main .fleet-page .so-hero > img[data-photo-series] {
   max-height: none;
   object-fit: cover;
 }
+
+/* Keep the indoor unit visible in wide category crops. */
+body.v81 #main img[data-photo-series="home-ac-v78"] { object-position:50% 0%; }
+
+/* Show the complete tool in the product hero. */
+body.v81 #main .ld81-hero img[data-photo-series="front-personal-workshop"] { object-fit:contain; background:#f6f6f4; }

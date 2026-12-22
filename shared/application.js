@@ -36,6 +36,64 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
   comment.className = 'application-comment';
   comment.innerHTML = 'Ваш комментарий <small>Необязательно</small><textarea name="comment" rows="2" maxlength="1500" placeholder="Что важно учесть при расчёте?"></textarea>';
   (form.querySelector('.av-consent-field') || submit).before(comment);
+  // The local receiver is only a preparation step: offer an explicit handoff.
+  const localNext = testReceiver ? document.createElement('div') : null;
+  if (localNext) {
+    localNext.className = 'written-preview av-request-next';
+    localNext.hidden = true;
+    localNext.innerHTML = '<div><button type="button" class="button-primary" data-deal-chat data-signal="message">Обсудить сделку</button>' +
+      '<a class="button-secondary" href="mailto:info@avangard.by">Написать на почту</a>' +
+      '<button type="button" class="text-link" data-copy-comment>Скопировать сообщение</button></div>' +
+      '<p role="status"></p>';
+    const chat = localNext.querySelector('[data-deal-chat]');
+    chat.hidden = !(window.av81LiveLine || window.av81PreviewChat);
+    chat.setAttribute('aria-haspopup', 'dialog');
+    const copyStatus = localNext.querySelector('[role=status]');
+    const localDraft = () => {
+      if (localNext.hidden || pending) return '';
+      const entered = form.avOfferText ? form.avOfferText() :
+        [form.elements.offer?.value.trim(), form.elements.comment?.value.trim()].filter(Boolean).join('\n');
+      return [phone.value.trim() && 'Телефон: ' + phone.value.trim(), entered].filter(Boolean).join('\n');
+    };
+    const invalidateNext = () => {
+      if (localNext.hidden) return;
+      localNext.hidden = true;
+      if (form.avChatDraft === localDraft) delete form.avChatDraft;
+      status.textContent = '';
+      copyStatus.textContent = '';
+    };
+    for (const type of ['input', 'change', 'reset']) form.addEventListener(type, invalidateNext);
+    localNext.querySelector('[data-copy-comment]').addEventListener('click', async () => {
+      const text = localDraft();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyStatus.textContent = 'Сообщение скопировано. Вставьте его в письмо.';
+      } catch {
+        const manual = document.createElement('textarea');
+        manual.readOnly = true;
+        manual.value = text;
+        manual.setAttribute('aria-label', 'Текст обращения');
+        copyStatus.textContent = 'Скопируйте выделенный текст.';
+        copyStatus.append(manual);
+        manual.focus();
+        manual.select();
+      }
+    });
+    // Keep the result before its follow-up actions in reading and visual order.
+    const sendArea = submit.closest('.calc81-request-send');
+    if (sendArea) sendArea.after(status, localNext);
+    else form.append(status, localNext);
+    localNext.activate = () => {
+      localNext.hidden = false;
+      form.avChatDraft = localDraft;
+    };
+    localNext.updateMail = () => {
+      if (localNext.hidden) return;
+      localNext.querySelector('a[href^="mailto:"]').href = 'mailto:info@avangard.by?subject=' +
+        encodeURIComponent(container.dataset.mailSubject || 'Заявка на лизинг') + '&body=' + encodeURIComponent(localDraft());
+    };
+  }
   if (preview) {
     const heading = form.querySelector('h3');
     if (heading) heading.textContent = 'Обсудить расчёт';
@@ -230,8 +288,21 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
       if (!/^TEST-[0-9a-f]{12}$/.test(receipt.id)) throw new Error('receipt');
       if (file && (receipt.attachment?.name !== file.name || receipt.attachment.size !== file.size)) throw new Error('attachment');
       const wasOpen = !form.hidden;
-      status.textContent = 'Заявка подготовлена. Для передачи специалисту откройте чат или напишите на info@avangard.by.';
-      if (file) status.textContent += ' Приложите файл «' + file.name + '».';
+      if (localNext) {
+        localNext.activate();
+        status.textContent = 'Данные подготовлены, но ещё не переданы специалисту. Выберите способ связи.';
+        const tyreReview = container.closest('.lp81-inquiry')?.querySelector(
+          '[data-tires-request]:not([hidden]) [data-tires-review]:not([hidden])');
+        const housingReview = container.closest('.lp81-inquiry')?.querySelector('.lp81-example-review:not([hidden])');
+        if (renderReview || tyreReview || housingReview) status.textContent += ' Параметры расчёта уточните при обращении.';
+        else if (container.hasAttribute('data-lp81-application')) {
+          const selected = form.elements.subject?.value?.trim() ||
+            form.querySelector('.subject81-control #subject-value')?.textContent?.trim();
+          if (selected && selected !== 'Не выбрано') status.textContent += ' Выбранный вид имущества уточните при обращении.';
+        }
+        if (container.dataset.chatSubject) status.textContent += ' В чате укажите: ' + container.dataset.chatSubject + '.';
+      } else status.textContent = 'Заявка подготовлена. Для передачи специалисту откройте чат или напишите на info@avangard.by.';
+      if (file) status.textContent += ' Приложите файл «' + file.name + '» вручную.';
       if (wasOpen && container.isConnected && !container.closest('dialog:not([open])')) status.focus();
       previousPayload = '';
       previousAttachment = undefined;
@@ -241,6 +312,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
       pending = false;
       form.removeAttribute('aria-busy');
       for (const [control, disabled] of previousAvailability) control.disabled = disabled;
+      localNext?.updateMail();
     }
   });
   if (cms) {
@@ -313,6 +385,8 @@ function prepareWrittenPreview(form, button, channel, compose) {
     '<a class="button-secondary" href="mailto:info@avangard.by">Открыть почту</a>' +
     '<button class="text-link" type="button" data-copy-comment>Скопировать комментарий</button></div><p role="status"></p>';
   form.append(context,draft);
+  if (form.dataset.mailSubject) draft.querySelector('a[href^="mailto:"]').href =
+    'mailto:info@avangard.by?subject=' + encodeURIComponent(form.dataset.mailSubject);
   const chat = draft.querySelector('[data-open-line]');
   if (window.av81LiveLine || window.av81PreviewChat) { chat.hidden=false; chat.setAttribute('aria-haspopup','dialog'); }
   const status = draft.querySelector('p');
@@ -343,7 +417,7 @@ function prepareWrittenPreview(form, button, channel, compose) {
   function invalidate(event) {
     if (event.target === text) {
       copy.hidden = !toCopy();
-      status.textContent = hint();
+      status.textContent = contextualHint();
       return;
     }
     draft.hidden = true;
@@ -351,14 +425,19 @@ function prepareWrittenPreview(form, button, channel, compose) {
   }
   function hint(){
     if (form.avOfferText && toCopy()) return window.av81LiveLine
-      ? 'При открытии чата запрос скопируется. Вставьте его в сообщение и проверьте перед отправкой.'
-      : 'Скопируйте запрос и вставьте его в письмо.';
+      ? 'При открытии чата запрос скопируется. Вставьте его в сообщение и проверьте перед отправкой.' +
+        (localAttachment?.files.length ? ' Файл приложите вручную.' : '')
+      : 'Скопируйте запрос и вставьте его в письмо.' +
+        (localAttachment?.files.length ? ' Файл приложите вручную.' : '');
     if (window.av81LiveLine) return (text.value.trim()
       ? 'При открытии чата комментарий скопируется. Вставьте и отправьте его самостоятельно.'
       : 'Откройте чат или напишите на info@avangard.by.') +
       (localAttachment?.files.length ? ' Приложите файл вручную.' : '');
     return (text.value.trim() ? 'Вставьте свой комментарий в письмо для info@avangard.by.' : 'Адрес для письма — info@avangard.by.') +
       (localAttachment?.files.length ? ' Приложите выбранный файл вручную.' : '');
+  }
+  function contextualHint() {
+    return hint() + (form.dataset.chatSubject && !chat.hidden ? ' В чате укажите: ' + form.dataset.chatSubject + '.' : '');
   }
   for (const type of ['input','change','reset']) form.addEventListener(type,invalidate);
   form.addEventListener('submit', event => {
@@ -371,7 +450,7 @@ function prepareWrittenPreview(form, button, channel, compose) {
     context.value = JSON.stringify(file ? {...details, attachmentName:file.name} : details);
     copy.hidden = !toCopy();
     draft.hidden = false;
-    status.textContent = hint();
+    status.textContent = contextualHint();
     (chat.hidden ? draft.querySelector('a') : chat).focus({preventScroll:true});
     draft.scrollIntoView({block:'nearest',behavior:'instant'});
   },true);

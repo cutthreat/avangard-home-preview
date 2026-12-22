@@ -20,7 +20,16 @@ body.v81 #main .programme-question .button-secondary:hover {background:#fff4f0}
   --mark:url(assets/al81/web/903.svg);--tone:#d83621;
 }
 .v81 [data-signal=document] {--mark:url(assets/al81/web/902.svg)}
+.v81 [data-signal=checklist] {--mark:url(assets/al81/web/906.svg)}
 .v81 [data-signal=external] {--mark:url(assets/al81/web/external-link.svg)}
+.v81 [data-signal=catalog] {--mark:url(assets/al81/web/catalog.svg)}
+.v81 [data-signal=clients] {--mark:url(assets/al81/web/107.svg)}
+.v81 [data-signal=contacts] {--mark:url(assets/al81/web/location-pin.svg)}
+.v81 [data-signal=asset-return] {--mark:url(assets/al81/web/return-asset.svg)}
+.v81 [data-signal=comparison] {--mark:url(assets/al81/web/compare.svg)}
+.v81 [data-signal=application] {--mark:url(assets/al81/web/901.svg)}
+.v81 [data-signal=supplier] {--mark:url(assets/al81/web/108.svg)}
+.v81 [data-signal=payment] {--mark:url(assets/al81/web/wallet.svg)}
 .v81 [data-signal=calculate] {--mark:url(assets/al81/web/calc.svg);--tone:currentColor}
 .v81 :is([data-open-line],.button-primary[data-signal],.question-channels .button-primary) {--tone:currentColor}
 .v81 :is(footer,main,dialog) a[href^="mailto:"]:not(:has(img,svg)),
@@ -163,7 +172,7 @@ body.v81 #main .lp81-siblings {display:flex;flex-wrap:wrap;gap:8px 12px;margin-t
 body.v81 #main .lp81-sibling {
   display:inline-flex;justify-content:space-between;align-items:center;gap:18px;
   padding:10px 16px;min-height:46px;border-radius:10px;background:#f5f5f3;
-  font-size:.91rem;font-weight:550;text-decoration:none;line-height:1.4;max-width:100%
+  font-size:.91rem;font-weight:550;text-decoration:underline;text-underline-offset:.2em;line-height:1.4;max-width:100%
 }
 body.v81 #main .lp81-sibling:is(:hover,:focus-visible) {background:#fff2bd}
 body.v81 #main .lp81-resources li a:not([hidden]) {
@@ -173,8 +182,26 @@ body.v81 #main .lp81-resources li a:not([hidden]) {
 body.v81 #main .lp81-resources li a:is([data-signal],[data-resource-link])::before {
   flex:0 0 18px;width:18px;height:18px;margin:0;position:static;transform:none
 }
+body.v81 #main .lp81-resources li a:is([data-signal],[data-resource-link]) {
+  align-items:flex-start;
+  padding-block:12px;
+}
+body.v81 #main .lp81-resources li a[data-resource-link]:has(> .av-resource-label) {
+  display:inline-grid;
+  grid-template-columns:18px minmax(0,1fr);
+}
+body.v81 #main .lp81-resources li a:is([data-signal],[data-resource-link])::before {margin-top:2px}
 body.v81 #main .lp81-resources .av-file-format {margin-inline-start:3px}
-body.v81 #main .lp81-resources a:hover {text-decoration:underline}
+/* Resource titles remain recognisable as links without hover. */
+body.v81 #main .lp81-resources li a:not(.av-file-link),
+body.v81 #main .lp81-resources li a.av-file-link > .av-resource-label {
+  text-decoration-line:underline;text-decoration-color:#82847f;
+  text-decoration-thickness:1px;text-underline-offset:.2em
+}
+body.v81 #main .lp81-resources li a:not(.av-file-link):is(:hover,:focus-visible),
+body.v81 #main .lp81-resources li a.av-file-link:is(:hover,:focus-visible) > .av-resource-label {
+  text-decoration-color:currentColor
+}
 body.v81 #main .lp81 .lp81-process ol > li > .lp81-step-link {
   display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;
   gap:7px;padding-block:6px;line-height:1.4;max-width:100%;text-align:left;align-self:start

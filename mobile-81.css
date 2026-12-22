@@ -73,7 +73,7 @@
   .v81 .v81-doc-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 16px; }
   .v81 .v81-doc-picker a { justify-content: center; color: var(--ink); font-weight: var(--av-weight-label); text-decoration: none; border-bottom: var(--av-rule); }
   .v81 .v81-docs:not(:has(#ip-kit:target)) a[href="#company-kit"],
-  .v81 .v81-docs:has(#ip-kit:target) a[href="#ip-kit"] { box-shadow: inset 0 -4px var(--brand-yellow); }
+  .v81 .v81-docs:has(#ip-kit:target) a[href="#ip-kit"] { box-shadow: inset 0 -4px var(--brand-red); }
   .v81 .v81-doc-kit { scroll-margin-top: 134px; }
   .v81 .v81-doc-kit:focus { outline: none; }
   .v81 .v81-doc-kit:focus-visible h2 { text-decoration: underline; text-underline-offset: .2em; }

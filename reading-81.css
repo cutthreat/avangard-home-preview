@@ -87,6 +87,11 @@
 .v81 .v81-article .rd81-owner,.v81 .v81-article .rd81-banks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.4rem,3vw,2.5rem);align-items:start}
 .v81 .v81-article .rd81-owner h2 {margin:0 0 1rem;font-size:clamp(1.25rem,2vw,1.6rem)}
 .v81 .rd81-owner a,.v81 .rd81-invest a {display:flex;width:fit-content;min-height:44px;align-items:center}
+@media (max-width:760px) {
+  .v81 .rd81-invest .v81-actions {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:0;justify-items:start;
+  }
+}
 .v81 .rd81-owner p {margin-bottom:.8rem}
 .v81 .rd81-company :is(dl,dt,dd),.v81 .rd81-rules :is(dt,dd,p) {margin:0}
 .v81 .rd81-owner dl>div,.v81 .rd81-banks dl>div,.v81 .rd81-rules>div {display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);border-top:1px solid var(--line);gap:1rem;padding:.85rem 0}
@@ -221,7 +226,7 @@
 
 .v81 .rd81-key > .rd81-iban {
  display:flex;flex-wrap:wrap;gap:0 .5ch;line-height:1.55;
- font:550 .91rem/1.55 ui-monospace,Consolas,monospace;
+ font:550 1rem/1.55 ui-monospace,Consolas,monospace;
 }
 .v81 .rd81-iban span {white-space:nowrap}
 .v81 dl#issue-terms:focus, .v81 .rd81-rules [tabindex="-1"]:focus {outline:none}

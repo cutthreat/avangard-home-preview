@@ -601,7 +601,7 @@
         tireRequest.querySelector('[data-tires-review]').hidden = !review;
         tireRequest.querySelector('[data-tires-review-error]').hidden = review;
         tireRequest.querySelector('[data-tires-request-title]').textContent = individual ? 'Запрос на другой срок'
-          : result ? 'Расчёт в заявке' : 'Параметры в заявке';
+          : result ? 'Ваш расчёт' : 'Параметры расчёта';
         tireRequest.querySelector('[data-tires-parameters]').textContent = Object.entries(facts).map(([label, value]) => `${label} ${value}`).join(' · ');
         const payment = tireRequest.querySelector('[data-tires-payment]');
         payment.hidden = !result;

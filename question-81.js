@@ -13,11 +13,34 @@
   const calculation = form.querySelector('.ask81-calculation');
   const letter = dialog.querySelector('.ask81-letter');
   const local = false;
+  // In the local preparation flow, retain only the person's input for a deliberate handoff.
+  const followup = local ? document.createElement('div') : null;
+  if (followup) {
+    followup.className = 'written-preview ask81-followup';
+    followup.hidden = true;
+    followup.innerHTML = '<div><button type="button" class="button-primary" data-signal="message">Обсудить сделку</button>' +
+      '<a class="button-secondary" href="mailto:info@avangard.by">Написать на почту</a></div>';
+    result.after(followup);
+    const chatButton = followup.querySelector('button');
+    chatButton.addEventListener('click', () => {
+      if (current?.prepared && window.av81PreviewChat)
+        window.av81PreviewChat.open(preparedText(current.prepared), chatButton, form.dataset.chatTopic);
+    });
+  }
+  const preparedText = item => [item.message, 'Имя: ' + item.name, 'Телефон: ' + item.phone].join('\n');
   const drafts = new Map();
   const fields = form.elements;
-  let trigger, current, address, balance = false;
+  let trigger, current, address, balance = false, paymentInquiry = false;
   const again = dialog.querySelector('[data-ask-again]');
   again.addEventListener('click',()=>{
+    if (current.prepared) {
+      question.value = current.prepared.message;
+      name.value = current.prepared.name;
+      phone.value = current.prepared.phone;
+      consent.checked = false;
+      current.question = current.prepared.message;
+      delete current.prepared;
+    }
     delete current.receipt;
     delete current.letter;
     display();
@@ -53,17 +76,20 @@
     return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
   }
   function calculationRequest() {
-    const {request} = purposes[fields.calculation.value];
+    const isPaymentDate = paymentInquiry && fields.calculation.value === 'payment';
+    const request = isPaymentDate ? 'Прошу уточнить сумму платежа по графику на указанную дату.' : purposes[fields.calculation.value].request;
     const date = fields.calculationDate.value.split('-').reverse().join('.');
     const message = [request, 'Номер договора: ' + fields.contractNumber.value.trim(),
-      'Дата расчёта: ' + date, question.value.trim() && 'Комментарий: ' + question.value.trim()]
+      (isPaymentDate ? 'Дата платежа: ' : 'Дата расчёта: ') + date, question.value.trim() && 'Комментарий: ' + question.value.trim()]
       .filter(Boolean).join('\n');
     return {message, text:message + '\n\nИмя: ' + name.value.trim() + '\nТелефон: ' + phone.value.trim()};
   }
   function updatePurpose() {
     const {title, detail} = purposes[fields.calculation.value];
-    calculation.querySelector('.ask81-meaning').textContent = detail;
-    mail.href = 'mailto:' + address + '?subject=' + encodeURIComponent(title);
+    const isPaymentDate = paymentInquiry && fields.calculation.value === 'payment';
+    calculation.querySelector('.ask81-meaning').textContent = isPaymentDate ? 'Укажите номер договора и дату платежа по графику.' : detail;
+    calculation.querySelector('[for="ask81-date"]').textContent = isPaymentDate ? 'Дата платежа' : 'Дата расчёта';
+    mail.href = 'mailto:' + address + '?subject=' + encodeURIComponent(isPaymentDate ? 'Платёж по договору на дату' : title);
   }
   if (letter) {
     const copy = letter.querySelector('[data-letter-copy]');
@@ -106,7 +132,7 @@
     if (field === fields.contractNumber && !/[\p{L}\p{N}]/u.test(field.value))
       return 'Укажите номер договора.';
     if (field === fields.calculationDate && (!field.validity.valid || !/^\d{4}-\d\d-\d\d$/.test(field.value)))
-      return 'Укажите дату расчёта.';
+      return paymentInquiry && fields.calculation.value === 'payment' ? 'Укажите дату платежа.' : 'Укажите дату расчёта.';
     if (field === question && question.required && !question.value.trim())
       return cooperation() ? 'Опишите предложение.' : 'Напишите, что хотите уточнить.';
     if (field === name && !name.value.trim()) return 'Укажите имя.';
@@ -137,7 +163,13 @@
     const {pending, receipt, failure, letter:ready} = current;
     form.hidden = !!(receipt || ready);
     again.hidden = !form.hidden;
-    again.textContent = balance ? 'Изменить запрос' : 'Задать ещё один вопрос';
+    again.textContent = balance ? 'Изменить запрос' : current.prepared ? 'Изменить вопрос' : 'Задать ещё один вопрос';
+    if (followup) {
+      followup.hidden = !(receipt && current.prepared);
+      followup.querySelector('button').hidden = !window.av81PreviewChat;
+      if (current.prepared) followup.querySelector('a').href = 'mailto:' + address + '?subject=' +
+        encodeURIComponent(subject.textContent || 'Вопрос') + '&body=' + encodeURIComponent(preparedText(current.prepared));
+    }
     contacts.hidden = form.querySelector('.av-consent-field').hidden = !local && !balance;
     name.disabled = phone.disabled = consent.disabled = contacts.hidden || !!pending;
     question.disabled = !!pending;
@@ -156,7 +188,7 @@
     submit.textContent = balance ? 'Подготовить письмо' : local ? (cooperation() ? 'Подготовить предложение' : 'Подготовить вопрос') : 'Открыть почту';
     result.textContent = pending ? 'Готовим обращение…' : ready ?
       'Проверьте текст и отправьте письмо на ' + address + ' из своей почты.' : receipt ?
-      'Обращение подготовлено. Чтобы связаться со специалистом, напишите на ' + address + '.' : failure || '';
+      'Данные подготовлены, но ещё не переданы специалисту. Выберите способ связи.' : failure || '';
   }
   function focusOn(element) {
     element.focus({preventScroll:true});
@@ -173,6 +205,7 @@
     if (!drafts.has(key)) drafts.set(key,{});
     current = drafts.get(key);
     balance = !!calculation && link.hasAttribute('data-ask-balance');
+    paymentInquiry = balance && link.hasAttribute('data-ask-payment');
     dialog.classList.toggle('ask81-balance', balance);
     form.dataset.chatTopic = key;
     heading.textContent = data.askTitle;
@@ -191,9 +224,9 @@
       form.querySelector('.ask81-paste').hidden = !balance || !window.av81LiveLine;
       if (balance) {
         contacts.after(question.parentElement);
-        fields.calculation.value = current.calculation || 'balance';
+        fields.calculation.value = current.calculation || (paymentInquiry ? 'payment' : 'balance');
         fields.contractNumber.value = current.contractNumber || '';
-        fields.calculationDate.value = current.calculationDate ?? today();
+        fields.calculationDate.value = current.calculationDate ?? (paymentInquiry ? '' : today());
         updatePurpose();
         form.avChatDraft = () => !current.pending && !form.hidden && validRequest() ? calculationRequest().text : '';
       } else {
@@ -284,6 +317,7 @@
       message:request ? request.message : subject.textContent+'\n'+question.value.trim(),consent:consent.checked
     });
     if (draft.body !== body) { draft.id = crypto.randomUUID(); draft.body = body; }
+    const prepared = request ? null : {message:question.value.trim(), name:name.value.trim(), phone:phone.value.trim()};
     draft.pending = true;
     draft.failure = '';
     display();
@@ -298,6 +332,7 @@
       if (request) draft.letter = request;
       else {
         draft.receipt = receipt.id;
+        draft.prepared = prepared;
         delete draft.question;
         delete draft.name;
         delete draft.phone;

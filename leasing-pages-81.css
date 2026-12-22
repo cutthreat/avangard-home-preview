@@ -1248,6 +1248,7 @@
   border-bottom: var(--av-rule);
 }
 .v81 .lp81-offer-head h2 { margin: 0; font-size: clamp(1.2rem, 4.5vw, 1.625rem); line-height: 1.16; }
+body.v81 .lp81-offer-drawer .lp81-offer-head h2[tabindex="-1"]:focus {outline:none}
 .v81 .lp81-offer-head button {
   display: grid;
   place-items: center;
@@ -1280,6 +1281,33 @@
   .v81 .lp81-offer-drawer[open] { animation: lp81-drawer-in .2s ease-out; }
 }
 @keyframes lp81-drawer-in { from { transform: translateX(100%); } }
+
+/* One clear next step; attachment and chat are alternatives within the same draft. */
+body.v81 #main .lp81-offer-quick {display:grid;gap:10px;align-content:start}
+body.v81 #main .lp81-offer-quick label.application-comment {
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;
+}
+body.v81 #main .lp81-offer-quick .application-comment small {margin:0}
+body.v81 #main .lp81-offer-quick .application-comment textarea {flex:0 0 100%;margin-top:5px}
+body.v81 #main .lp81-offer-quick .lp81-add-offer,
+body.v81 #main .lp81-offer-quick .lp81-quick-chat {
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;
+  min-height:44px;width:fit-content;max-width:100%;padding:0;border:0;
+  background:transparent;color:inherit;font:inherit;font-size:.9375rem;
+  text-align:left;cursor:pointer;text-underline-offset:3px;
+}
+body.v81 #main .lp81-offer-quick .lp81-add-offer {--mark:url(assets/al81/web/attach.svg)}
+body.v81 #main .lp81-offer-quick .lp81-quick-actions {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;
+}
+body.v81 #main .lp81-offer-quick :is(.lp81-added-offer,.lp81-quick-chat-hint) {
+  margin:0;color:#525451;font-size:.875rem;line-height:1.4;
+}
+body.v81 #main .lp81-offer-quick :is(.lp81-added-offer,.lp81-quick-chat-hint)[hidden] {display:none}
+@media (max-width:760px) {
+  body.v81 #main .lp81-offer-quick .lp81-quick-actions {align-items:flex-start;gap:4px 16px}
+  body.v81 #main .lp81-offer-quick .lp81-offer-launch {width:100%}
+}
 
 /* Single request and compact contact alternatives at the end of a programme. */
 body.v81 #main #lease-faq .lp81-faq-link { margin:8px 0 0; }
@@ -1326,3 +1354,54 @@ body.v81 #contact .lp81-extra label [name=offer] {grid-column:1/-1}
   }
 }
 body.v81 .lp81-contact-bar a svg {width:16px;height:16px;color:var(--av-red,#c63824)}
+
+/* Four stages use the available width without creating an empty fifth column. */
+@media (min-width: 761px) {
+  .ld81 .lp81-process--four ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .ld81 .lp81-process--four ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Example alternatives keep their values and actions on shared rows. */
+.lp81 .lp81-example {row-gap:12px}
+.lp81 .lp81-example h3:not(:has(+ .lp81-example-audience)),
+.lp81 .lp81-example-audience {padding-bottom:0}
+.lp81 .lp81-example-audience {margin-top:0}
+.lp81 .lp81-example-values {margin-block:0}
+body.v81 #main .lp81 .lp81-example .lp81-example-cta {margin-top:auto}
+
+/* On two-column layouts, leave room for wrapped example titles. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .lp81 .lp81-example h3 { min-block-size: 2.5em; }
+}
+
+/* Four housing choices keep the destination and its purpose together. */
+.ld81 .ld81-variants--housing > p {
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.ld81 .ld81-variants--housing li {
+  border-block-start: var(--av-rule);
+  border-block-end: 0;
+  padding: 4px 0 14px;
+}
+.ld81 .ld81-variants--housing li a {
+  display: inline-block;
+  font-weight: var(--av-weight-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 10px 0 3px;
+}
+.ld81 .ld81-variants--housing li p {
+  color: var(--muted);
+  font-size: var(--av-text-small);
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+@media (min-width: 800px) {
+  .ld81 .ld81-variants--housing > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .ld81 .ld81-variants--housing > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

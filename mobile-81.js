@@ -932,9 +932,13 @@
 })();
 
 // Printable schedule is derived from the selected live plan, including the last instalment.
-document.querySelectorAll('.lc81-schedule').forEach(dialog => {
+// Drawer calculators are cloned on demand, so initialise them on their first schedule action.
+const printableSchedules81 = new WeakSet();
+function setupPrintableSchedule81(dialog) {
+  if (printableSchedules81.has(dialog)) return;
   const row=dialog.querySelector('.lc81-schedule-action-row');
   if (!row) return;
+  printableSchedules81.add(dialog);
   const btn=(label,action)=>{
     const el=document.createElement('button');
     el.type='button'; el.className='text-link'; el.textContent=label;
@@ -952,6 +956,7 @@ document.querySelectorAll('.lc81-schedule').forEach(dialog => {
     line('p',get('#lc-schedule-summary'));
     line('p',['Аванс '+get('[data-schedule-deposit]'),'Выкуп '+get('[data-schedule-buyout]'),'Всего '+get('[data-schedule-total]')].join(' · '));
     line('p','Предварительный расчёт. Условия уточняются по заявке.');
+    if (get('.lc81-schedule-tax-note')) line('p',get('.lc81-schedule-tax-note'));
     const table=dialog.querySelector('table').cloneNode(true);
     table.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
     paper.append(table);
@@ -961,8 +966,18 @@ document.querySelectorAll('.lc81-schedule').forEach(dialog => {
     const scroll=document.createElement('div');scroll.tabIndex=0;scroll.append(paper.cloneNode(true));
     view.append(close,print,scroll);dialog.append(view);close.focus();
   });
-  row.after(open);
-});
+  open.className = 'button-secondary schedule-print-trigger';
+  open.setAttribute('aria-label', 'Версия для печати');
+  open.title = 'Версия для печати';
+  open.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H4V9h16v8h-2M7 14h10v7H7zM17 11h.01"/></svg><span>Печать</span>';
+  row.append(open);
+}
+document.querySelectorAll('.lc81-schedule').forEach(setupPrintableSchedule81);
+document.addEventListener('click', event => {
+  const action = event.target.closest('[data-schedule]');
+  const calculator = action?.closest('.embedded-calc');
+  if (calculator) calculator.querySelectorAll('.lc81-schedule').forEach(setupPrintableSchedule81);
+}, true);
 
 // Reserve the actual bar height when enlarged text wraps within a destination.
 const destinationBar81 = document.querySelector('.v81-mobile-destinations');

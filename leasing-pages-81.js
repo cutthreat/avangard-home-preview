@@ -420,11 +420,14 @@
         const comment = form.elements.comment;
         draftByItem.set(key, {values: itemFields.map(field => field.value), comment: comment?.value});
         const saved = draftByItem.get(next);
+        // A general enquiry without a chosen object is still the same enquiry
+        // when the visitor selects an object for the first time.
+        const fromGeneralDraft = audience === 'general' && !key && !saved;
         const attached = Boolean(attachment?.files.length);
-        if (attached) form.querySelector('[data-lp81-remove-file]')?.click();
-        if (comment) comment.value = saved?.comment ?? '';
+        if (attached && !fromGeneralDraft) form.querySelector('[data-lp81-remove-file]')?.click();
+        if (comment && !fromGeneralDraft) comment.value = saved?.comment ?? '';
         itemFields.forEach((field, index) => {
-          field.value = (saved?.values || initialFields)[index];
+          if (!fromGeneralDraft) field.value = (saved?.values || initialFields)[index];
           field.setCustomValidity('');
           if (field.tagName === 'SELECT') window.av81Choice?.(field);
           if (terms.includes(field)) validateTerm(field);
@@ -432,9 +435,9 @@
         });
         key = next;
         linked = Boolean(initial && next === initial);
-        message ||= saved ? 'Восстановлены данные выбранного имущества.' :
+        message ||= fromGeneralDraft ? '' : saved ? 'Восстановлены данные выбранного имущества.' :
           'Предмет изменён. Данные прежнего объекта исключены из заявки.';
-        if (attached) message += ' При необходимости выберите файл заново.';
+        if (attached && !fromGeneralDraft) message += ' При необходимости выберите файл заново.';
         notice.textContent = message;
         node.dispatchEvent(new Event('change', {bubbles:true}));
       }
@@ -504,11 +507,19 @@
     };
   }
 
-  if (page.hasAttribute('data-electronics-request')) {
-    // Keep customer input separate from the programme and CRM metadata.
-    form.avOfferText = () => ['objectDescription', 'offer', 'comment']
-      .map(name => form.elements[name]).filter(field => field && !field.disabled)
-      .map(field => field.value.trim()).filter(Boolean).join('\n');
+  if (form.elements.offer || form.elements.objectDescription || terms.length) {
+    // Only information entered by the customer belongs in a manually shared draft.
+    // Programme, audience and source stay in the structured application context.
+    form.avOfferText = () => {
+      const entered = name => {
+        const field = form.elements[name];
+        return field && !field.disabled ? field.value.trim() : '';
+      };
+      const comparison = comparisonFields()['Сравнение'];
+      return [entered('objectDescription'), entered('offer'),
+        comparison ? 'Условия предложения: ' + comparison : '', entered('comment')]
+        .filter(Boolean).join('\n');
+    };
   }
   const request = initApplication(container, () => {
     const client = form.elements.audience?.value ||
@@ -536,6 +547,30 @@
       ...housingExample, ...comparisonFields(),
     };
   });
+
+  // Do not promise a phone call when the selected channel does not collect a phone number.
+  if (form.elements.phone?.disabled) {
+    const intro = container.closest('.lp81-inquiry')?.querySelector('.lp81-inquiry-intro > p');
+    if (intro && /телефон/i.test(intro.textContent)) {
+      const revised = intro.textContent
+        .replace(/Укажите телефон и приложите предложение или оставьте комментарий\./i, 'Приложите предложение или оставьте комментарий.')
+        .replace(/Специалист свяжется с вами по указанному телефону\./i, 'Выберите удобный способ связи.')
+        .replace(/Укажите имущество и телефон\./i, 'Укажите имущество.')
+        .replace(/Укажите транспорт и телефон\./i, 'Укажите транспорт.')
+        .replace(/Сообщите тип имущества и телефон\./i, 'Сообщите тип имущества.')
+        .replace(/Выберите тип автомобиля и оставьте телефон\./i, 'Выберите тип автомобиля.')
+        .replace(/Укажите телефон\.\s*/i, '')
+        .replace(/Оставьте номер телефона\.\s*/i, '').trim();
+      intro.textContent = !revised || /телефон/i.test(revised)
+        ? 'Укажите, что вас интересует, и добавьте ссылку на предложение, если она есть.' : revised;
+    }
+  } else if (!(location.protocol === 'https:' &&
+      document.querySelector('meta[name="av-form-channel"][content="cms"]') && window.AvLeadFormLibrary)) {
+    const intro = container.closest('.lp81-inquiry')?.querySelector('.lp81-inquiry-intro > p');
+    if (intro) intro.textContent = intro.textContent.replace(
+      /Специалист свяжется с вами по указанному телефону\./i,
+      'Укажите телефон и выберите удобный способ связи.');
+  }
 
   form.addEventListener('change', request.refresh);
   form.addEventListener('reset', () => queueMicrotask(() => {
@@ -573,11 +608,14 @@
         <button type="button" aria-label="Закрыть форму"><span aria-hidden="true">×</span></button>
       </div>
       <div class="lp81-offer-body"></div>`;
+    const actionLabel = container.dataset.offerAction || 'Приложить предложение';
+    drawer.querySelector('#lp81-offer-title').textContent =
+      contact.querySelector('.lp81-inquiry-intro h2')?.textContent.trim() || 'Заявка на лизинг';
     const body = drawer.querySelector('.lp81-offer-body');
     const launch = document.createElement('button');
     launch.type = 'button';
     launch.className = 'button-secondary lp81-offer-launch';
-    launch.textContent = 'Приложить предложение';
+    launch.textContent = actionLabel;
     contact.classList.add('lp81-inquiry--compact');
     const intro = contact.querySelector('.lp81-inquiry-intro');
     container.before(drawer);
@@ -586,29 +624,45 @@
     const upload = attachment.closest('.lp81-upload');
     comparison.before(upload);
     if (form.elements.offer?.type === 'url') upload.after(form.elements.offer.closest('label'));
-    comparison.querySelector('summary').textContent = 'Сравнить условия предложения';
+    comparison.querySelector('summary').textContent = container.dataset.offerComparisonLabel || 'Сравнить условия предложения';
     comparison.open = false;
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'text-link lp81-offer-back';
     back.textContent = 'Вернуться на страницу';
     body.append(back);
-    if (form.elements.comment && typeof prepareWrittenPreview === 'function') {
-      // A short enquiry can go straight to the existing channel chooser without
-      // requiring the full proposal's optional data or validating its unfinished fields.
+    let addOffer;
+    if (form.elements.comment) {
+      // The short entry and the drawer share the same draft and one application.
       const quick = document.createElement('form');
       quick.className = 'av-request lp81-form lp81-offer-quick';
       quick.setAttribute('aria-labelledby', 'lp81-inquiry-title');
+      quick.dataset.chatTopic = subjectProgram;
       quick.innerHTML = `
-        <label class="application-comment">Ваш комментарий
-          <textarea name="comment" rows="2" maxlength="1500" placeholder="Что хотите уточнить?"></textarea>
+        <label class="application-comment"><span>Что хотите взять в лизинг?</span> <small>Необязательно</small>
+          <textarea name="comment" rows="2" maxlength="1500" placeholder="Например, имущество и его цена"></textarea>
         </label>
-        <div class="lp81-form-actions"><button type="submit" class="button-primary" disabled>Выбрать способ связи</button>
-          <p class="av-channel" hidden></p></div>`;
-      prepareWrittenPreview(quick, quick.querySelector('button'), quick.querySelector('.av-channel'), () => ({
-        'Программа': subjectProgram, 'Источник': applicationSourcePage(),
-        'Имущество': subject?.value || container.dataset.selectedSubject || subjectProgram,
-      }));
+        <button type="button" class="text-link lp81-add-offer" data-signal="attach">Добавить ссылку или файл</button>
+        <p class="lp81-added-offer" role="status" hidden></p>
+        <div class="lp81-form-actions lp81-quick-actions"></div>
+        <p class="lp81-quick-chat-hint" hidden></p>`;
+      addOffer = quick.querySelector('.lp81-add-offer');
+      launch.type = 'submit';
+      launch.className = 'button-primary lp81-offer-launch';
+      launch.textContent = 'Перейти к заявке';
+      const actions = quick.querySelector('.lp81-quick-actions');
+      actions.append(launch);
+      let chat = intro.querySelector('[data-deal-chat]');
+      if (!chat) {
+        chat = document.createElement('a');
+        chat.href = '/home/company/contacts/';
+        chat.dataset.dealChat = '';
+      }
+      chat.className = 'text-link lp81-quick-chat';
+      chat.textContent = 'Обсудить сделку';
+      chat.dataset.signal = 'message';
+      chat.setAttribute('aria-haspopup', 'dialog');
+      actions.append(chat);
       const note = quick.elements.comment;
       const comment = form.elements.comment;
       const mirror = (from, to) => {
@@ -620,12 +674,41 @@
       note.addEventListener('input', () => mirror(note, comment));
       comment.addEventListener('input', () => mirror(comment, note));
       form.addEventListener('reset', () => queueMicrotask(() => mirror(comment, note)));
-      // The quick form's channel chooser includes the chat and preserves its draft.
-      const chat = intro.querySelector('[data-deal-chat]');
-      if (chat) chat.replaceWith(launch);
-      else intro.append(launch);
-      intro.querySelector('p').textContent = 'Укажите, что хотите взять в лизинг, или добавьте предложение продавца.';
+      quick.avOfferText = () => form.avOfferText ? form.avOfferText() : note.value.trim();
+      const added = quick.querySelector('.lp81-added-offer');
+      const chatHint = quick.querySelector('.lp81-quick-chat-hint');
+      const updateSummary = () => {
+        const parts = [];
+        if (form.elements.offer?.value.trim()) parts.push('ссылка');
+        if (attachment.files.length) parts.push(attachment.validity.valid ? 'файл' : 'файл с ошибкой');
+        if (terms.some(field => field.value.trim())) parts.push('условия');
+        added.hidden = !parts.length;
+        added.textContent = parts.length ? 'Указано: ' + parts.join(', ') + '.' : '';
+        addOffer.textContent = parts.length ? 'Изменить ссылку или файл' : 'Добавить ссылку или файл';
+        const hasText = Boolean(quick.avOfferText());
+        chatHint.hidden = !hasText && !attachment.files.length;
+        chatHint.textContent = (hasText && window.av81LiveLine
+          ? 'При открытии чата вставьте скопированный текст и отправьте его.'
+          : hasText ? 'Перед отправкой проверьте текст в чате.' : '') +
+          (attachment.files.length ? ' Файл приложите в чате вручную.' : '');
+      };
+      for (const type of ['input', 'change', 'reset']) form.addEventListener(type, () => queueMicrotask(updateSummary));
+      note.addEventListener('input', updateSummary);
+      updateSummary();
+      intro.querySelector('p').textContent = container.dataset.offerIntro ||
+        'Опишите имущество. К заявке можно добавить ссылку или файл продавца.';
       drawer.before(quick);
+      quick.addEventListener('submit', event => { event.preventDefault(); open(launch); });
+      chat.addEventListener('click', event => {
+        const fields = [form.elements.offer, ...terms, attachment].filter(field => field && !field.disabled);
+        const invalid = fields.find(field => !field.checkValidity());
+        if (!invalid) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (comparison?.contains(invalid)) comparison.open = true;
+        open(chat);
+        requestAnimationFrame(() => invalid.reportValidity());
+      });
     } else {
       drawer.before(launch);
     }
@@ -642,7 +725,8 @@
         } catch { /* Offline copies may disallow history changes. */ }
       }
     }
-    const triggers = [launch, ...attachLinks, ...page.querySelectorAll('.ld81-hero a[href="#contact"]')];
+    const triggers = [launch, ...(addOffer ? [addOffer] : []), ...attachLinks,
+      ...page.querySelectorAll('.ld81-hero a[href="#contact"]')];
     for (const trigger of triggers) {
       trigger.setAttribute('aria-haspopup', 'dialog');
       trigger.setAttribute('aria-controls', drawer.id);
@@ -708,6 +792,10 @@
       const summary = document.createElement('summary');
       summary.textContent = kind ? (subject.getAttribute('aria-label') || 'Вид имущества') + ' и комментарий'
                                  : 'Добавить комментарий';
+      if (container.hasAttribute('data-quote-comment')) {
+        summary.textContent = kind ? 'Вид имущества, цена и аванс' : 'Цена, аванс и комментарий';
+        note.querySelector('textarea').placeholder = 'Модель, цена продавца и желаемый аванс';
+      }
       const url = form.elements.offer;
       const offerRow = url?.closest('label');
       const phoneRow = form.elements.phone?.closest('label');
@@ -721,11 +809,23 @@
         kind.remove();
       }
       if (supplementary) {
-        summary.textContent = 'Добавить ссылку или комментарий';
+        summary.textContent = container.hasAttribute('data-quote-comment') ? 'Ссылка, цена и аванс' : 'Добавить ссылку или комментарий';
         extra.append(offerRow);
         if (url.value || location.hash === '#' + url.id) extra.open = true;
       }
       extra.append(note);
+      if (page.matches('.lp81--personal.lp81--equipment') && subject) {
+        const input = note.querySelector('textarea');
+        const syncOther = () => {
+          if (subject.value === 'Другое оборудование') {
+            extra.open = true;
+            input.placeholder = 'Какое оборудование вам нужно?';
+          } else input.placeholder = 'Что важно учесть при расчёте?';
+        };
+        subject.addEventListener('change', syncOther);
+        form.addEventListener('reset', () => queueMicrotask(syncOther));
+        syncOther();
+      }
       extra.addEventListener('invalid', () => { extra.open = true; }, true);
       form.addEventListener('reset', () => { extra.open = false; });
     }

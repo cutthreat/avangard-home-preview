@@ -90,6 +90,13 @@
 .sv81-region-process,.sv81-regional-note {margin-block:clamp(32px,5vw,66px)}
 .sv81-region-process ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 26px;padding:0;list-style:none}
 .sv81-region-process li {border-top:1px solid var(--line);padding-top:14px}
+@supports (grid-template-rows:subgrid) {
+  @media (min-width:701px) {
+    .sv81-region-process ol {row-gap:0}
+    .sv81-region-process li {display:grid;grid-row:span 4;grid-template-rows:subgrid;align-items:start}
+  }
+}
+
 .sv81-region-process li h3 {margin:8px 0 0}
 .sv81-region-process li p,.sv81-regional-note p {margin:7px 0;max-width:66ch}
 .sv81-region-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;list-style:none;padding:0;margin:0;max-width:65rem}
@@ -824,7 +831,7 @@ body.v81 #main .sv81-fee-basis { margin: 0; max-width: none; width:100%; text-wr
 .ty81-inputs { display: grid; align-content: start; gap: .85rem; }
 .ty81-result { background: var(--av-surface, #f6f6f4); border-radius: var(--av-radius-lg, 16px); }
 .v81 .ty81 h2 { font-size: clamp(1.125rem, 2vw, 1.55rem); line-height: 1.2; margin: 0; }
-.ty81-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .8rem; }
+.ty81-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
 .ty81-inputs label { display: grid; gap: .28rem; font-weight: var(--av-weight-label, 600); }
 .ty81-inputs :is(input, select) {
   box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px;
@@ -1014,3 +1021,14 @@ body.v81 #main .sv81-vehicle-case section h2 {font-size:1.4rem;margin:0 0 10px}
 @media (max-width:760px) {
  body.v81 #main .sv81-deal-directory .sv81-deal-all {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 }
+
+/* Keep all advance options equal and together on the tyre calculator. */
+body.v81 .ty81 .av-choices[data-field="advance"] .av-choice-items {
+  display:grid; grid-template-columns:repeat(5,minmax(44px,1fr)); gap:5px;
+}
+body.v81 .ty81 .av-choices[data-field="advance"] .av-choice-items button[role="radio"] {padding-inline:4px;}
+@media (max-width:299px) {
+  body.v81 .ty81 .av-choices[data-field="advance"] .av-choice-items {grid-template-columns:repeat(3,minmax(44px,1fr));}
+}
+
+.v81 .ty81-result .ty81-note {margin:.7rem 0 0;color:var(--muted);font-size:.9375rem;line-height:1.4}

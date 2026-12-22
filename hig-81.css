@@ -771,6 +771,13 @@ body.v81 #main .lp81 .lp81-choice.lp81-choice--icon:has(a):is(:hover,:focus-with
     transform-origin:left center;animation:av-section-line 150ms ease-out both
   }
 }
+
+/* Business page navigation follows the active top-level section. */
+@media (forced-colors:none) {
+  body.v81:has(.site-nav a.av-section[href="/avangard-home-preview/home/lessees/"][aria-current="location"]) #main .lp81 .lp81-jump a[aria-current="location"] {border-bottom-color:var(--brand-red)}
+  body.v81:has(.site-nav a.av-section[href="/avangard-home-preview/home/lessees/"][aria-current="location"]) #main .lp81 .lp81-jump > ul a[aria-current="location"]::after {background-color:var(--brand-red)}
+  body.v81:has(.site-nav a.av-section[href="/avangard-home-preview/home/lessees/"][aria-current="location"]) #main .lp81 .lp81-jump:has(a[aria-current="location"]) .lp81-jump-current {border-bottom-color:var(--brand-red)}
+}
 @keyframes av-section-line {
   from {transform:scaleX(.35)}
   to {transform:scaleX(1)}

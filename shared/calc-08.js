@@ -338,7 +338,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     const base = cents(price - deposit - buyout);
     const housing = residential || (program === 'general' &&
       subjectSelect?.value === 'housing');
-    const vatRate = client === 'legal' && !housing ? 0.2 : 0;
+    const vatRate = client === 'legal' ? 0.2 : 0;
     const rateKey = client === 'physical' ? client : currency;
     const [shortRate, longRate] = leasebackRates[rateKey];
     const annualRate = leaseback
@@ -499,8 +499,6 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     if (vatHelp) {
       if (result.includesVat) {
         vatHelp.textContent = 'НДС на вознаграждение уже включён в платежи. Организация с правом на вычет может уменьшить НДС к уплате при наличии подтверждающих документов. ИП в Беларуси относит входной НДС на стоимость покупки. НДС в цене имущества смотрите в документах продавца.';
-      } else if (result.housing) {
-        vatHelp.textContent = 'Для жилого фонда в этой программе НДС на вознаграждение не начисляется. Стоимость жилья берётся из предложения продавца.';
       } else {
         vatHelp.textContent = 'Расчёт учитывает льготу по НДС на вознаграждение при лизинге с выкупом для граждан Беларуси и лиц с видом на жительство в Беларуси. Цена имущества может включать НДС продавца.';
       }
@@ -567,16 +565,36 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       summary.textContent = state.term + ' мес. · Аванс ' + money(result.deposit) + ' · Выкуп ' + money(result.buyout,2)
         + ' · Всего ' + money(plan.total[0], 2);
     }
-    const amountCells = amounts => amounts.map(amount =>
-      `<td>${decimal.format(amount)} <span class="lc-table-unit">${state.currency}</span></td>`
+    // The asset price may contain seller VAT; its amount is not an input.
+    const table = scheduleScroll.querySelector('table');
+    table.classList.add('lc81-tax-clarified');
+    table.querySelectorAll('colgroup').forEach(group => group.remove());
+    table.insertAdjacentHTML('afterbegin', "<colgroup><col class=\"lc81-col-payment\"><col class=\"lc81-col-date\"></colgroup><colgroup><col class=\"lc81-col-money\"><col class=\"lc81-col-money\"><col class=\"lc81-col-money\"><col class=\"lc81-col-money\"></colgroup>");
+    table.querySelector('thead').innerHTML = "<tr><th scope=\"col\">Платёж</th><th scope=\"col\">Дата</th><th scope=\"col\">Сумма платежа</th><th scope=\"col\">Возмещение стоимости</th><th scope=\"col\">Вознаграждение</th><th scope=\"col\">НДС в вознаграждении</th></tr>";
+    let taxNote = dialog.querySelector('.lc81-schedule-tax-note');
+    if (!taxNote) {
+      taxNote = document.createElement('p');
+      taxNote.className = 'lc81-schedule-tax-note';
+      (dialog.querySelector('.lc81-schedule-head') || dialog).append(taxNote);
+    }
+    taxNote.textContent = state.client === 'physical' ? "НДС в цене уточните у продавца. Льгота по НДС на вознаграждение действует при выполнении её условий." : "НДС в цене имущества отдельно не рассчитан. Уточните его у продавца.";
+    const components = row => {
+      if (row.type === 'extra' && row.name === 'Задаток (аванс)') {
+        return [row.items[0], null, null, null];
+      }
+      return [row.items[0], row.items[2], cents(row.items[4] + row.items[5]), row.items[5]];
+    };
+    const amountCells = row => components(row).map(amount =>
+      '<td>' + (amount === null ? '—' : decimal.format(amount) +
+        ' <span class="lc-table-unit">' + state.currency + '</span>') + '</td>'
     ).join('');
     scheduleScroll.querySelector('tbody').innerHTML = plan.rows.map(row =>
-      `<tr class="${row.type || ''}"><th scope="row">${row.name}</th><td>${paymentDate(row.offset)}</td>${amountCells(row.items)}</tr>`
+      '<tr class="' + (row.type || '') + '"><th scope="row">' + row.name +
+      '</th><td>' + paymentDate(row.offset) + '</td>' + amountCells(row) + '</tr>'
     ).join('');
-    scheduleScroll.querySelector('tfoot').innerHTML = `<tr><th scope="row" colspan="2">Итого</th>${amountCells(plan.total)}</tr>`;
+    scheduleScroll.querySelector('tfoot').innerHTML = '<tr><th scope="row" colspan="2">Итого</th>' +
+      amountCells({items: plan.total, type: 'total'}) + '</tr>';
     scheduleScroll.scrollTop = 0;
-    const breakdown = ['В том числе НДС', 'Стоимость имущества без НДС', 'НДС со стоимости имущества',
-      'Вознаграждение без НДС', 'НДС с вознаграждения'];
     const list = paymentList.querySelector('ul');
     if (compactSchedule) list.setAttribute('aria-label', 'Платежи в ' + state.currency);
     list.innerHTML = [...plan.rows, {name: 'Итого', items: plan.total, type: 'total'}].map(row => {
@@ -585,8 +603,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         ? `<span class="lc81-row-name">${row.name}</span><span class="lc81-row-date">${date}</span>`
           + `<strong class="lc81-row-amount">${decimal.format(row.items[0])}</strong>`
         : '<span>' + row.name + (date ? '<time>' + date + '</time>' : '') + '</span><strong>' + money(row.items[0], 2) + '</strong>';
-      const details = row.items.slice(1).map((amount, index) => '<div><dt>' + breakdown[index] + '</dt><dd>' +
-        money(amount, 2) + '</dd></div>').join('');
+      const labels = ['Возмещение стоимости', 'Вознаграждение', 'НДС в вознаграждении'];
+      const values = components(row).slice(1);
+      const details = values.every(value => value === null)
+        ? '<div><dt>Авансовый платёж</dt><dd>' + money(row.items[0], 2) + '</dd></div>'
+        : values.map((amount, index) => '<div><dt>' + labels[index] + '</dt><dd>' +
+          money(amount, 2) + '</dd></div>').join('');
       return `<li data-payment-kind="${row.type || 'monthly'}"><details><summary>${heading}</summary><dl>${details}</dl></details></li>`;
     }).join('');
     paymentList.scrollTop = 0;
@@ -893,6 +915,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     if (priceConfirm) {
       const price = inputs.price.number;
       const keepPrice = priceConfirm.querySelector('[data-price-keep]');
+      keepPrice.textContent = 'Отмена';
+      priceConfirm.querySelector('[data-price-confirm]').textContent = 'Разблокировать';
       const hideConfirmation = () => {
         showPriceConfirmation(false);
         unlockSource.focus();
@@ -902,7 +926,12 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
         priceConfirm.querySelector('p').textContent = paymentLocked
           ? 'Снять фиксацию стоимости и ежемесячного платежа?' : 'Разблокировать стоимость?';
         if (source === targetOpen) targetOpen.after(priceConfirm);
-        else if (source === priceUnlock) confirmHome.insertBefore(priceConfirm, confirmNext);
+        else if (source === priceUnlock && matchMedia('(max-width: 760px)').matches) {
+          const priceField = inputs.price.number.closest('[data-calc-field]');
+          const advanceField = inputs.advance?.number?.closest('[data-calc-field]');
+          if (advanceField && advanceField.parentElement === priceField?.parentElement) advanceField.after(priceConfirm);
+          else confirmHome.insertBefore(priceConfirm, confirmNext);
+        } else if (source === priceUnlock) confirmHome.insertBefore(priceConfirm, confirmNext);
         else if (resultMode?.contains(source)) resultMode.after(priceConfirm);
         else inputs.term.number.closest('[data-calc-field]').after(priceConfirm);
         showPriceConfirmation(true);
