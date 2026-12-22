@@ -344,3 +344,8 @@ body.v81 .calc81 #lc-schedule-summary {text-wrap:balance}
   body.v81 .calc81 .lc81-schedule-head {padding-block:6px}
   body.v81 .calc81 .lc81-schedule-tools {margin-top:6px;gap:6px}
 }
+
+/* HIG: the applicant choice uses a white surface and one audience-specific line. */
+body.v81 .av-request .av-choices[data-field="audience"] .av-choice-items button[role="radio"][aria-checked="true"] {background:#fff;color:#171817;border-color:#b6b6b2;font-weight:700}
+body.v81 .av-request .av-choices[data-field="audience"] .av-choice-items button[role="radio"][aria-checked="true"][value="Физическое лицо"] {box-shadow:inset 0 -3px 0 var(--private-accent)}
+body.v81 .av-request .av-choices[data-field="audience"] .av-choice-items button[role="radio"][aria-checked="true"][value="Юридическое лицо или ИП"] {box-shadow:inset 0 -3px 0 var(--business-accent)}
