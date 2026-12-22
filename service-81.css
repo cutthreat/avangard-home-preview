@@ -169,6 +169,12 @@
   .sv81-lot { grid-template: "summary" "gallery" "facts" / minmax(0, 1fr); gap: 18px; }
 }
 .sv81-property-link { font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
+/* Listing titles remain recognisable as links in the full site cascade. */
+body.v81 #main .sv81-property-cards a.sv81-property-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
 .sv81-property-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--v81-media-radius, 14px); }
 .sv81-property-link:focus-visible::after { outline: 2px solid currentColor; outline-offset: 4px; }
 .sv81-property-cards li:hover .sv81-property-link { color: var(--brand-red, #a73727); }
