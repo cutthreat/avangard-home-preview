@@ -533,7 +533,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
   display: grid;
   grid-template-columns: minmax(56px, 23%) minmax(0, 1fr);
   gap: clamp(10px, 1.7vw, 24px);
-  align-items: center;
+  align-items: end;
   min-height: 100px;
   padding: 16px clamp(12px, 1.6vw, 24px);
   color: var(--ink);
@@ -541,6 +541,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
   line-height: 1.34;
   text-decoration: none;
 }
+.v81 .v81-plan > span:nth-child(2) { transform: translateY(.15em); }
 .v81 .v81-plan strong { display: block; font-size: 1.0625rem; }
 .v81 .v81-plan strong + span { display: block; margin-top: 4px; font-size: .875rem; color: var(--muted); }
 .v81 .v81-plan > span:nth-child(3) { font-size: 1.25rem; }
