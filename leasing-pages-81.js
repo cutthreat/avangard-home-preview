@@ -387,8 +387,12 @@
   const selection = picker && setupSubject(picker);
   form.avChatSubject = () => {
     const chosen = selection?.();
-    return chosen?.['Тип'] && chosen?.['Имущество']
-      ? {key: chosen['Тип'], title: chosen['Имущество']} : null;
+    if (chosen?.['Тип'] && chosen?.['Имущество'])
+      return {key: chosen['Тип'], title: chosen['Имущество']};
+    const option = subject?.selectedOptions?.[0];
+    const value = subject?.value?.trim();
+    const title = option?.textContent.trim();
+    return value && title ? {key: value, title} : null;
   };
   function setupSubject(node) {
     const entries = JSON.parse(node.dataset.catalogue);
