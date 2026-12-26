@@ -189,7 +189,7 @@
     const fileName = upload.querySelector('[data-lp81-file-name]');
     attachment.disabled = !canUpload && !proposalWorkspace && !comparison;
     if (!canUpload && (proposalWorkspace || comparison)) {
-      upload.querySelector('#lp81-proposal-help').append(' Добавьте выбранный файл к письму вручную.');
+      upload.querySelector('#lp81-proposal-help').append(' Выбранный файл не отправляется автоматически: к письму приложите его вручную, а в чате уточните способ передачи.');
     }
     if (!canUpload && !proposalWorkspace && !comparison) {
       (upload.closest('[data-optional-attachment]') || upload).hidden = true;

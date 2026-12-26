@@ -942,3 +942,9 @@ body.v81 #main .v81-asset-grid--details .v81-asset-link:is(:hover,:focus-visible
 
 /* Safe-frame compositions keep tall machines whole at a consistent optical scale. */
 body.v81 #main .ld81-hero .v81-media img:is([src*="front-industrial-drilling-v103b"],[src*="front-industrial-hydraulic-press-v103b"]) {object-fit:cover;transform:scale(1.25);}
+
+/* A completed preview has one primary next action; editing other fields restores the submit. */
+body.v81 form.preview-draft:has(.written-preview:not([hidden])) [type="submit"] {display:none !important;}
+
+/* The active business section uses its brand-red contextual indicator. */
+body.v81:has(.v81-desktop-nav > .menu-bar > li > a:is([aria-current="location"],[aria-current="page"])[href$="/home/lessees/"]) .ask81 #ask81-subject {border-left-color:var(--brand-red);}

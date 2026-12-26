@@ -403,9 +403,9 @@ function prepareWrittenPreview(form, button, channel, compose) {
   const draft = document.createElement('div');
   draft.className = 'written-preview';
   draft.hidden = true;
-  draft.innerHTML = '<div><button type="button" class="button-primary" data-open-line hidden>Обсудить сделку</button>' +
-    '<a class="button-secondary" href="mailto:info@avangard.by">Открыть почту</a>' +
-    '<button class="text-link" type="button" data-copy-comment>Скопировать комментарий</button></div><p role="status"></p>';
+  draft.innerHTML = '<p role="status"></p><div><button type="button" class="button-primary" data-open-line hidden>Обсудить сделку</button>' +
+    '<button class="text-link" type="button" data-copy-comment>Скопировать комментарий</button>' +
+    '<a class="button-secondary" href="mailto:info@avangard.by">Открыть почту</a></div>';
   form.append(context,draft);
   if (form.dataset.mailSubject) draft.querySelector('a[href^="mailto:"]').href =
     'mailto:info@avangard.by?subject=' + encodeURIComponent(form.dataset.mailSubject);
@@ -448,7 +448,7 @@ function prepareWrittenPreview(form, button, channel, compose) {
   }
   function hint(){
     if (isRequest && toCopy()) return window.av81LiveLine
-      ? 'При открытии чата запрос скопируется. Вставьте его в сообщение и проверьте перед отправкой. Для письма нажмите «Скопировать запрос».' +
+      ? 'При открытии чата запрос скопируется. Вставьте его в сообщение и проверьте перед отправкой. Для письма сначала нажмите «Скопировать запрос».' +
         (localAttachment?.files.length ? ' Файл приложите вручную.' : '')
       : 'Скопируйте запрос и вставьте его в чат или письмо.' +
         (localAttachment?.files.length ? ' Файл приложите вручную.' : '');
@@ -460,7 +460,7 @@ function prepareWrittenPreview(form, button, channel, compose) {
       (localAttachment?.files.length ? ' Приложите выбранный файл вручную.' : '');
   }
   function contextualHint() {
-    return hint() + (form.dataset.chatSubject && !chat.hidden ? ' В чате укажите: ' + form.dataset.chatSubject + '.' : '');
+    return 'Чтобы специалист получил запрос, отправьте сообщение. ' + hint() + (form.dataset.chatSubject && !chat.hidden ? ' В чате укажите: ' + form.dataset.chatSubject + '.' : '');
   }
   for (const type of ['input','change','reset']) form.addEventListener(type,invalidate);
   form.addEventListener('submit', event => {
