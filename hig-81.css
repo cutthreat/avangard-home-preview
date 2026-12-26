@@ -961,3 +961,21 @@ body.v81 #main .b105 .b105-comparison ol {padding-left:1.3em;max-width:75ch;}
 body.v81 #main .b105 .b105-comparison li + li {margin-top:8px;}
 @media (min-width:761px) {body.v81 #main .b105 .lp81-process ol {grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media (max-width:760px) {body.v81 #main .b105 .b105-program-grid {grid-template-columns:minmax(0,1fr);}}
+
+/* Related office categories use equal columns and preserve their descriptions. */
+body.v81 #main .lo81-office-related {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lp81-gap);list-style:none;padding:0;margin:0;}
+body.v81 #main .lo81-office-related li {border-top:var(--av-rule);padding-top:14px;min-width:0;}
+body.v81 #main .lo81-office-related p {margin-top:7px;color:var(--muted);}
+body.v81 #main .office-type-link {display:inline-flex;align-items:center;gap:10px;min-height:44px;}
+body.v81 #main .office-type-link svg {width:24px;height:24px;flex:none;}
+body.v81 #main :is(.lo81-office-related,.ld81-variants) li:has(> .office-type-link) > p {margin-inline-start:34px;}
+@media (max-width:760px) {body.v81 #main .lo81-office-related {grid-template-columns:minmax(0,1fr);}}
+
+/* Three-stage office flows fill their actual grid; follow-up actions start on their own axis. */
+@media (min-width:761px) {body.v81 #main .office106 .lp81-process ol {grid-template-columns:repeat(3,minmax(0,1fr));}}
+body.v81 #main .office-followups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin-top:24px;}
+body.v81 #main .office-followups > div {display:flex;flex-direction:column;align-items:flex-start;}
+body.v81 #main .office-followups p {margin:0 0 6px;}
+body.v81 #main .office-followups > div > a {margin-top:auto;}
+body.v81 #main .office-followups a.text-link {text-decoration:underline;text-underline-offset:3px;}
+@media (max-width:760px) {body.v81 #main .office-followups {grid-template-columns:minmax(0,1fr);}}
