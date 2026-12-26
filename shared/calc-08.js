@@ -406,6 +406,85 @@ function calculateConfirmedLeaseback(parameters, firstPaymentMode, assetValue) {
     deposit: moneyValue(deposit), includesVat: true, housing: false};
 }
 
+// Housing schedule uses the same cent-by-cent settlement as the published
+// housing calculator. Unsupported inputs retain the existing fallback.
+function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
+  const {price, advance, term, client} = parameters;
+  const residual = parameters.residual ?? 1;
+  if (!Number.isSafeInteger(price) || price < 10000 || price > 1000000 ||
+      !Number.isInteger(term) || term < 12 || term > 120 ||
+      !['physical', 'legal'].includes(client) ||
+      !Number.isFinite(advance) || advance < 0 || advance > 99 ||
+      !Number.isFinite(residual) || residual < 0 || residual > 99 ||
+      advance + residual > 100 || !Number.isFinite(annualRate) || annualRate < 0 || annualRate > 1000 ||
+      (firstPaymentMode && !['annuity', 'diff'].includes(firstPaymentMode))) return null;
+
+  const roundRatio = (n, d) => (2n * n + d) / (2n * d);
+  const fraction = value => {
+    const [mantissa, exponent = '0'] = String(value).toLowerCase().split('e');
+    const parts = mantissa.split('.');
+    const scale = (parts[1] || '').length - Number(exponent);
+    const digits = BigInt(parts.join(''));
+    return scale >= 0 ? [digits, 10n ** BigInt(scale)] : [digits * 10n ** BigInt(-scale), 1n];
+  };
+  const moneyValue = value => Number(value) / 100;
+  const priceCents = BigInt(price) * 100n;
+  const advanceRatio = fraction(advance);
+  const residualRatio = fraction(residual);
+  const deposit = roundRatio(priceCents * advanceRatio[0], 100n * advanceRatio[1]);
+  const buyout = roundRatio(priceCents * residualRatio[0], 100n * residualRatio[1]);
+  const financed = priceCents - deposit - buyout;
+  const vatPercent = client === 'legal' ? 20n : 0n;
+  const [rateNum, rateDen] = fraction(annualRate);
+  const vatDen = 100n, vatNum = vatDen + vatPercent;
+  let numerator = rateNum * vatNum, denominator = rateDen * 120000n;
+  let x = numerator, y = denominator;
+  while (y) [x, y] = [y, x % y];
+  if (x) { numerator /= x; denominator /= x; }
+  const n = BigInt(term);
+  const q = (denominator + numerator) ** n, p = denominator ** n;
+  const annuity = numerator ? roundRatio(financed * numerator * q, denominator * (q - p))
+                           : roundRatio(financed, n);
+  const interest = balance => roundRatio(balance * numerator, denominator);
+  if (firstPaymentMode) {
+    const reward = interest(financed);
+    let principal = firstPaymentMode === 'annuity'
+      ? (annuity > reward ? annuity - reward : 0n)
+      : roundRatio(financed, n);
+    if (principal > financed) principal = financed;
+    return moneyValue(principal + reward);
+  }
+
+  const plans = {};
+  for (const mode of ['annuity', 'diff']) {
+    let balance = financed;
+    const sum = [0n, 0n, 0n, 0n, 0n, 0n];
+    const rows = [];
+    const add = (name, offset, amounts, extra = false) => {
+      amounts.forEach((amount, i) => { sum[i] += amount; });
+      rows.push({name, offset, items: amounts.map(moneyValue), ...(extra ? {type: 'extra'} : {})});
+    };
+    add('Задаток (аванс)', 1, [deposit, 0n, 0n, 0n, 0n, 0n], true);
+    for (let month = 1; month <= term; month++) {
+      const i = BigInt(month);
+      const gross = interest(balance);
+      let principal = mode === 'annuity'
+        ? (annuity > gross ? annuity - gross : 0n)
+        : roundRatio(financed * i, n) - roundRatio(financed * (i - 1n), n);
+      if (month === term || principal > balance) principal = balance;
+      const net = roundRatio(gross * vatDen, vatNum);
+      const vat = gross - net;
+      add('Платёж № ' + month, month + 1, [principal + gross, vat, principal, 0n, net, vat]);
+      balance -= principal;
+    }
+    add('Выкуп', term + 2, [buyout, 0n, buyout, 0n, 0n, 0n], true);
+    const total = sum.map(moneyValue);
+    plans[mode] = {first: rows[1].items[0], last: rows[term].items[0], rows, total, vat: total[1]};
+  }
+  return {plans, buyout: moneyValue(buyout), base: moneyValue(financed),
+    deposit: moneyValue(deposit), includesVat: vatPercent > 0n, housing: true};
+}
+
   function calculate(parameters = state, firstPaymentMode) {
     const matched = leaseback ? calculateConfirmedLeaseback(parameters, firstPaymentMode, asset?.value) : null;
     if (matched !== null) return matched;
@@ -421,6 +500,10 @@ function calculateConfirmedLeaseback(parameters, firstPaymentMode, assetValue) {
     const annualRate = leaseback
       ? shortRate + (longRate - shortRate) * (Math.min(term, 60) - 12) / 48
       : rates[rateKey][term <= 12 ? 0 : 1];
+    if (housing && !leaseback && !firstDeal) {
+      const matchedHousing = calculateConfirmedHousing(parameters, annualRate, firstPaymentMode);
+      if (matchedHousing !== null) return matchedHousing;
+    }
     const rate = annualRate * (1 + vatRate) / 1200;
     const residual = leaseback ? buyout : 0;
     const factor = Math.pow(1 + rate, term);

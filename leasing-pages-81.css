@@ -283,7 +283,7 @@
 .lp81 .lp81-step-link {
   display: block; align-content: center; grid-column: 2;
   min-height: 44px; margin-top: auto; align-self: start; justify-self: start;
-  font-size: .875rem; font-weight: var(--av-weight-label); text-decoration: underline;
+  font-size: .9375rem; font-weight: var(--av-weight-label); text-decoration: underline;
   text-underline-offset: 3px;
 }
 @media (min-width: 761px) {
