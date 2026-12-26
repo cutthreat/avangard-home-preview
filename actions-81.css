@@ -663,6 +663,8 @@ body.v81 #main .sv81-vehicle-case > p.v81-lead {max-inline-size:100%;width:100%}
 .v81 [data-signal=commercial-property] {--mark:url(assets/al81/web/407.svg)}
 body.v81 #main .v81-catalog-resources .v81-actions a,
 body.v81 #main .hub69-business a {font-size:.9375rem}
+body.v81 #main .py81-lower .text-link {font-size:.9375rem}
+body.v81 #main .py81-lower [data-signal=calculate] {--tone:#d83621}
 /* Align comparable card titles and descriptions without limiting text height. */
 @supports (grid-template-rows:subgrid) {
   @media (min-width:761px) {
