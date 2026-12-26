@@ -47,6 +47,9 @@
     focusOn(balance ? fields.contractNumber : question);
   });
   const question = fields.message;
+  // Preserve the visible topic when a question is handed to the chat.
+  // Contract-balance requests use their dedicated, validated draft instead.
+  form.avRequestText = () => [subject.textContent.trim(), question.value.trim()].filter(Boolean).join('\n');
   const name = fields.namedItem('name');
   const phone = fields.phone;
   const consent = fields.consent;
