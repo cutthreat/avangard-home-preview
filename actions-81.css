@@ -321,6 +321,14 @@ body.v81 #main .lp81-criteria .lp81-resources, body.v81 #main .lp81 .lp81-resour
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:0
 }
 body.v81 #main .lp81 .lp81-resources li {min-width:0;max-width:100%}
+@media (min-width:800px) {
+  body.v81 #main .ld81-conditions > div:has(.ld81-facts > :nth-child(7)) .lp81-resources {
+    grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--lp81-gap);align-items:start
+  }
+}
+@media (min-width:800px) and (max-width:1023px) {
+  body.v81 #main .ld81-conditions .ld81-facts:has(> :nth-child(7)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 body.v81 #main .income81 .income81-breakdown dl > div {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 body.v81 #main .income81 .income81-breakdown dl dd {margin:0 0 0 auto}
 @media(max-width:760px) {
