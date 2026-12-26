@@ -532,13 +532,16 @@
         .filter(Boolean).join('\n');
     };
   }
-  // The customer-selected subject belongs in every manually shared request.
+  // Keep the visible choice and object context in the request the customer shares.
   form.avRequestText = () => {
-    const subject = form.avChatSubject()?.title;
+    const subject = form.avChatSubject()?.title || container.dataset.selectedSubject?.trim();
+    const client = form.elements.audience?.value?.trim();
+    const region = form.elements.region?.value?.trim();
     const entered = form.avOfferText ? form.avOfferText() : form.elements.comment?.value.trim() || '';
-    const subjectLine = subject ? 'Имущество: ' + subject : '';
-    return subjectLine && !entered.split('\n').includes(subjectLine)
-      ? [subjectLine, entered].filter(Boolean).join('\n') : entered;
+    const enteredLines = entered.split('\n');
+    const context = [subject && 'Имущество: ' + subject, client && 'Клиент: ' + client,
+      region && 'Регион: ' + region].filter(line => line && !enteredLines.includes(line));
+    return [...context, entered].filter(Boolean).join('\n');
   };
   const request = initApplication(container, () => {
     const client = form.elements.audience?.value ||

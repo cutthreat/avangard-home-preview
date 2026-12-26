@@ -94,6 +94,26 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
         encodeURIComponent(container.dataset.mailSubject || 'Заявка на лизинг') + '&body=' + encodeURIComponent(localDraft());
     };
   }
+  // Include the visible calculation in a customer-controlled draft, without posting it.
+  if (launch && !form.avRequestText) {
+    form.avRequestText = () => {
+      const selection = mode?.value || 'annuity';
+      const details = calculateSnapshot(selection);
+      if (!details) return '';
+      const keys = ['Имущество', 'Программа', 'Клиент', 'Валюта', 'Стоимость', 'Источник стоимости',
+        'Аванс', 'Срок', 'График', 'Сумма финансирования', 'Желаемый платёж',
+        'Первый платёж', 'Последний платёж', 'Всего с авансом и выкупом', 'Выкуп'];
+      const lines = keys.filter(key => details[key] !== undefined && details[key] !== null && details[key] !== '')
+        .map(key => key + ': ' + (key === 'График'
+          ? ({annuity: 'Равные', diff: 'Убывающие', both: 'Равные и убывающие'}[selection] || details[key])
+          : details[key]));
+      const offer = form.elements.offer;
+      if (offer && !offer.disabled && offer.value.trim()) lines.push('Предложение продавца: ' + offer.value.trim());
+      const comment = form.elements.comment?.value.trim();
+      if (comment) lines.push('Комментарий: ' + comment);
+      return lines.length ? ['Предварительный расчёт', ...lines].join('\n') : '';
+    };
+  }
   if (preview) {
     const heading = form.querySelector('h3');
     if (heading) heading.textContent = 'Обсудить расчёт';
@@ -294,7 +314,8 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
         const tyreReview = container.closest('.lp81-inquiry')?.querySelector(
           '[data-tires-request]:not([hidden]) [data-tires-review]:not([hidden])');
         const housingReview = container.closest('.lp81-inquiry')?.querySelector('.lp81-example-review:not([hidden])');
-        if (renderReview || tyreReview || housingReview) status.textContent += ' Параметры расчёта уточните при обращении.';
+        if (launch && form.avRequestText) status.textContent += ' Проверьте параметры расчёта перед отправкой.';
+        else if (renderReview || tyreReview || housingReview) status.textContent += ' Параметры расчёта уточните при обращении.';
         else if (container.hasAttribute('data-lp81-application')) {
           const selected = form.elements.subject?.value?.trim() ||
             form.querySelector('.subject81-control #subject-value')?.textContent?.trim();
@@ -393,15 +414,16 @@ function prepareWrittenPreview(form, button, channel, compose) {
   const status = draft.querySelector('p');
   const copy = draft.querySelector('[data-copy-comment]');
   const toCopy = () => form.avRequestText ? form.avRequestText() : form.avOfferText ? form.avOfferText() : text.value.trim();
-  if (form.avOfferText) copy.textContent = 'Скопировать запрос';
+  const isRequest = Boolean(form.avRequestText || form.avOfferText);
+  if (isRequest) copy.textContent = 'Скопировать запрос';
   const localAttachment = form.querySelector(':is([data-proposal-workspace],[data-comparison]) input[type="file"]');
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(toCopy());
-      status.textContent = (form.avOfferText ? 'Запрос скопирован. Вставьте его в письмо.' : 'Комментарий скопирован. Вставьте его в письмо.') +
+      status.textContent = (isRequest ? 'Запрос скопирован. Вставьте его в письмо.' : 'Комментарий скопирован. Вставьте его в письмо.') +
         (localAttachment?.files.length ? ' Приложите выбранный файл вручную.' : '');
     } catch {
-      if (form.avOfferText) {
+      if (isRequest) {
         const manual = document.createElement('textarea');
         manual.readOnly = true;
         manual.value = toCopy();
@@ -425,10 +447,10 @@ function prepareWrittenPreview(form, button, channel, compose) {
     context.value = '';
   }
   function hint(){
-    if (form.avOfferText && toCopy()) return window.av81LiveLine
-      ? 'При открытии чата запрос скопируется. Вставьте его в сообщение и проверьте перед отправкой.' +
+    if (isRequest && toCopy()) return window.av81LiveLine
+      ? 'При открытии чата запрос скопируется. Вставьте его в сообщение и проверьте перед отправкой. Для письма нажмите «Скопировать запрос».' +
         (localAttachment?.files.length ? ' Файл приложите вручную.' : '')
-      : 'Скопируйте запрос и вставьте его в письмо.' +
+      : 'Скопируйте запрос и вставьте его в чат или письмо.' +
         (localAttachment?.files.length ? ' Файл приложите вручную.' : '');
     if (window.av81LiveLine) return (text.value.trim()
       ? 'При открытии чата комментарий скопируется. Вставьте и отправьте его самостоятельно.'
