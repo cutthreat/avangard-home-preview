@@ -141,19 +141,22 @@
       ? trigger.closest('.lp81-inquiry')?.querySelector('form.av-request') : null;
     const form = request || enclosingForm || panelForm;
     const structured = form?.avChatDraft;
-    const entered = structured ? structured() : form?.avOfferText?.() || request?.avOfferText?.() || '';
+    const entered = structured ? structured() : form?.avRequestText?.() || form?.avOfferText?.() || request?.avOfferText?.() || '';
     if (structured && !entered) {
       e.preventDefault();
       return;
     }
-    const subject = panelForm?.avChatSubject?.();
-    const proposal = [subject?.title ? 'Имущество: ' + subject.title : '', entered].filter(Boolean).join('\n');
+    const subject = form?.avChatSubject?.();
+    const subjectLine = subject?.title ? 'Имущество: ' + subject.title : '';
+    const proposal = subjectLine && !entered.split('\n').includes(subjectLine)
+      ? [subjectLine, entered].filter(Boolean).join('\n') : entered;
     if (!live && !line && window.av81PreviewChat) {
       e.preventDefault();
       const field = form?.elements.comment || form?.elements.message || form?.querySelector('textarea');
       const topic = form?.dataset.chatTopic || form?.elements.topic?.value || form?.elements.application_context?.value;
       const baseTopic = structured ? topic : request ? 'electronics' : topic;
-      const chatTopic = subject?.key ? JSON.stringify([baseTopic || '', subject.key]) : baseTopic;
+      const stableTopic = form?.dataset.chatTopic || form?.elements.topic?.value || '';
+      const chatTopic = subject?.key ? JSON.stringify([stableTopic, subject.key]) : baseTopic;
       // A simple comment can be edited in either place. A composed request
       // must not be written back into the comment field as a whole.
       const source = !subject && field && proposal === field.value ? field : undefined;
@@ -168,10 +171,9 @@
     const popup = trigger.closest('dialog[open]');
     let changed = false;
     const invalidate = () => { changed = true; };
-    const watchedForm = form && (structured || panelForm);
-    if (watchedForm) {
-      for (const type of ['input','change','reset','submit']) form.addEventListener(type, invalidate);
-    }
+    const watchedForms = [...new Set([form, form?.avContextForm].filter(Boolean))];
+    for (const watched of watchedForms)
+      for (const type of ['input','change','reset','submit']) watched.addEventListener(type, invalidate);
     const stale = () => changed || (popup && !popup.open) || !trigger.isConnected ||
       (structured && structured !== form.avChatDraft);
     trigger.setAttribute('aria-busy','true');
@@ -201,12 +203,12 @@
         const clearManual = () => {
           if (note.contains(manual)) note.remove();
           trigger.removeAttribute('data-manual-copy');
-          form.removeEventListener('input',clearManual);
-          form.removeEventListener('submit',clearManual);
+          for (const watched of watchedForms)
+            for (const type of ['input','change','reset','submit']) watched.removeEventListener(type,clearManual);
           popup?.removeEventListener('close',clearManual);
         };
-        form.addEventListener('input',clearManual);
-        form.addEventListener('submit',clearManual);
+        for (const watched of watchedForms)
+          for (const type of ['input','change','reset','submit']) watched.addEventListener(type,clearManual);
         popup?.addEventListener('close',clearManual);
         manual.focus(); manual.select();
         return;
@@ -252,7 +254,7 @@
         '<a href="tel:+375173710000">+375 17 371-00-00</a>';
       fallback.querySelector('h2').textContent = closed ? 'Сейчас чат закрыт' : 'Не удалось открыть чат';
       fallback.querySelector('p').textContent = (closed ? 'Сейчас у операторов нерабочее время.' : 'Попробуйте позже или выберите другой способ связи.') +
-        (structured || draft?.value.trim() ? ' Ваш текст остался в форме. Сообщение не отправлено.' : '');
+        (proposal || draft?.value.trim() ? ' Данные сохранены в форме. Сообщение не отправлено.' : '');
       if (english) {
         fallback.querySelector('button').setAttribute('aria-label','Close');
         fallback.querySelector('h2').textContent = closed ? 'Chat is closed' : 'Chat unavailable';
@@ -269,9 +271,8 @@
       fallback.showModal();
       return;
     } finally {
-      if (watchedForm) {
-        for (const type of ['input','change','reset','submit']) form.removeEventListener(type, invalidate);
-      }
+      for (const watched of watchedForms)
+        for (const type of ['input','change','reset','submit']) watched.removeEventListener(type, invalidate);
       if (note.textContent === opening) note.remove();
       pending = false;
       trigger.removeAttribute('aria-busy');

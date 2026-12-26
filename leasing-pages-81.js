@@ -526,6 +526,14 @@
         .filter(Boolean).join('\n');
     };
   }
+  // The customer-selected subject belongs in every manually shared request.
+  form.avRequestText = () => {
+    const subject = form.avChatSubject()?.title;
+    const entered = form.avOfferText ? form.avOfferText() : form.elements.comment?.value.trim() || '';
+    const subjectLine = subject ? 'Имущество: ' + subject : '';
+    return subjectLine && !entered.split('\n').includes(subjectLine)
+      ? [subjectLine, entered].filter(Boolean).join('\n') : entered;
+  };
   const request = initApplication(container, () => {
     const client = form.elements.audience?.value ||
       (audience === 'both' ? '' : audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП');
@@ -680,6 +688,8 @@
       comment.addEventListener('input', () => mirror(comment, note));
       form.addEventListener('reset', () => queueMicrotask(() => mirror(comment, note)));
       quick.avOfferText = () => form.avOfferText ? form.avOfferText() : note.value.trim();
+      quick.avChatSubject = () => form.avChatSubject();
+      quick.avContextForm = form;
       const added = quick.querySelector('.lp81-added-offer');
       const chatHint = quick.querySelector('.lp81-quick-chat-hint');
       const updateSummary = () => {

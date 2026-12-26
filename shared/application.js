@@ -51,7 +51,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     const copyStatus = localNext.querySelector('[role=status]');
     const localDraft = () => {
       if (localNext.hidden || pending) return '';
-      const entered = form.avOfferText ? form.avOfferText() :
+      const entered = form.avRequestText ? form.avRequestText() : form.avOfferText ? form.avOfferText() :
         [form.elements.offer?.value.trim(), form.elements.comment?.value.trim()].filter(Boolean).join('\n');
       return [phone.value.trim() && 'Телефон: ' + phone.value.trim(), entered].filter(Boolean).join('\n');
     };
@@ -298,7 +298,8 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
         else if (container.hasAttribute('data-lp81-application')) {
           const selected = form.elements.subject?.value?.trim() ||
             form.querySelector('.subject81-control #subject-value')?.textContent?.trim();
-          if (selected && selected !== 'Не выбрано') status.textContent += ' Выбранный вид имущества уточните при обращении.';
+          if (selected && selected !== 'Не выбрано' && form.avChatSubject?.()?.title !== selected)
+            status.textContent += ' Выбранный вид имущества уточните при обращении.';
         }
         if (container.dataset.chatSubject) status.textContent += ' В чате укажите: ' + container.dataset.chatSubject + '.';
       } else status.textContent = 'Заявка подготовлена. Для передачи специалисту откройте чат или напишите на info@avangard.by.';
@@ -391,7 +392,7 @@ function prepareWrittenPreview(form, button, channel, compose) {
   if (window.av81LiveLine || window.av81PreviewChat) { chat.hidden=false; chat.setAttribute('aria-haspopup','dialog'); }
   const status = draft.querySelector('p');
   const copy = draft.querySelector('[data-copy-comment]');
-  const toCopy = () => form.avOfferText ? form.avOfferText() : text.value.trim();
+  const toCopy = () => form.avRequestText ? form.avRequestText() : form.avOfferText ? form.avOfferText() : text.value.trim();
   if (form.avOfferText) copy.textContent = 'Скопировать запрос';
   const localAttachment = form.querySelector(':is([data-proposal-workspace],[data-comparison]) input[type="file"]');
   copy.onclick = async () => {

@@ -1229,7 +1229,11 @@ function calculateConfirmedLeaseback(parameters, firstPaymentMode, assetValue) {
 
 (() => {
   const inlineCalculator = document.querySelector('.embedded-calc');
-  const inlineApplication = inlineCalculator && initLeasingCalculator(inlineCalculator);
+  const inlineParams = new URLSearchParams(location.search);
+  const clientParameter = inlineParams.has('av-calc') ? '' : inlineParams.get('client');
+  const inlineClient = inlineCalculator?.dataset.program === 'general' && ['physical','legal'].includes(clientParameter)
+    ? clientParameter : undefined;
+  const inlineApplication = inlineCalculator && initLeasingCalculator(inlineCalculator, undefined, inlineClient);
   const programmeRequest = document.querySelector('[data-programme-request]');
   if (programmeRequest && inlineApplication) {
     programmeRequest.addEventListener('click', event => {

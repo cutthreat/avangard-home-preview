@@ -584,7 +584,7 @@ body.v81 #main .v81-insurance-contacts dd a[href^="tel:"] {
   touch-action: pan-y pinch-zoom;
 }
 .v81 .v81-carousel-cards .v81-tile[hidden] { display: none; }
-.v81 .v81-carousel-cards .v81-tile a > span { min-block-size: calc(2.7em + 2 * var(--v81-card-padding)); }
+.v81 .v81-carousel-cards .v81-tile a > span { min-block-size: calc(2.7em + 2 * var(--v81-card-padding)); align-items: flex-start; }
 
 .v81 .v81-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 5px .8em; padding: 20px 0 15px; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
 .v81 .v81-crumbs a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--av-field-border); text-underline-offset: 4px; }
