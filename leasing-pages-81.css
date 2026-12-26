@@ -573,7 +573,8 @@
 }
 .v81 .lp81-form > label { margin: 0; font-size: .875rem; }
 .v81 .lp81-form .lp81-offer-help > label { display: grid; gap: 5px; margin: 4px 0; font-size: .875rem; }
-.v81 .lp81-form > label:not(.av-consent):has(:is([name=offer], [name=objectDescription])) { grid-template-columns: minmax(0, 1fr) auto; }
+.v81 .lp81-form > label:not(.av-consent):has(:is([name=offer], [name=objectDescription])),
+.v81 .lp81-form .lp81-offer-help > label:has([name=objectDescription]) { grid-template-columns: minmax(0, 1fr) auto; }
 .v81 .lp81-form .lp81-optional-fields > label {
   grid-template-columns: minmax(0, 1fr) auto;
   margin-block: .55rem;

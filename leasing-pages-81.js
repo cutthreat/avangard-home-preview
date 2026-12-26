@@ -199,7 +199,9 @@
         fallback.className = 'preview-alternatives';
         for (const el of intro.parentNode.querySelectorAll(':scope > details, :scope > a[href^="tel:"]')) fallback.append(el);
         if (fallback.childElementCount) intro.closest('.lp81-inquiry').append(fallback);
-        if (form.elements.objectDescription) form.elements.objectDescription.placeholder = 'Модель или задача';
+        if (form.elements.objectDescription && !form.elements.objectDescription.placeholder) {
+          form.elements.objectDescription.placeholder = 'Модель или задача';
+        }
       }
       if (intro && !page.hasAttribute('data-electronics-request')) intro.textContent = offline ? 'Добавьте ссылку на предложение продавца или опишите, что хотите приобрести.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
       for (const trigger of page.querySelectorAll('a[href="#lease-offer"]')) {
