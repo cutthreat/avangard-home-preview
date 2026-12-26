@@ -385,6 +385,11 @@
   }
   const picker = form.querySelector('.subject81');
   const selection = picker && setupSubject(picker);
+  form.avChatSubject = () => {
+    const chosen = selection?.();
+    return chosen?.['Тип'] && chosen?.['Имущество']
+      ? {key: chosen['Тип'], title: chosen['Имущество']} : null;
+  };
   function setupSubject(node) {
     const entries = JSON.parse(node.dataset.catalogue);
     const control = node.querySelector('.subject81-control');

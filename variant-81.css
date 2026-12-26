@@ -1086,7 +1086,7 @@ body.v81 .v81-footer .foot-phones a:is([href^="tel:"],[href^="mailto:"]) {gap:10
 .v81 .search-content #search-results li :is(h3,p) { margin: 0; }
 .v81 .search-content #search-results li h3 { margin-block: 4px; line-height: 1.35; }
 .v81 .search-content #search-results li h3 a {
-  display: inline; min-height: 0; color: var(--ink); text-decoration: none;
+  display: inline; min-height: 0; color: var(--ink); text-decoration: underline; text-underline-offset: .2em;
 }
 .v81 .search-content #search-results h3 a::after { content: ""; position: absolute; inset: 0; }
 .v81 .search-content #search-results li:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }

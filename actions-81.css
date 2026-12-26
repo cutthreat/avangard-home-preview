@@ -379,6 +379,9 @@ body.v81 #main .income81 .income81-breakdown dl dd {margin:0 0 0 auto}
   color:white;background:#222;border-radius:12px;font-size:15px;line-height:1.45;
 }
 .av-line-status a {color:white;text-decoration:underline;white-space:nowrap}
+.av-line-status textarea {display:block;box-sizing:border-box;width:100%;min-height:80px;margin-top:8px;padding:8px;color:#191919;background:#fff;border:1px solid #777;border-radius:6px;resize:vertical;font:inherit}
+.av-line-status.av-line-paste {left:16px;right:auto;bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:none}
+@media(max-width:840px){.av-line-status.av-line-paste{top:calc(12px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:max-content}}
 body:has([data-line-launch]) .b24-widget-button-wrapper {display:none!important}
 
 .av-native-launch {position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:16;border:none;border-radius:50%;width:56px;height:56px;padding:0;background:#ec650c;box-shadow:0 0 0 6px #ff832533,0 5px 15px #5b250d33;cursor:pointer}
@@ -386,7 +389,7 @@ body:has([data-line-launch]) .b24-widget-button-wrapper {display:none!important}
 @media(max-width:840px){.av-native-launch{width:46px;height:46px;right:14px;bottom:calc(var(--v81-bottom-nav-space,0px) + 14px + env(safe-area-inset-bottom))}}
 
 body:is(.v81,.en81) dialog.av-line-alternative {
-  margin:auto; width:min(420px,calc(100vw - 24px));max-height:90dvh;height:auto;
+  margin:auto; width:min(420px,calc(100vw - 24px));max-height:90dvh;height:fit-content;
   padding:24px;border:0;border-radius:20px; background:white;color:#191919;
 }
 .av-line-alternative::backdrop {background:rgba(0,0,0,.42);backdrop-filter:blur(3px)}

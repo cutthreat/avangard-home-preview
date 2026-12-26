@@ -62,11 +62,15 @@
     return sync;
   };
 
-  // Connect only on an explicit request on the two authorised sites.
-  const live = location.protocol === 'https:' && (
-    ['avangard.by','www.avangard.by'].includes(location.hostname) ||
-    (location.hostname === 'cutthreat.github.io' && location.pathname.startsWith('/avangard-home-preview/'))
-  );
+  // Load the real line only after an explicit click. Local tests can opt into
+  // the isolated preview without creating conversations with operators.
+  const localHost = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const localStub = localHost && new URLSearchParams(location.search).get('chat') === 'preview';
+  const live = (localHost && !localStub && ['http:','https:'].includes(location.protocol)) ||
+    (location.protocol === 'https:' && (
+      ['avangard.by','www.avangard.by'].includes(location.hostname) ||
+      (location.hostname === 'cutthreat.github.io' && location.pathname.startsWith('/avangard-home-preview/'))
+    ));
   window.av81LiveLine = live;
   const english = document.documentElement.lang === 'en';
   const opening = english ? 'Opening chat…' : 'Открываем чат…';
@@ -130,18 +134,30 @@
       }
       return;
     }
-    const form = request || trigger.closest('form');
+    // A contact panel can place its chat action in the intro, beside its form.
+    // Limit the lookup to that panel so another form's draft is never reused.
+    const enclosingForm = trigger.closest('form');
+    const panelForm = !request && !enclosingForm
+      ? trigger.closest('.lp81-inquiry')?.querySelector('form.av-request') : null;
+    const form = request || enclosingForm || panelForm;
     const structured = form?.avChatDraft;
-    const proposal = structured ? structured() : form?.avOfferText?.() || request?.avOfferText?.() || '';
-    if (structured && !proposal) {
+    const entered = structured ? structured() : form?.avOfferText?.() || request?.avOfferText?.() || '';
+    if (structured && !entered) {
       e.preventDefault();
       return;
     }
+    const subject = panelForm?.avChatSubject?.();
+    const proposal = [subject?.title ? 'Имущество: ' + subject.title : '', entered].filter(Boolean).join('\n');
     if (!live && !line && window.av81PreviewChat) {
       e.preventDefault();
       const field = form?.elements.comment || form?.elements.message || form?.querySelector('textarea');
       const topic = form?.dataset.chatTopic || form?.elements.topic?.value || form?.elements.application_context?.value;
-      if (proposal) window.av81PreviewChat.open(proposal, trigger, structured ? topic : request ? 'electronics' : topic);
+      const baseTopic = structured ? topic : request ? 'electronics' : topic;
+      const chatTopic = subject?.key ? JSON.stringify([baseTopic || '', subject.key]) : baseTopic;
+      // A simple comment can be edited in either place. A composed request
+      // must not be written back into the comment field as a whole.
+      const source = !subject && field && proposal === field.value ? field : undefined;
+      if (proposal) window.av81PreviewChat.open(proposal, trigger, chatTopic, source);
       else window.av81PreviewChat.open(field?.value || '', trigger, topic, field);
       return;
     }
@@ -152,9 +168,9 @@
     const popup = trigger.closest('dialog[open]');
     let changed = false;
     const invalidate = () => { changed = true; };
-    if (structured) {
-      form.addEventListener('input', invalidate);
-      form.addEventListener('submit', invalidate);
+    const watchedForm = form && (structured || panelForm);
+    if (watchedForm) {
+      for (const type of ['input','change','reset','submit']) form.addEventListener(type, invalidate);
     }
     const stale = () => changed || (popup && !popup.open) || !trigger.isConnected ||
       (structured && structured !== form.avChatDraft);
@@ -167,13 +183,19 @@
         ? navigator.clipboard.writeText(toCopy).then(()=>true,()=>false) : false;
       await ensureWidget();
       const copied = await copy;
-      if (stale()) return;
+      if (stale()) {
+        if (changed && (!popup || popup.open)) {
+          note.textContent = 'Данные изменились. Откройте чат ещё раз.';
+          setTimeout(()=>note.remove(),6000);
+        }
+        return;
+      }
       if (proposal && !copied && !trigger.hasAttribute('data-manual-copy')) {
         const manual = document.createElement('textarea');
         manual.readOnly = true;
         manual.value = proposal;
         manual.setAttribute('aria-label','Скопируйте текст для чата');
-        note.textContent = 'Скопируйте текст и ещё раз нажмите кнопку чата.';
+        note.textContent = 'Скопируйте текст, снова откройте чат и вставьте его в сообщение.';
         note.append(manual);
         trigger.dataset.manualCopy = '';
         const clearManual = () => {
@@ -199,7 +221,23 @@
       }
       if (proposal) trigger.removeAttribute('data-manual-copy');
       if (await line.open() === false) throw new Error('Chat unavailable');
+      if (stale()) {
+        if (changed && (!popup || popup.open)) {
+          note.textContent = 'Данные изменились. Обновите текст перед отправкой.';
+          setTimeout(()=>note.remove(),6000);
+        }
+        return;
+      }
       popup?.close();
+      if (toCopy && copied) {
+        const handoff = document.createElement('div');
+        handoff.className = 'av-line-status av-line-paste';
+        handoff.setAttribute('role','status');
+        handoff.setAttribute('aria-atomic','true');
+        handoff.textContent = 'Текст обращения скопирован. Вставьте его в чат.';
+        document.body.append(handoff);
+        setTimeout(()=>handoff.remove(),10000);
+      }
     } catch {
       note.remove();
       if (stale()) return;
@@ -231,9 +269,8 @@
       fallback.showModal();
       return;
     } finally {
-      if (structured) {
-        form.removeEventListener('input',invalidate);
-        form.removeEventListener('submit',invalidate);
+      if (watchedForm) {
+        for (const type of ['input','change','reset','submit']) form.removeEventListener(type, invalidate);
       }
       if (note.textContent === opening) note.remove();
       pending = false;
