@@ -898,7 +898,7 @@ body.v81 #main :is(.v81-asset-grid .v81-asset-link :is(h2,h3),.v81-plan strong,
   .land-grid a > span,.sv81-deal-list li > a,.enc81-links li > a,
   .sd81-categories li a,.sd81-dealers li a,.lp81 .lp81-step-link,
   .lp81 .lp81-compare-link,.so-directory-list .text-link,
-  .ld81-variants > ul > li > a,.mc-grid a[data-model-link],.av-property-directory .property-name) {
+  .ld81-variants > ul > li > a,.ld81-variants > details > ul > li > a,.mc-grid a[data-model-link],.av-property-directory .property-name) {
   text-decoration-line:underline;
   text-decoration-thickness:1px;
   text-underline-offset:.19em;
@@ -909,7 +909,7 @@ body.v81 #main :is(.v81-asset-link,.v81-mobile-first-deal,.v81-home-audience a,
   .v81-plan,.v81-lease-types dt a,.v81-task-routes li a,.lp81 .lp81-choice h3 a,
   .land-grid a,.fr81-years a,.sv81-deal-list li > a,.enc81-links li > a,
   .hub69-groups a,.lp81 .lp81-step-link,.lp81 .lp81-compare-link,.mc-grid a[data-model-link],
-  .sd81-categories li a,.sd81-dealers li a,.so-directory-list .text-link,.ld81-variants > ul > li > a,
+  .sd81-categories li a,.sd81-dealers li a,.so-directory-list .text-link,.ld81-variants > ul > li > a,.ld81-variants > details > ul > li > a,
   .av-property-directory li > a):is(:hover,:focus-visible,:active) {
   --av-cue:currentColor;
   color:var(--v81-action-ink,#a32c1b);
@@ -939,3 +939,6 @@ body.v81 #main .v81-asset-grid--details .v81-asset-link:is(:hover,:focus-visible
   body.v81 #main {--av-cue:LinkText}
   body.v81 #main .v81-asset-grid .v81-asset-link:focus-visible {outline-color:Highlight}
 }
+
+/* Safe-frame compositions keep tall machines whole at a consistent optical scale. */
+body.v81 #main .ld81-hero .v81-media img:is([src*="front-industrial-drilling-v103b"],[src*="front-industrial-hydraulic-press-v103b"]) {object-fit:cover;transform:scale(1.25);}
