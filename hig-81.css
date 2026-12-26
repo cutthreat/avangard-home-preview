@@ -948,3 +948,16 @@ body.v81 form.preview-draft:has(.written-preview:not([hidden])) [type="submit"] 
 
 /* The active business section uses its brand-red contextual indicator. */
 body.v81:has(.v81-desktop-nav > .menu-bar > li > a:is([aria-current="location"],[aria-current="page"])[href$="/home/lessees/"]) .ask81 #ask81-subject {border-left-color:var(--brand-red);}
+
+/* Business programme links share one grid and leave explanatory text aligned. */
+body.v81 #main .b105 .b105-program-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;list-style:none;padding:0;margin:24px 0 0;}
+body.v81 #main .b105 .b105-program-grid li {border-top:1px solid #dededc;padding:18px 0 22px;min-width:0;}
+body.v81 #main .b105 .b105-program-grid h3 {margin:0;font-size:1.125rem;line-height:1.35;}
+body.v81 #main .b105 .b105-program-link {display:inline-flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;}
+body.v81 #main .b105 .b105-program-link img {width:24px;height:24px;flex:none;}
+body.v81 #main .b105 .b105-program-link span {text-decoration:underline;text-underline-offset:4px;}
+body.v81 #main .b105 .b105-program-grid p {margin:4px 0 0 36px;max-width:52ch;}
+body.v81 #main .b105 .b105-comparison ol {padding-left:1.3em;max-width:75ch;}
+body.v81 #main .b105 .b105-comparison li + li {margin-top:8px;}
+@media (min-width:761px) {body.v81 #main .b105 .lp81-process ol {grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:760px) {body.v81 #main .b105 .b105-program-grid {grid-template-columns:minmax(0,1fr);}}

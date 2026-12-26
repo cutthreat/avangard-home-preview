@@ -743,6 +743,9 @@
       opener = trigger || opener || launch;
       drawer.showModal();
       body.scrollTop = 0;
+      if (trigger?.hasAttribute('data-offer-compare')) {
+        comparison.open = true;
+      }
       if (trigger && location.hash !== route) {
         try {
           history.pushState({...history.state, lp81Offer: true}, '', route);
