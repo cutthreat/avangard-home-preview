@@ -9,3 +9,13 @@
 .lb81-example-steps p { max-width: none; margin: 8px 0 0; }
 @media (max-width: 1100px) { .lb81-example-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .lb81-example-steps { grid-template-columns: 1fr; gap: 16px; } }
+/* Four steps remain a complete row, or two balanced rows on smaller screens. */
+@media (min-width: 1160px) {
+  body.v81 #main .v81-programme #leasing-fl-page #mechanism-section > div > div:has(> div > strong + span) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 1159px) {
+  body.v81 #main .v81-programme #leasing-fl-page #mechanism-section > div > div:has(> div > strong + span) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  body.v81 #main .v81-programme #leasing-fl-page #mechanism-section > div > div:has(> div > strong + span) { grid-template-columns: minmax(0, 1fr); }
+}
