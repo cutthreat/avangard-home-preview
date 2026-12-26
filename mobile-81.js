@@ -760,7 +760,8 @@
         const plan = dialog.querySelector('#lc-schedule-mode input:checked')?.parentElement.textContent.trim();
         const amounts = Array.from(dialog.querySelectorAll('.lc81-schedule-metrics > div'))
           .map(row => row.querySelector('dt').textContent + ' — ' + row.querySelector('dd').textContent);
-        const text = ['АВАНГАРД ЛИЗИНГ. Предварительный расчёт', [terms, plan].filter(Boolean).join(' · '), ...amounts].join('\n');
+        const currencyNote = dialog.querySelector('.calc81-contract-currency-note:not([hidden])')?.textContent.trim();
+        const text = ['АВАНГАРД ЛИЗИНГ. Предварительный расчёт', [terms, plan].filter(Boolean).join(' · '), ...amounts, currencyNote].filter(Boolean).join('\n');
         button.disabled = true;
         status.hidden = true;
         try {
@@ -956,6 +957,7 @@ function setupPrintableSchedule81(dialog) {
     line('h2','АВАНГАРД ЛИЗИНГ · График платежей');
     line('p',new Date().toLocaleDateString('ru-RU')+' · '+(dialog.querySelector('[name="schedule-mode"]:checked')?.parentElement.textContent.trim()||''));
     line('p',get('#lc-schedule-summary'));
+    if (get('.calc81-contract-currency-note:not([hidden])')) line('p',get('.calc81-contract-currency-note:not([hidden])'));
     line('p',['Аванс '+get('[data-schedule-deposit]'),'Выкуп '+get('[data-schedule-buyout]'),'Всего '+get('[data-schedule-total]')].join(' · '));
     line('p','Предварительный расчёт. Условия уточняются по заявке.');
     if (get('.lc81-schedule-tax-note')) line('p',get('.lc81-schedule-tax-note'));

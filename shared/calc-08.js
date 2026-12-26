@@ -4,6 +4,14 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const leaseback = program === 'leaseback';
   const client = preferredClient || (['personal_car', 'home', 'house', 'model'].includes(program) ? 'physical' : 'legal');
   const compactResult = root.querySelector('[data-compact-result]');
+  const contractCurrencyNote = compactResult?.querySelector('.calc81-result-header') ? document.createElement('p') : null;
+  if (contractCurrencyNote) {
+    contractCurrencyNote.className = 'calc81-contract-currency-note';
+    contractCurrencyNote.setAttribute('role', 'status');
+    contractCurrencyNote.textContent = 'Расчёт — ориентир в выбранной валюте. По общим условиям обязательства и платежи физлиц — в белорусских рублях.';
+    contractCurrencyNote.hidden = true;
+    compactResult.querySelector('.calc81-result-header').after(contractCurrencyNote);
+  }
   const residential = compactResult && ['home', 'house'].includes(program);
   const programPrice = root.hasAttribute('data-price-min')
     ? [Number(root.dataset.priceMin), Number(root.dataset.priceMax), 1000] : null;
@@ -78,6 +86,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const individualInfo = compactResult?.querySelector('[data-individual-info]');
   const requestButton = compactResult && root.querySelector('[data-application] [data-apply]');
   const dialog = root.querySelector('#lc-dialog');
+  const scheduleCurrencyNote = contractCurrencyNote && dialog?.querySelector('.lc81-schedule-title') ? contractCurrencyNote.cloneNode(true) : null;
+  if (scheduleCurrencyNote) dialog.querySelector('.lc81-schedule-title').after(scheduleCurrencyNote);
   const compactSchedule = dialog.classList.contains('lc81-schedule');
   const scheduleMode = root.querySelector('#lc-schedule-mode');
   const lockHint = document.createElement('p');
@@ -706,6 +716,8 @@ function calculateConfirmedLeaseback(parameters, firstPaymentMode, assetValue) {
 
   function render() {
     root.dataset.calcAudience = state.client;
+    if (contractCurrencyNote) contractCurrencyNote.hidden = state.client !== 'physical' || state.currency === 'BYN';
+    if (scheduleCurrencyNote) scheduleCurrencyNote.hidden = state.client !== 'physical' || state.currency === 'BYN';
     if (priceLocked && !paymentLocked && !canEditTarget()) {
       if (targetDraft && (selectedResultMode() !== 'annuity' || comparison?.hidden === false)) {
         closeTargetEditor(false);

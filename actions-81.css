@@ -665,6 +665,8 @@ body.v81 #main .v81-catalog-resources .v81-actions a,
 body.v81 #main .hub69-business a {font-size:.9375rem}
 body.v81 #main .py81-lower .text-link {font-size:.9375rem}
 body.v81 #main .py81-lower [data-signal=calculate] {--tone:#d83621}
+body.v81 #main .personal-terms .v81-actions .text-link {font-size:.9375rem}
+body.v81 .calc81 .calc81-contract-currency-note:not([hidden]) {margin:8px 0 12px;color:var(--ink);font-size:.9375rem;line-height:1.4}
 /* Align comparable card titles and descriptions without limiting text height. */
 @supports (grid-template-rows:subgrid) {
   @media (min-width:761px) {
