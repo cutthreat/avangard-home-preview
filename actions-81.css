@@ -660,7 +660,28 @@ body.v81 #main .sv81-vehicle-case > p.v81-lead {max-inline-size:100%;width:100%}
 
 /* File format is the one leading visual; HTML destinations keep their own signs. */
 .v81 [data-signal=automobile] {--mark:url(assets/al81/web/201.svg)}
-.v81 [data-signal=commercial-property] {--mark:url(assets/al81/web/404.svg)}
+.v81 [data-signal=commercial-property] {--mark:url(assets/al81/web/407.svg)}
+body.v81 #main .v81-catalog-resources .v81-actions a,
+body.v81 #main .hub69-business a {font-size:.9375rem}
+/* Align comparable card titles and descriptions without limiting text height. */
+@supports (grid-template-rows:subgrid) {
+  @media (min-width:761px) {
+    body.v81 #main .v81-catalog-resources .v81-task-routes {row-gap:0}
+    body.v81 #main .v81-catalog-resources .v81-task-routes > li {
+      grid-row:span 2;grid-template-rows:subgrid;row-gap:0
+    }
+    body.v81 #main .v81-catalog-resources .v81-task-routes > li > img {grid-row:1 / span 2}
+    body.v81 #main .v81-catalog-resources .v81-task-routes > li > div {
+      display:grid;grid-area:1 / 2 / span 2 / 3;grid-template-rows:subgrid;align-content:start
+    }
+    body.v81 #main .v81-catalog-resources .v81-task-routes > li > div > a {align-self:start}
+  }
+  @media (min-width:761px) and (max-width:940px) {
+    body.v81 #main .v81-catalog-resources .v81-task-routes > li {grid-row:span 3}
+    body.v81 #main .v81-catalog-resources .v81-task-routes > li > img {grid-row:1;margin-bottom:10px}
+    body.v81 #main .v81-catalog-resources .v81-task-routes > li > div {grid-area:2 / 1 / span 2 / -1}
+  }
+}
 html body.v81 #main a.av-file-link[data-file-format] {
   display:inline-grid!important;grid-template-columns:40px minmax(0,1fr)!important;align-items:start;
   column-gap:8px!important;max-inline-size:100%;vertical-align:middle;text-decoration:none;
