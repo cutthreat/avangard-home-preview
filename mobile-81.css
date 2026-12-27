@@ -20,6 +20,38 @@
   display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .2em;
 }
 .v81 .v81-doc-kit, .v81 #issue-security { scroll-margin-top: 84px; }
+body.v81 main section.v81-doc-kit[tabindex="-1"]:focus-visible { outline:none; }
+body.v81 main section.v81-doc-kit[tabindex="-1"]:focus-visible > h2 { position:relative; }
+body.v81 main section.v81-doc-kit[tabindex="-1"]:focus-visible > h2::before {
+  content:""; position:absolute; inset-block: .1em; inset-inline-start:-11px;
+  border-inline-start:4px solid var(--brand-red);
+}
+@media (forced-colors: active) {
+  body.v81 main section.v81-doc-kit[tabindex="-1"]:focus-visible > h2::before { border-inline-start-color:Highlight; }
+}
+@media screen and (min-width: 761px) {
+  .v81 .v81-docs .v81-doc-picker a { text-decoration:none; min-width: 44px; }
+  .v81 .v81-docs .v81-doc-picker a[aria-current="location"] { font-weight:var(--av-weight-title); }
+  .v81 .v81-docs .v81-article { margin-top: 40px; }
+  .v81 .v81-docs .v81-doc-kit > h2 { margin-top: 0; }
+}
+@media screen and (min-width: 960px) {
+  .v81 .v81-docs .v81-doc-kit {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: clamp(28px, 4vw, 64px);
+    row-gap: 32px;
+    align-items: start;
+  }
+  .v81 .v81-docs .v81-doc-kit > h2 { grid-column: 1 / -1; margin-bottom: 0; }
+  .v81 .v81-docs .v81-doc-group { min-width:0; }
+  .v81 .v81-docs .v81-doc-group > h3 { margin-top:0; }
+  .v81 .v81-docs .v81-doc-group > :last-child { margin-bottom: 0; }
+}
+@media screen {
+  .v81 .v81-docs:not(:has(#ip-kit:target)) #ip-kit,
+  .v81 .v81-docs:has(#ip-kit:target) #company-kit { display:none; }
+}
 .v81 .v81-doc-kit .lp81-resources, .v81 .v81-doc-additional .lp81-resources {
   margin: 0; padding: 0; list-style: none;
 }
@@ -76,7 +108,6 @@
   .v81 .v81-docs:has(#ip-kit:target) a[href="#ip-kit"] { box-shadow: inset 0 -4px var(--brand-red); }
   .v81 .v81-doc-kit { scroll-margin-top: 134px; }
   .v81 .v81-doc-kit:focus { outline: none; }
-  .v81 .v81-doc-kit:focus-visible h2 { text-decoration: underline; text-underline-offset: .2em; }
   .v81 .v81-pay-shortcuts { display: block; margin-top: 14px; }
   .v81 .v81-pay-codes { padding: 12px 14px 4px; background: var(--canvas); border-radius: 8px; }
   .v81 .v81-pay-codes h2 { font-size: 1rem; margin: 0; }
@@ -92,7 +123,6 @@
     display: grid; grid-template-columns: 1.15em 1fr auto; align-items: center;
     width: 100%; gap: 8px; padding: 8px 10px; text-align: start;
   }
-  .v81 .v81-docs #ip-kit:not(:target), .v81 .v81-docs:has(#ip-kit:target) #company-kit { display: none; }
   .v81 .issue81-short-title, .v81 .issue81-summary { display: block; }
   .v81 .issue81-full-title { display: none; }
   .v81 .issue81-summary dl { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px; }

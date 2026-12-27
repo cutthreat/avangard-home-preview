@@ -11,6 +11,42 @@ if(back){
  for(const key of ['q','drive','sort']) if(filters.has(key))dest.searchParams.set(key,filters.get(key));
  back.href=dest.href;
 }
+// Return to the document link in this history entry, without retaining form data.
+const kitLinks=[...document.querySelectorAll('main details .land-actions a[href]')].filter(a=>
+ a.origin===location.origin && a.pathname.endsWith('/home/lessees/docsneeded/') &&
+ (a.hash==='#company-kit' || a.hash==='#ip-kit'));
+if(kitLinks.length){
+ const key='avDocumentLink';
+ function saveKit(value){
+  try{
+   const state={...history.state};
+   if(value)state[key]=value;
+   else delete state[key];
+   history.replaceState(state,'');
+  }catch{/* The document link works without history state. */}
+ }
+ for(const link of kitLinks)link.addEventListener('click',e=>{
+  if(e.defaultPrevented || e.button!==0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.target==='_blank')return;
+  saveKit({kit:link.hash,hash:location.hash,y:link.getBoundingClientRect().top});
+ });
+ window.addEventListener('pageshow',e=>{
+  const item=history.state?.[key];
+  if(!item)return;
+  saveKit(null);
+  if(item.hash!==location.hash || !Number.isFinite(item.y) ||
+     (!e.persisted && performance.getEntriesByType('navigation')[0]?.type!=='back_forward'))return;
+  const link=kitLinks.find(a=>a.hash===item.kit);
+  if(!link)return;
+  link.closest('details').open=true;
+  link.focus({preventScroll:true});
+  (document.fonts?.ready || Promise.resolve()).then(()=>requestAnimationFrame(()=>{
+   if(document.activeElement!==link || location.hash!==item.hash)return;
+   const rect=link.getBoundingClientRect();
+   const y=Math.min(Math.max(item.y,Math.min(148,innerHeight/3)),innerHeight-rect.height-96);
+   window.scrollBy({top:rect.top-y,behavior:'instant'});
+  }));
+ });
+}
 const q=document.getElementById('land-q');
 if(!q)return;
 const status=q.nextElementSibling,box=status.nextElementSibling;
