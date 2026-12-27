@@ -1005,3 +1005,24 @@ body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:no
 body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::before {content:none;}
 body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::after {content:'+';font-size:1.25rem;}
 body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison])[open] > summary::after {content:'−';}
+
+/* Business property: separate purposes, preserved examples and aligned disclosure. */
+@media (min-width:1160px) {body.v81 #main .realestate109 > #lease-options > ul {grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (min-width:761px) {body.v81 #main .realestate109 > #lease-options > ul > li:last-child {grid-column:1 / -1;}}
+body.v81 #main .realestate109 > #lease-options > ul > li:not(:last-child) {grid-template-rows:subgrid;grid-row:span 2;}
+body.v81 #main .realestate109 > #lease-options > ul > li:not(:last-child) > img {grid-column:1;grid-row:1;}
+body.v81 #main .realestate109 > #lease-options > ul > li:not(:last-child) > .lp81-choice-copy {display:grid;grid-template-rows:subgrid;grid-column:2;grid-row:span 2;}
+body.v81 #main .realestate109 .estate109-examples > p {margin:8px 0 18px;}
+body.v81 #main .realestate109 .estate109-examples ul {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;list-style:none;padding:0;margin:12px 0 18px;}
+body.v81 #main .realestate109 .estate109-examples li {border-top:var(--av-rule);padding:16px 0;}
+body.v81 #main .realestate109 .estate109-examples h3 {font-size:1rem;line-height:1.4;margin:0;}
+body.v81 #main .realestate109 .estate109-examples li p {margin:6px 0 0;color:var(--muted);}
+@media (max-width:760px) {body.v81 #main .realestate109 .estate109-examples ul {grid-template-columns:minmax(0,1fr);}}
+body.v81:has(#main .realestate109) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:none;min-height:46px;box-sizing:border-box;border-bottom:1px solid #dadad8;list-style:none;}
+body.v81:has(#main .realestate109) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::-webkit-details-marker {display:none;}
+body.v81:has(#main .realestate109) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::before {content:none;}
+body.v81:has(#main .realestate109) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::after {content:'+';font-size:1.25rem;}
+body.v81:has(#main .realestate109) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison])[open] > summary::after {content:'−';}
+
+html body.v81 #main .realestate109 .lp81-market-proof a.av-file-link[data-file-format] {vertical-align:baseline;}
+body.v81 #main .realestate109 .lp81-market-proof > img {align-self:flex-start;}
