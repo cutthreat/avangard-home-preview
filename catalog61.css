@@ -1,6 +1,7 @@
 .v81 #main .land .land-hero .mk-sign{width:78px;height:40px;object-fit:contain;object-position:left;margin:0 0 14px}
-.v81 #main .ct-image{margin:0;aspect-ratio:4/3;border-radius:18px;background:#f6f6f4;overflow:hidden;min-width:0;width:100%}
-.v81 #main .ct-image img{display:block;width:100%;height:100%;object-fit:contain}
+/* A standalone catalogue photo reserves its own ratio from the HTML dimensions. */
+.v81 #main .ct-image{margin:0;min-width:0;width:100%}
+.v81 #main .ct-image img{display:block;width:100%;height:auto;border-radius:18px}
 .v81 #main .ct-guide{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);border-top:1px solid #ddd;padding-top:32px;margin:40px 0}
 .ct-guide>div,.ct-options,.ct-options fieldset,.ct-options label{min-width:0}
 .ct-links{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;font-size:15px;align-items:center}
