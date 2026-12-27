@@ -979,3 +979,29 @@ body.v81 #main .office-followups p {margin:0 0 6px;}
 body.v81 #main .office-followups > div > a {margin-top:auto;}
 body.v81 #main .office-followups a.text-link {text-decoration:underline;text-underline-offset:3px;}
 @media (max-width:760px) {body.v81 #main .office-followups {grid-template-columns:minmax(0,1fr);}}
+
+/* Commercial property choices, process and the preserved enquiry anchor. */
+body.v81 #main .commercial108-options > ul {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;list-style:none;padding:0;margin:24px 0 0;}
+body.v81 #main .commercial108-options > ul > li {display:grid;grid-template-rows:subgrid;grid-row:span 2;border-top:var(--av-rule);padding:12px 0 18px;min-width:0;}
+body.v81 #main .commercial108-options h3 {font-size:1.0625rem;line-height:1.35;margin:0;}
+body.v81 #main .commercial108-type-link {display:inline-flex;align-items:flex-start;gap:10px;min-height:44px;padding-block:10px;box-sizing:border-box;text-decoration:none;}
+body.v81 #main .commercial108-type-link img {width:24px;height:24px;flex:none;}
+body.v81 #main .commercial108-type-link span {text-decoration:underline;text-underline-offset:3px;}
+body.v81 #main .commercial108-options li > p {margin:2px 0 0 34px;color:var(--muted);}
+body.v81 #main .commercial108-housing {margin-top:18px;}
+body.v81 #main .commercial108-housing p {margin:0 0 6px;}
+body.v81 #main :is(.commercial108-housing,.commercial108-leaseback) > a.text-link {text-decoration:underline;text-underline-offset:3px;}
+body.v81 #main .commercial108-legacy-anchor {display:block;height:0;scroll-margin-block-start:var(--lp81-anchor-offset,120px);}
+@media (min-width:761px) {body.v81 #main .commercial108 .lp81-process ol {grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (min-width:761px) and (max-width:1100px) {body.v81 #main .commercial108-options > ul {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:760px) {body.v81 #main .commercial108-options > ul {grid-template-columns:minmax(0,1fr);}}
+
+/* Contextual icons and consistent disclosure controls for commercial realty. */
+body.v81 #main .commercial108 [data-signal=house] {--mark:url(assets/al81/web/home.svg);}
+body.v81 #main .commercial108 [data-signal=exchange] {--mark:url(assets/al81/web/102.svg);}
+body.v81 #main .commercial108 .ld81-conditions p + .lp81-resources {margin-top:0;}
+body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:none;min-height:46px;box-sizing:border-box;border-bottom:1px solid #dadad8;list-style:none;}
+body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::-webkit-details-marker {display:none;}
+body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::before {content:none;}
+body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]) > summary::after {content:'+';font-size:1.25rem;}
+body.v81:has(#main .commercial108) #lp81-offer-drawer details.lp81-offer-help:not([data-comparison])[open] > summary::after {content:'−';}
