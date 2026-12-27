@@ -121,7 +121,7 @@
   // Resolve the sibling script from this bundle, including subdirectory and offline previews.
   const source = new URL('search-index.js', document.currentScript.src);
   const revision = document.querySelector('meta[name="av-prototype-version"]')?.content;
-  if (revision && source.protocol !== 'file:') source.searchParams.set('v', revision + '.industrial-v103.business-v105a.office-v106');
+  if (revision && source.protocol !== 'file:') source.searchParams.set('v', revision + '.industrial-v103.business-v105a.office-v106.realty-v110');
   let loading;
   let prepared;
   let renderId = 0;
