@@ -1084,3 +1084,41 @@ body.v81 #main :is(.sv112-parent,.sv112) .av-request .application-comment {displ
 @media(min-width:761px) {body.v81 #main .sv112-parent .lp81-process ol {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1100px) {body.v81 #main .sv112-groups {grid-template-columns:repeat(2,minmax(0,1fr))}body.v81 #main .sv112-group li {min-height:110px}}
 @media(max-width:760px) {body.v81 #main .sv112-groups,body.v81 #main .sv112-options .sv112-related ul {grid-template-columns:minmax(0,1fr)}body.v81 #main .sv112-group h3,body.v81 #main .sv112-group li {min-height:0}}
+
+/* V113: construction first; adjacent equipment remains clearly separated. */
+body.v81 #main .st113-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+body.v81 #main .st113-group,body.v81 #main .st113-extra {min-width:0}
+body.v81 #main .st113-group h3,body.v81 #main .st113-extra h3 {margin:0 0 12px}
+body.v81 #main .st113-group h3 {min-height:2.7em}
+body.v81 #main .st113-options .st113-group ul,body.v81 #main .st113-options .st113-extra ul {display:grid;grid-template-columns:minmax(0,1fr);list-style:none;margin:0;padding:0}
+body.v81 #main .st113-options li {min-width:0;border-top:1px solid #ddd;padding:14px 0}
+body.v81 #main .st113-group li {box-sizing:border-box;min-height:114px}
+body.v81 #main .st113-options li > a,body.v81 #main .st113-options > p a {text-decoration:underline;text-underline-offset:3px}
+body.v81 #main .st113-options li p {margin:6px 0 0}
+body.v81 #main .st113-extra {margin-top:32px}
+body.v81 #main .st113-options .st113-extra ul {grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+body.v81 #main .st113-parent .av-request textarea[name="objectDescription"] {display:block;grid-column:1/-1;box-sizing:border-box;width:100%;min-height:74px;padding:10px 12px;font:inherit;font-weight:400;font-size:max(16px,1rem);line-height:1.45;resize:vertical;border:1px solid #838482;border-radius:9px;background:#fff;color:inherit}
+body.v81 #main .st113-parent .av-request .application-comment {display:none}
+@media(min-width:761px) {body.v81 #main .st113-parent .lp81-process ol {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px) {body.v81 #main .st113-groups,body.v81 #main .st113-options .st113-extra ul {grid-template-columns:minmax(0,1fr)}body.v81 #main .st113-group h3,body.v81 #main .st113-group li {min-height:0}}
+
+/* Share row heights across the three groups when descriptions wrap differently. */
+@supports (grid-template-rows: subgrid) {
+ @media(min-width:761px) {
+  body.v81 #main .st113-groups {grid-template-rows:auto repeat(4,auto);row-gap:0}
+  body.v81 #main .st113-group {display:grid;grid-template-rows:subgrid;grid-row:span 5}
+  body.v81 #main .st113-group h3 {min-height:0}
+  body.v81 #main .st113-options .st113-group ul {display:contents}
+  body.v81 #main .st113-group li {min-height:0}
+ }
+}
+
+/* One available audience fills the segment instead of leaving an empty cell. */
+@supports selector(:has(*)) {
+ body.v81:has(#main .st113) #leasing-calculator-panel .calc81-segment:has(> label[hidden] > input[name="client"]) {grid-template-columns:minmax(0,1fr)}
+}
+
+/* A visible keyboard skip link has its own row, even after scrolling. */
+@media(min-width:761px) {
+ body.v81:has(#main :is(.st113,.st113-parent)) > a.skip:focus {position:relative;display:block;width:max-content;top:auto;left:auto;right:auto;transform:none;margin:8px 0 0 16px}
+}
