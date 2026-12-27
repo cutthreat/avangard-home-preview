@@ -55,24 +55,24 @@ body.v81 #main .catalogue-audience #for-business[aria-current] {
   color: #fff;
 }
 /* On business paver pages, keep the programme and the seller's quote distinct. */
-:is(.land-paver,.land-municipal,.land-concrete) .land-hero aside .land-actions{margin-top:12px;gap:4px 22px}
-:is(.land-paver,.land-municipal,.land-concrete) .land-hero aside .paver-makes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-:is(.land-paver,.land-municipal,.land-concrete) .paver-makes a{border-bottom:1px solid #ddd}
-:is(.land-paver,.land-municipal,.land-concrete) .paver-makes a,:is(.land-paver,.land-municipal,.land-concrete) .land-actions .text-link{justify-content:flex-start;text-align:left;min-width:0;overflow-wrap:anywhere}
-:is(.land-paver,.land-municipal,.land-concrete) .land-list>.land-actions,:is(.land-paver,.land-municipal,.land-concrete) .sel-guide .land-actions{margin-top:10px;gap:4px 24px}
-:is(.land-paver,.land-municipal,.land-concrete) .request-identity{text-wrap:balance}
-body.v81 #main :is(.land-paver,.land-municipal,.land-concrete) #contact label:is(.application-comment,[for="lp81-proposal-file"],:has(>input[type=url])){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
-body.v81 #main :is(.land-paver,.land-municipal,.land-concrete) #contact label.application-comment small{font-size:12px;line-height:1.6;margin:0}
-body.v81 #main :is(.land-paver,.land-municipal,.land-concrete) #contact label>input[type=url]{min-width:0;flex:0 0 100%}
+:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .land-hero aside .land-actions{margin-top:12px;gap:4px 22px}
+:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .land-hero aside .paver-makes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .paver-makes a{border-bottom:1px solid #ddd}
+:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .paver-makes a,:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .land-actions .text-link{justify-content:flex-start;text-align:left;min-width:0;overflow-wrap:anywhere}
+:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .land-list>.land-actions,:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .sel-guide .land-actions{margin-top:10px;gap:4px 24px}
+:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .request-identity{text-wrap:balance}
+body.v81 #main :is(.land-paver,.land-municipal,.land-concrete,.land-pax) #contact label:is(.application-comment,[for="lp81-proposal-file"],:has(>input[type=url])){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+body.v81 #main :is(.land-paver,.land-municipal,.land-concrete,.land-pax) #contact label.application-comment small{font-size:12px;line-height:1.6;margin:0}
+body.v81 #main :is(.land-paver,.land-municipal,.land-concrete,.land-pax) #contact label>input[type=url]{min-width:0;flex:0 0 100%}
 @media(max-width:369px){
- body.v81 #main :is(.land-paver,.land-municipal,.land-concrete) #contact label:is([for="lp81-proposal-file"],:has(>input[type=url]))>span,
- body.v81 #main :is(.land-paver,.land-municipal,.land-concrete) #contact label.application-comment small{flex-basis:100%;text-align:left}
+ body.v81 #main :is(.land-paver,.land-municipal,.land-concrete,.land-pax) #contact label:is([for="lp81-proposal-file"],:has(>input[type=url]))>span,
+ body.v81 #main :is(.land-paver,.land-municipal,.land-concrete,.land-pax) #contact label.application-comment small{flex-basis:100%;text-align:left}
 }
-body.v81 #main :is(.land-paver,.land-municipal,.land-concrete) #contact label.application-comment textarea{min-width:0;flex:0 0 100%;margin-top:3px}
-:is(.land-paver,.land-municipal,.land-concrete) .sel-guide .land-actions img{flex:none;width:16px;height:16px}
+body.v81 #main :is(.land-paver,.land-municipal,.land-concrete,.land-pax) #contact label.application-comment textarea{min-width:0;flex:0 0 100%;margin-top:3px}
+:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .sel-guide .land-actions img{flex:none;width:16px;height:16px}
 @media(max-width:640px){
- :is(.land-paver,.land-municipal,.land-concrete) .land-list>.land-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- :is(.land-paver,.land-municipal,.land-concrete) .sel-guide .land-actions,:is(.land-paver,.land-municipal,.land-concrete) .land-hero aside .land-actions{gap:2px 14px}
+ :is(.land-paver,.land-municipal,.land-concrete,.land-pax) .land-list>.land-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(.land-paver,.land-municipal,.land-concrete,.land-pax) .sel-guide .land-actions,:is(.land-paver,.land-municipal,.land-concrete,.land-pax) .land-hero aside .land-actions{gap:2px 14px}
 }
 .land-municipal .municipal-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin-top:14px}
 .land-municipal .municipal-related .municipal-links{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -124,4 +124,30 @@ body.v81 #main .land-concrete .land-editorial-reference a.text-link img{align-se
 }
 @media(max-width:640px){
  .land-concrete .concrete-links,.land-concrete .concrete-related .concrete-links,.land-concrete .concrete-related .concrete-links:has(a:nth-child(n)){grid-template-columns:1fr}
+}
+.land-pax .pax-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:16px}
+.land-pax .pax-links.pax-compact{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.land-pax .pax-links a{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;border-top:1px solid #dededb;padding:13px 0;min-width:0;min-height:48px;text-align:left;text-decoration:none;line-height:1.45}
+.land-pax .pax-links a strong{font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.land-pax .pax-links a span{color:#555;font-size:14px;font-weight:400}
+.land-pax .pax-links a:hover strong{color:var(--red,#bb3525)}
+.land-pax .pax-links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.land-pax .land-hero aside .pax-links{grid-template-columns:1fr;margin-top:12px}
+.land-pax .pax-parent{border-top:1px solid #dededb;padding:4px 0}
+.land-pax .land-hero .pax-actions{gap:4px 20px;margin-top:10px}
+.land-pax .land-find>.land-grid:empty{display:none}
+body.v81 #main .land-pax .ct-image{aspect-ratio:3/2}
+@media(max-width:960px){.land-pax .pax-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.land-pax .pax-links,.land-pax .pax-links.pax-compact{grid-template-columns:1fr}
+ .land-pax .land-find{background:transparent;padding:0}
+ .land-pax #bus-makes .pax-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}}
+
+body.v81 #main .land-pax [data-signal=bus]{--mark:url(assets/al81/web/bus.svg)}
+.land-pax .pax-links a:has(span){justify-content:flex-start}
+@media(min-width:1160px){
+ .land-pax .pax-compact:has(>a:nth-child(5):last-child),.land-pax .pax-compact:has(>a:nth-child(15):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+ .land-pax .pax-compact:has(>a:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1159px){
+ .land-pax .pax-compact:has(>a:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
