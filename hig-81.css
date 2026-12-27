@@ -1026,3 +1026,37 @@ body.v81:has(#main .realestate109) #lp81-offer-drawer details.lp81-offer-help:no
 
 html body.v81 #main .realestate109 .lp81-market-proof a.av-file-link[data-file-format] {vertical-align:baseline;}
 body.v81 #main .realestate109 .lp81-market-proof > img {align-self:flex-start;}
+
+
+/* V111 warehouse category choices and concise calculation brief. */
+body.v81 #main .wh111-hero {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:var(--page-grid-gap,40px)}
+body.v81 #main .wh111-brief {background:#f5f5f4;border-radius:16px;padding:clamp(24px,3vw,40px)}
+body.v81 #main .wh111-brief h2 {margin:0 0 12px}
+body.v81 #main .wh111-brief p {margin:0 0 16px}
+body.v81 #main .wh111-brief ul {margin:0;padding-left:1.25em}
+body.v81 #main .wh111-brief li + li {margin-top:6px}
+body.v81 #main .wh111-conditions-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--page-grid-gap,40px)}
+body.v81 #main .wh111-conditions-grid h3 {margin-top:0}
+body.v81 #main .wh111-conditions-grid dl {margin:0}
+body.v81 #main .wh111-conditions-grid dl div {display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #ddd;padding:10px 0}
+body.v81 #main .wh111-conditions-grid dd {margin:0;text-align:right}
+body.v81 #main .wh111-group {margin-top:32px}
+body.v81 #main .wh111-group h3 {margin:0 0 12px}
+body.v81 #main .wh111-options .wh111-group ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;list-style:none;padding:0;margin:0}
+body.v81 #main .wh111-options .wh111-group li {border-top:1px solid #ddd;padding:14px 0;min-width:0}
+body.v81 #main .wh111-options .wh111-group p {margin:6px 0 0}
+body.v81 #main .wh111-back {margin-top:24px}
+@media(max-width:760px) {
+ body.v81 #main .wh111-hero,body.v81 #main .wh111-conditions-grid {grid-template-columns:minmax(0,1fr)}
+ body.v81 #main .wh111-options .wh111-group ul {grid-template-columns:minmax(0,1fr)}
+}
+
+@media(min-width:761px) {body.v81 #main .wh111 .lp81-process ol {grid-template-columns:repeat(3,minmax(0,1fr))}}
+body.v81 #main .wh111 #lease-faq .programme-question {background:transparent;padding:0;margin-top:12px}
+
+body.v81 #main .wh111-options .wh111-group li > a, body.v81 #main .wh111-options > p a {text-decoration:underline;text-underline-offset:3px}
+@media(min-width:761px) {body.v81 #main .wh111-parent .lp81-process ol {grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* A mixed equipment request has one multi-line description, not two comment fields. */
+body.v81 #main .wh111-parent .av-request textarea[name="objectDescription"] {display:block;grid-column:1 / -1;box-sizing:border-box;width:100%;min-height:74px;padding:10px 12px;font:inherit;font-weight:400;font-size:max(16px,1rem);line-height:1.45;resize:vertical;border:1px solid #838482;border-radius:9px;background:#fff;color:inherit}
+body.v81 #main .wh111-parent .av-request .application-comment {display:none}
