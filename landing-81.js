@@ -22,10 +22,16 @@ function show(){
  if(!words.length){status.textContent='';return}
  if(!window.landings81)return;
  // Separate short makes such as МАЗ from КамАЗ. Preserve partial model searches.
- const hits=window.landings81.filter(([,title])=>{
-   const text=clean(title);
+ const hits=window.landings81.filter(([,title,,aliases])=>{
+   const text=clean(aliases ? title+' '+aliases : title);
    return words.every(word=>word==='маз' ? /(?:^| )маз(?= |[0-9]|$)/.test(text) : text.includes(word));
  });
+ // Put a category or model starting with the query ahead of substring matches.
+ const search=clean(q.value);
+ const priority=([url,title,,aliases])=>clean(title).startsWith(search)?0:
+   aliases && clean(aliases).startsWith(search)?1:
+   url.startsWith('/home/company/partners_dealers/')?3:2;
+ if(hits.length>1)hits.sort((a,b)=>priority(a)-priority(b));
  status.textContent=hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:'Попробуйте указать только марку или тип имущества.';
  const visible=hits.slice(0,8);
  const distinct=visible.length<3 || new Set(visible.map(row=>row[2])).size>1;
@@ -41,7 +47,7 @@ function show(){
 let loaded=false;
 function init(){
  if(loaded)return;loaded=true;
- const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=65';script.onload=show;
+ const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=123';script.onload=show;
  script.onerror=()=>{loaded=false;status.textContent='Выберите направление в списке ниже.'};
  document.head.append(script)
 }

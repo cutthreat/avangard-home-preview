@@ -43,3 +43,7 @@ body.v81 main .land .land-trail{display:flex;flex-wrap:wrap;gap:6px;height:auto;
 .land-grid a.land-thumb img{width:72px;height:54px;border-radius:8px}
 
 .land-grid a.land-text{grid-template-columns:minmax(0,1fr)}
+body.v81 #main .catalogue-audience #for-business[aria-current] {
+  background: var(--brand-red);
+  color: #fff;
+}
