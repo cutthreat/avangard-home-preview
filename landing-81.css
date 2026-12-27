@@ -47,3 +47,23 @@ body.v81 #main .catalogue-audience #for-business[aria-current] {
   background: var(--brand-red);
   color: #fff;
 }
+/* On business paver pages, keep the programme and the seller's quote distinct. */
+.land-paver .land-hero aside .land-actions{margin-top:12px;gap:4px 22px}
+.land-paver .land-hero aside .paver-makes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.land-paver .paver-makes a{border-bottom:1px solid #ddd}
+.land-paver .paver-makes a,.land-paver .land-actions .text-link{justify-content:flex-start;text-align:left;min-width:0;overflow-wrap:anywhere}
+.land-paver .land-list>.land-actions,.land-paver .sel-guide .land-actions{margin-top:10px;gap:4px 24px}
+.land-paver .request-identity{text-wrap:balance}
+body.v81 #main .land-paver #contact label:is(.application-comment,[for="lp81-proposal-file"],:has(>input[type=url])){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+body.v81 #main .land-paver #contact label.application-comment small{font-size:12px;line-height:1.6;margin:0}
+body.v81 #main .land-paver #contact label>input[type=url]{min-width:0;flex:0 0 100%}
+@media(max-width:369px){
+ body.v81 #main .land-paver #contact label:is([for="lp81-proposal-file"],:has(>input[type=url]))>span,
+ body.v81 #main .land-paver #contact label.application-comment small{flex-basis:100%;text-align:left}
+}
+body.v81 #main .land-paver #contact label.application-comment textarea{min-width:0;flex:0 0 100%;margin-top:3px}
+.land-paver .sel-guide .land-actions img{flex:none;width:16px;height:16px}
+@media(max-width:640px){
+ .land-paver .land-list>.land-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .land-paver .sel-guide .land-actions,.land-paver .land-hero aside .land-actions{gap:2px 14px}
+}

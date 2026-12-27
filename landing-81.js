@@ -43,6 +43,7 @@ function show(){
  const label=document.createElement('span');label.textContent=title;
  a.append(label);box.append(a);
  }
+ restoreFocus();
 }
 let loaded=false;
 function init(){
@@ -51,5 +52,55 @@ function init(){
  script.onerror=()=>{loaded=false;status.textContent='Выберите направление в списке ниже.'};
  document.head.append(script)
 }
-q.addEventListener('focus',init);q.addEventListener('input',()=>{init();show()})
+// Only the current catalogue entry owns the return position, never an application.
+const stateKey='avCatalogueReturn';
+let pending=null;
+function remember(value){
+ try{
+   const state={...history.state};
+   if(value)state[stateKey]=value;
+   else delete state[stateKey];
+   history.replaceState(state,'');
+ }catch{/* Ordinary link navigation still works without history access. */}
+}
+box.addEventListener('click',event=>{
+ const link=event.target.closest('a[href]');
+ if(!link || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey ||
+    event.altKey || event.shiftKey || link.target==='_blank' || link.origin!==location.origin)return;
+ remember({query:q.value,href:link.getAttribute('href'),y:link.getBoundingClientRect().top,atTop:window.scrollY<1,hash:location.hash});
+});
+function restoreFocus(){
+ const item=pending;
+ if(!item)return;
+ const match=[...box.children].find(a=>a.getAttribute('href')===item.href);
+ const layoutReady=document.fonts ? document.fonts.ready : Promise.resolve();
+ layoutReady.then(()=>requestAnimationFrame(()=>{
+   if(item!==pending || item.query!==q.value || location.hash!==item.hash)return;
+   pending=null;
+   if(document.activeElement!==document.body && document.activeElement!==match &&
+      document.activeElement!==q)return;
+   const target=match||q;
+   target.focus({preventScroll:true});
+   const rect=target.getBoundingClientRect();
+   const y=Math.max(Math.min(144,innerHeight/3), Math.min(item.y,innerHeight-rect.height-96));
+   if(item.atTop && rect.top+window.scrollY+rect.height<=innerHeight-72)
+     window.scrollTo({top:0,behavior:'instant'});
+   else window.scrollBy({top:rect.top-y,behavior:'instant'});
+ }));
+}
+window.addEventListener('pageshow',()=>{
+ const item=history.state?.[stateKey];
+ if(!item || item.hash!==location.hash || typeof item.query!=='string' ||
+    !item.query.trim() || !Number.isFinite(item.y))return;
+ remember(null);
+ pending=item;
+ q.value=item.query;
+ if(window.landings81)show();
+ else init();
+});
+function cancelRestore(){pending=null}
+for(const type of ['pointerdown','keydown','wheel','pagehide','hashchange'])
+ window.addEventListener(type,cancelRestore,{passive:true});
+q.addEventListener('focus',init);
+q.addEventListener('input',()=>{cancelRestore();init();show()});
 })();

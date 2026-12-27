@@ -213,7 +213,7 @@
           form.elements.objectDescription.placeholder = 'Модель или задача';
         }
       }
-      if (intro && !page.hasAttribute('data-electronics-request')) intro.textContent = offline ? 'Добавьте ссылку на предложение продавца или опишите, что хотите приобрести.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
+      if (intro && !intro.hasAttribute('data-request-instructions') && !page.hasAttribute('data-electronics-request')) intro.textContent = offline ? 'Добавьте ссылку на предложение продавца или опишите, что хотите приобрести.' : 'Укажите имущество и телефон. Можно добавить ссылку на предложение.';
       for (const trigger of page.querySelectorAll('a[href="#lease-offer"]')) {
         trigger.href = '#contact';
         trigger.textContent = 'Подготовить запрос';
@@ -687,7 +687,8 @@
       let chat = intro.querySelector('[data-deal-chat]');
       if (!chat) {
         chat = document.createElement('a');
-        chat.href = '/home/company/contacts/';
+        chat.href = document.querySelector('footer a[data-deal-chat][href$="/home/company/contacts/"], main a[data-deal-chat][href$="/home/company/contacts/"]')?.getAttribute('href')
+          || '/avangard-home-preview/home/company/contacts/';
         chat.dataset.dealChat = '';
       }
       chat.className = 'text-link lp81-quick-chat';
