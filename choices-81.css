@@ -159,6 +159,13 @@ body.v81 .av-choices:has(.av-choice-icon) {container-type:inline-size}
 body.v81 .av-choices:has(.av-choice-icon) .av-choice-items {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
 }
+/* The width of a contextual topic belongs to its grid cell, including text-only topics. */
+body.v81 .av-choices[data-field=topic] .av-choice-items button[role=radio] {
+  width:100%;min-height:48px;justify-content:start;text-align:left
+}
+body.v81 .av-choices[data-field=topic]:has(.av-choice-icon) .av-choice-items button[role=radio]:not(:has(.av-choice-icon)) {
+  padding-inline-start:42px
+}
 body.v81 .av-choices .av-choice-items button[role=radio]:has(.av-choice-icon),
 body.v81 #subject-options button:has(.av-choice-icon) {
   display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;
