@@ -354,7 +354,7 @@
     ['.iv-form [type="submit"]','call'],
     ['.mc-model-audience a[href="#contact"],.button-primary[href="#contact"],.button-secondary[href="#contact"]','901'],
     ['[href="#lease-offer"],.lp81-offer-launch','attach'],
-    ['.button-primary[href$="/home/lizing-dlya-chastnyh-lits-i-biznesa/"],.button-primary[href="#catalog"],.button-primary[href="#property"],.button-primary[href="#assets"],.button-primary[href="#land-q"]','catalog'],
+    ['.button-primary[href$="/home/lizing-dlya-chastnyh-lits-i-biznesa/"],.button-primary[data-choose-model],.button-primary[href="#catalog"],.button-primary[href="#property"],.button-primary[href="#assets"],.button-primary[href="#land-q"]','catalog'],
     ['.iv-resources a[href*="avangard_financials"]','report'],
     ['.iv-resources a[href*="/bonds/"]','bond'],['.iv-resources a[href*="/tokens/"]','token'],
     ['.iv-resources a[href="#income-calculator"]','calc'],
@@ -367,6 +367,8 @@
     if (link.matches('.av-consent-link')) return 'inline';
     if (link.closest('.menu-grid,.v81-menu-links') && !link.matches('[href^="tel:"],[href^="mailto:"],[data-open-line],[data-resource-link]')) return 'navigation';
     if (link.matches(explicitAction)) return '';
+    if (link.parentElement?.matches('.ct-links') &&
+        [...link.parentElement.childNodes].some(n => n.nodeType === 3 && n.textContent.includes('·'))) return 'text';
     if (link.closest(navigation) || link.closest(editorial) || link.hasAttribute('data-corporate-link')) return 'text';
     const parent = link.closest('p,li,td,dd,figcaption,blockquote,label');
     if (!parent || link.closest('.lp81-resources,.v81-actions') || link.querySelector('img,svg,picture')) return '';

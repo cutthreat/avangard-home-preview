@@ -102,8 +102,8 @@
 
 // A reader can open a term, an answer or the catalogue and resume at the same link.
 (() => {
-  const article = document.querySelector('main article.enc81, main article.v81-article, main .lp81-type, main .lp81-index');
-  if (!article || !document.querySelector('main [data-section="leasing"]')) return;
+  const article = document.querySelector('main article.enc81, main article.v81-article, main .lp81-type, main .lp81-index, main .py81:has(.py81-business-payment)');
+  if (!article || (!article.matches('.py81') && !document.querySelector('main [data-section="leasing"]'))) return;
   // Only the glossary entry paired with the comparison in this resource list.
   const term = article.querySelector('#lease-faq .lp81-resources a[href*="/aboutleasing/terminology/"]');
   if (term && !term.querySelector('img,svg') && !term.hasAttribute('data-signal')) {

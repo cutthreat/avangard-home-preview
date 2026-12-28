@@ -94,15 +94,28 @@
     const clearance = Math.max(0, dockHeight, panel.right > width-inset-height-10 ? panelHeight : 0);
     const floor = Math.ceil(clearance+inset);
     const limit = innerHeight-floor;
+    // Keep the draft-aware action while it is reachable above the mobile dock.
+    // Visibility preserves the launcher's box so that it can reappear on scroll.
+    const quick = document.querySelector('#contact .lp81-quick-chat[data-deal-chat]');
+    const box = quick?.getBoundingClientRect();
+    const bar = document.querySelector('.lp81-jump');
+    const head = document.querySelector('.site-header, .v81-header');
+    const belowHeader = Math.max(0, head?.getBoundingClientRect().bottom || 0,
+      bar && getComputedStyle(bar).position === 'sticky' && bar.getBoundingClientRect().top < 95
+        ? bar.getBoundingClientRect().bottom : 0);
+    const useInline = box?.height && box.top >= belowHeader && box.bottom <= innerHeight - dockHeight &&
+      getComputedStyle(quick).visibility === 'visible' && document.activeElement !== launcher;
+    if (useInline) {
+      launcher.style.visibility = 'hidden';
+      return;
+    }
     const left = width-offset-height;
     const footerTop = footerRoot?.getBoundingClientRect().top ?? Infinity;
     const inFooter = footerTop < limit;
-    // Allow extra travel only if the normal corner would cover a choice.
-    const protectedRow = [...document.querySelectorAll('.news-filters [data-topic],.land-find .land-grid a,.lp81-jump,.lp81-choice,.lp81-hero-copy .lp81-facts,.lp81-sibling,#contact .lp81-form,.lp81-contact-bar,main .calc81 .calc81-layout')].some(el=>{
-      const r=el.getBoundingClientRect();
-      return r.right>left-4 && r.top<limit && r.bottom>limit-height-4;
-    });
-    const top = protectedRow ? 68 : Math.max(68, limit-height-(inFooter ? Math.min(innerHeight*.43,330) : (width<=760 ? Math.min(innerHeight*.56,470) : Math.min(innerHeight*.29,220))));
+    // A floating action belongs near the lower corner, never beside a
+    // page title. A crowded rail can temporarily stay free of the launcher.
+    const travel = Math.min(height*2, innerHeight*.2);
+    const top = Math.max(68, belowHeader+8, limit-height-travel);
     // Sample the right-hand strip. Gather real line boxes instead of treating
     // an entire paragraph or full-width row as an obstacle.
     const obstacles=[], visited=new Set();
@@ -112,7 +125,7 @@
     };
     const text=document.createRange();
     // These rows are clickable over their full area, including the space by the arrow.
-    const controls='button,select,input,textarea,summary,.calc81 .lc-output dd,.calc81 .calc81-comparison td,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group,'+
+    const controls='button,select,input,textarea,summary,label:has(input),label[for],.calc81 .lc-output dd,.calc81 .calc81-comparison td,a.button-primary,a.button-secondary,[role=button],.lc-value,.lc-input input,.av-choice-group,'+
       '.lp81-contact-bar a,.av-consent,.foot-actions a,.foot-up,.lp81-jump,.lp81-sibling,.v81-asset-link,.v81-home-audience a,.v81-task-routes > li,.lp81-choice:has(a),.sd81-categories > li,.sd81-dealers > li';
     // Footer rows have predictable markup. Read their labels directly, including
     // the rightmost line of a wrapped link, without hit-testing the entire strip.
@@ -139,7 +152,13 @@
             }
           }
           const control=hit.closest(controls);
-          if (control) collect(control.getBoundingClientRect());
+          const link=!control && hit.closest('a[href]');
+          if (link) {
+            // The whole row receives a click, even beyond its short label.
+            // For wrapped links use each real line and leave the gaps free.
+            for (const rect of link.getClientRects()) collect(rect);
+          }
+          else if (control) collect(control.getBoundingClientRect());
           else if (hit.matches('svg,img,video,canvas,[data-al-icon]')) collect(hit.getBoundingClientRect());
           else if (hit.matches('a,li:has(a)') && hit.getBoundingClientRect().right>left &&
               getComputedStyle(hit,'::after').content !== 'none') collect(hit.getBoundingClientRect());
@@ -154,14 +173,21 @@
     let edge=limit;
     obstacles.sort((a,b)=>b[1]-a[1]);
     for (const [start,end] of obstacles) if (end>edge-height && start<edge) edge=start;
-    // Keep the same circular launcher even when no free slot exists.
-    const safeEdge = edge-height>=top ? edge : limit;
-    launcher.style.bottom = Math.ceil(innerHeight-safeEdge)+'px';
+    // Leave the page controls reachable even in short windows. Visibility
+    // preserves the geometry for the next scroll, resize or layout change.
+    if (edge-height < top) {
+      if (document.activeElement !== launcher) launcher.style.visibility = 'hidden';
+      return;
+    }
+    launcher.style.bottom = Math.ceil(innerHeight-edge)+'px';
+    launcher.style.visibility = '';
   }
+  launcher.addEventListener('blur', () => requestAnimationFrame(placeLauncher));
   const observer = new ResizeObserver(placeLauncher);
   for(const node of [banner,dock,launcher]) if(node) observer.observe(node);
   // Opening optional fields can shift consent or a submit action without scrolling.
-  for (const area of document.querySelectorAll('#contact.lp81-inquiry,.lp81-contact-bar')) observer.observe(area);
+  for (const area of document.querySelectorAll('#contact.lp81-inquiry,.lp81-contact-bar,.v81-home-audience,.v81-general')) observer.observe(area);
+  for (const area of document.querySelectorAll('main .land-list, main .land-find')) observer.observe(area);
   window.addEventListener('resize',placeLauncher);
   function finishMotion(event){
     if(event.target!==banner)return;
@@ -171,12 +197,15 @@
   }
   banner.addEventListener('animationend',finishMotion);
   banner.addEventListener('animationcancel',finishMotion);
-  let settled;
+  let settled, placementFrame;
   function afterScroll() {
     clearTimeout(settled);
     // The footer can scroll past several controls in 120 ms.
-    if (footerRoot && footerRoot.getBoundingClientRect().top < innerHeight) {
-      placeLauncher();
+    if (innerHeight <= 700 || footerRoot && footerRoot.getBoundingClientRect().top < innerHeight) {
+      if (!placementFrame) placementFrame=requestAnimationFrame(() => {
+        placementFrame=0;
+        placeLauncher();
+      });
     } else {
       settled=setTimeout(placeLauncher,120);
     }

@@ -13,6 +13,21 @@
   const list = document.getElementById(field.getAttribute('aria-controls'));
   const rows = Array.from(list.children,
     element => ({element, name: normalize(element.dataset.dealer || element.dataset.supplier)}));
+  for (const row of rows) {
+    if (!row.element.dataset.products) continue;
+    const anchor = row.element.querySelector('a[href]');
+    const summary = row.element.querySelector('small');
+    const original = anchor.getAttribute('href');
+    const overview = summary.textContent;
+    const terms = new Map(Object.entries(JSON.parse(row.element.dataset.products)));
+    row.explain = key => {
+      const found = terms.get(key);
+      const href = new URL(original,location.href);
+      if (found) href.searchParams.set('product',found[0]);
+      anchor.setAttribute('href',found ? href.href : original);
+      summary.textContent = found ? found[1] : overview;
+    };
+  }
   const directoryTools = controls.parentElement;
   const ownOffer = directoryTools.querySelector('.sd81-own-offer');
   if (ownOffer && new URLSearchParams(location.search).get('equipment') === 'industrial') {
@@ -29,6 +44,7 @@
     for (const row of rows) {
       const inTopic = !topic || row.element.dataset.topics.split(' ').includes(topic);
       row.element.hidden = !inTopic || !words.every(word => row.name.includes(word));
+      row.explain?.(words.join(' '));
       if (!row.element.hidden) count++;
     }
     reset.hidden = !field.value && !topic;

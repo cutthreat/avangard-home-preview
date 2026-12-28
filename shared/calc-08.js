@@ -201,9 +201,85 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     return true;
   }, compactResult && renderRequestReview);
 
+  // A price being edited and an accepted amount are different states.
+  // Keep the input intact. No old or clamped payment can be quoted in the meantime.
+  let priceDraft;
+  const limitButton = document.createElement('button');
+  limitButton.type = 'button';
+  limitButton.className = 'button-secondary calc81-use-limit';
+  limitButton.hidden = true;
+  if (priceCanBeBlank) inputs.price.feedback.after(limitButton);
+  limitButton.addEventListener('click', () => {
+    const chosen = priceDraft?.limit;
+    if (chosen === undefined) return;
+    setInput('price', chosen);
+    inputs.price.number.focus({preventScroll:true});
+    // When the warning is removed the focused control changes height and
+    // the browser can anchor on the price, leaving the new amount under the header.
+    const amount = root.querySelector('.calc81-mobile-payment');
+    if (!amount || !amount.getClientRects().length) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== inputs.price.number || !amount.getClientRects().length) return;
+      const pane = root.closest('.calc-drawer-content');
+      const top = pane ? pane.getBoundingClientRect().top :
+        Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0);
+      const bottom = pane ? pane.getBoundingClientRect().bottom :
+        Math.min(innerHeight, document.querySelector('.v81-mobile-destinations')?.getBoundingClientRect().top || innerHeight);
+      // Keep the input in sight even on very short screens or with enlarged text.
+      const by = Math.min(0, Math.max(amount.getBoundingClientRect().top - top - 10,
+        inputs.price.number.getBoundingClientRect().bottom - bottom + 10));
+      if (by < -1) (pane || window).scrollBy({top: Math.floor(by), behavior: 'instant'});
+    });
+  });
+
+  function priceError() {
+    if (!priceDraft) return 'Укажите стоимость в ' + state.currency + '.';
+    if (priceDraft.limit === undefined) return 'Введите цену целым числом в ' + state.currency + '.';
+    return 'Укажите цену ' + (priceDraft.low ? 'от ' : 'до ') +
+      number.format(priceDraft.limit) + ' ' + state.currency + '.';
+  }
+
+  function editPrice(input) {
+    const value = input.valueAsNumber;
+    const [min, max] = inputLimits().price;
+    const low = value < min;
+    const high = !programPrice && value > max;
+    if (Number.isSafeInteger(value) && !low && !high) {
+      setInput('price', value);
+      return;
+    }
+    priceDraft = input.value || input.validity.badInput ? {
+      text: input.value, low, limit: low ? min : high ? max : undefined,
+    } : undefined;
+    setInput('price', null);
+  }
+
+  function syncPriceMessage(missing) {
+    const {number: input, feedback} = inputs.price;
+    if (!missing) priceDraft = undefined;
+    root.toggleAttribute('data-price-error', !!priceDraft);
+    limitButton.hidden = priceDraft?.limit === undefined;
+    if (!limitButton.hidden) {
+      const amount = number.format(priceDraft.limit) + ' ' + state.currency;
+      limitButton.textContent = 'Указать ' + amount;
+      limitButton.setAttribute('aria-label', 'Указать ' + amount + ' для расчёта');
+    }
+    const notice = root.querySelector('[data-calc-needs-price]');
+    notice.textContent = priceDraft ? 'Проверьте стоимость имущества.' : 'Платежи появятся после ввода стоимости.';
+    if (priceDraft) {
+      feedback.textContent = priceError();
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      input.removeAttribute('aria-invalid');
+    }
+    const jump = root.querySelector('[data-mobile-calc="lc-payment-results"] .calc81-mobile-estimate');
+    if (jump) jump.textContent = priceDraft ? 'К цене' : 'К платежам';
+    if (missing) root.removeAttribute('data-mobile-result');
+  }
+
   function showMissingPrice() {
     const {number: field, feedback} = inputs.price;
-    feedback.textContent = 'Укажите стоимость в ' + state.currency + '.';
+    feedback.textContent = priceError();
     field.setAttribute('aria-invalid', 'true');
     field.focus({preventScroll: true});
     field.scrollIntoView({block: 'center'});
@@ -315,7 +391,8 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       field.number.min = min;
       if (!acceptsIndividualPrice) field.number.max = max;
       field.number.readOnly = min === max || lockedPrice || paymentLocked;
-      field.number.value = state[name];
+      if (!priceMissing || !priceDraft) field.number.value = state[name];
+      else if (field.number.value !== priceDraft.text) field.number.value = priceDraft.text;
       const sliderValue = Math.min(max, state[name] ?? min);
       // The slider must be able to represent every whole amount in the input.
       Object.assign(field.range, {min, max, step: 1, value: sliderValue,
@@ -663,7 +740,21 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     const payment = money(plan.first, 2);
     root.querySelectorAll('[data-result-payment]').forEach(field => { field.textContent = decimal.format(plan.first); });
     root.querySelectorAll('[data-result-unit]').forEach(field => { field.textContent = state.currency; });
-    root.querySelectorAll('[data-result-caption]').forEach(field => { field.textContent = caption; });
+    const forWhom = root.hasAttribute('data-show-client')
+      ? (state.client === 'legal' ? 'Для бизнеса и ИП' : 'Для себя') : '';
+    root.querySelectorAll('[data-result-caption]').forEach(field => {
+      field.textContent = forWhom ? forWhom + ' · ' + (mode === 'diff' ? 'первый платёж' : 'в месяц') : caption;
+    });
+    const comparisonLabel = root.querySelector('[data-mobile-comparison] .calc81-estimate-label');
+    if (comparisonLabel && forWhom) {
+      let badge = comparisonLabel.querySelector('[data-comparison-client]');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.setAttribute('data-comparison-client','');
+        comparisonLabel.prepend(badge);
+      }
+      badge.textContent = forWhom + ' · ';
+    }
     const liveResult = compactResult.querySelector('[data-result-live]');
     let mobileSubject = compactResult.querySelector('[data-mobile-subject]');
     if (!mobileSubject && objectContext) {
@@ -874,12 +965,13 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     if (!missingPrice) inputs.price.number.removeAttribute('aria-invalid');
     if (formattedPrice) formattedPrice.textContent = missingPrice ? '' : number.format(state.price);
     if (priceCanBeBlank) {
+      syncPriceMessage(missingPrice);
       root.toggleAttribute('data-object-price-missing', missingPrice);
       root.querySelector('[data-calc-needs-price]').hidden = !missingPrice;
     }
     if (objectContext) {
       objectPriceNote.textContent = missingPrice ? 'Введите цену из предложения продавца.' : priceSourceText() || '';
-      objectPriceNote.hidden = !objectPriceNote.textContent;
+      objectPriceNote.hidden = !!priceDraft || !objectPriceNote.textContent;
     }
     const requestedAdvance = individualAdvance && state.advance < inputLimits().advance[0];
     const individual = !missingPrice && (requestedAdvance || Boolean(programPrice && state.price > programPrice[1]));
@@ -963,6 +1055,7 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
   }
 
   function setInput(name, value) {
+    if (name === 'price' && value !== null) priceDraft = undefined;
     if (!targetDraft && value !== state[name]) confirmedTarget = undefined;
     if (name === 'price' && value !== null) inputs.price.number.removeAttribute('aria-invalid');
     if (name === 'price' && value !== state.price) objectPriceOrigin = undefined;
@@ -974,8 +1067,8 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     field.range.addEventListener('input', () => setInput(name, field.range.valueAsNumber));
     if (compactResult || name==='residual') field.number.addEventListener('input', () => {
       const value = field.number.valueAsNumber;
-      if (priceCanBeBlank && name === 'price' && field.number.value === '' && !field.number.validity.badInput) {
-        setInput(name, null);
+      if (priceCanBeBlank && name === 'price') {
+        if (!field.number.readOnly) editPrice(field.number);
         return;
       }
       if (field.number.readOnly || !Number.isSafeInteger(value) || !field.number.validity.valid) return;
@@ -983,8 +1076,8 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     });
     function commitNumber() {
       if (field.number.readOnly) return;
-      if (priceCanBeBlank && name === 'price' && field.number.value === '' && !field.number.validity.badInput) {
-        setInput(name, null);
+      if (priceCanBeBlank && name === 'price') {
+        if (!field.number.readOnly) editPrice(field.number);
         return;
       }
       const value = field.number.valueAsNumber;
@@ -1312,6 +1405,7 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
         !Number.isSafeInteger(saved.advance) || !Number.isSafeInteger(saved.term)) return false;
     state.client = saved.client;
     state.currency = saved.currency;
+    priceDraft = undefined;
     state.price = saved.price;
     state.advance = saved.advance;
     state.term = saved.term;
@@ -1405,9 +1499,17 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
 (() => {
   const inlineCalculator = document.querySelector('.embedded-calc');
   const inlineParams = new URLSearchParams(location.search);
-  const clientParameter = inlineParams.has('av-calc') ? '' : inlineParams.get('client');
+  // A direct calculator link wins. A single unambiguous search audience
+  // is only a starting value. Subsequent edits belong to this history entry.
+  const searchedClients = inlineParams.getAll('scope');
+  const fromScope = searchedClients.length === 1
+    ? new Map([['personal','physical'], ['business','legal']]).get(searchedClients[0]) : undefined;
+  const clients = inlineParams.getAll('client');
+  const clientParameter = inlineParams.has('av-calc') ? undefined
+    : clients.length === 1 ? clients[0] : clients.length ? undefined : fromScope;
   const inlineClient = inlineCalculator?.dataset.program === 'general' && ['physical','legal'].includes(clientParameter)
     ? clientParameter : undefined;
+  if (inlineCalculator?.dataset.program === 'general') inlineCalculator.dataset.showClient = '';
   const inlineApplication = inlineCalculator && initLeasingCalculator(inlineCalculator, undefined, inlineClient);
   const programmeRequest = document.querySelector('[data-programme-request]');
   if (programmeRequest && inlineApplication) {
@@ -1429,6 +1531,65 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
   const templates = new Map([...document.querySelectorAll('template[data-calculator-template]')]
     .map(template => [template.dataset.calculatorTemplate, template]));
   const mounted = new Map();
+  // The same listing can be requested for a person or a company. Scope is
+  // local to this destination. A direct visit never reads a previous choice.
+  const field = document.querySelector('main [data-catalogue-choice] select[name="audience"]');
+  const labels = new Map([['legal', 'Юридическое лицо или ИП'], ['physical', 'Физическое лицо']]);
+  const toRole = value => [...labels].find(([, label]) => value === label)?.[0];
+  const direct = inlineParams.getAll('av-calc');
+  const chosen = direct.length ? direct.length === 1 && clients.length === 1 && clients[0] : fromScope;
+  const entryPoints = field ? Array.from(document.querySelectorAll('a[data-calc-subject][data-calculator-open]'))
+    .filter(a => !a.closest('#model-audience') && !a.hasAttribute('data-calc-business-only') &&
+      (!direct.length || direct[0] === a.dataset.calculatorOpen)) : [];
+  const originalClients = new Map(entryPoints.map(a => [a, a.dataset.calculatorClient || '']));
+  function pointTo(client) {
+    if (!labels.has(client)) return;
+    for (const a of entryPoints) {
+      a.dataset.calculatorClient = client;
+      const url = new URL(a.href);
+      if (!url.searchParams.has('av-calc') || url.origin !== location.origin) continue;
+      url.searchParams.set('client', client);
+      a.href = url.href;
+    }
+  }
+  function chooseClient(value) {
+    if (!field || !labels.has(value)) return;
+    if (field.value !== labels.get(value)) {
+      field.value = labels.get(value);
+      field.dispatchEvent(new Event('change', {bubbles:true}));
+    } else pointTo(value);
+  }
+  if (field) {
+    field.addEventListener('change', () => pointTo(toRole(field.value)));
+    if (field.value) pointTo(toRole(field.value));
+    else if (!direct.length || entryPoints.length) chooseClient(chosen);
+  }
+  // Follow the explicit choice only along known dual-audience destinations.
+  // Never change the global menu, file links, other companies or dedicated products.
+  const routes = Array.from(document.querySelectorAll('main a[data-catalogue-next]'),
+    a => [a, a.getAttribute('href')]);
+  const catalogue = document.querySelector('.catalogue-audience');
+  function updateDestinations() {
+    const scope = catalogue
+      ? (location.hash === '#for-business' ? 'business' : location.hash === '#for-self' ? 'personal' : '')
+      : (toRole(field?.value) === 'legal' ? 'business' : toRole(field?.value) === 'physical' ? 'personal' : '');
+    for (const [link,original] of routes) {
+      const next = link.dataset.catalogueNext || scope;
+      if (!next) {
+        if (link.getAttribute('href') !== original) link.setAttribute('href', original);
+        continue;
+      }
+      const url = new URL(original, location.href);
+      if (url.origin !== location.origin) continue;
+      url.searchParams.set('scope',next);
+      link.href = url.href;
+    }
+  }
+  if (routes.length) {
+    field?.addEventListener('change', updateDestinations);
+    if (catalogue) window.addEventListener('hashchange', updateDestinations);
+    updateDestinations();
+  }
   let session;
 
   function calculatorFor(trigger) {
@@ -1441,7 +1602,8 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     const template = templates.get(program);
     if (!template) return;
     const subject = trigger.dataset.calcSubject;
-    const slot = JSON.stringify([program, trigger.dataset.calcSource, trigger.dataset.calculatorClient || 'legal',
+    const initialClient = originalClients.get(trigger) ?? trigger.dataset.calculatorClient;
+    const slot = JSON.stringify([program, trigger.dataset.calcSource, initialClient || 'legal',
       trigger.hasAttribute('data-individual-advance'), trigger.hasAttribute('data-calc-business-only')]);
     if (!mounted.has(slot)) {
       const calculator = template.content.firstElementChild.cloneNode(true);
@@ -1459,9 +1621,15 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
         const name = calculator.querySelector('[data-calc-object-name]');
         name.textContent = subject;
         name.hidden = false;
-        calculator.querySelector('#lc-price').setAttribute('aria-describedby', 'lc-object-price-origin lc-price-limits');
+        calculator.querySelector('#lc-price').setAttribute('aria-describedby', 'lc-object-price-origin lc-price-limits lc-price-feedback');
       }
       const preferred = trigger.dataset.calculatorClient;
+      if (field && subject && !trigger.hasAttribute('data-calc-business-only')) {
+        calculator.dataset.showClient = '';
+        calculator.addEventListener('change', event => {
+          if (event.target.matches('input[name="client"]:checked')) chooseClient(event.target.value);
+        });
+      }
       if (trigger.hasAttribute('data-individual-advance')) calculator.setAttribute('data-individual-advance', '');
       const application = initLeasingCalculator(calculator, trigger.dataset.calcExample, preferred, slot);
       mounted.set(slot, {calculator, application});
@@ -1497,10 +1665,13 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
           privateOption.closest('label')?.setAttribute('hidden', '');
         }
       }
-      if (trigger.closest('#model-audience')) {
+      if (trigger.closest('#model-audience') || originalClients.has(trigger)) {
         const client = trigger.dataset.calculatorClient;
         const option = Array.from(calculator.querySelectorAll('input[name="client"]')).find(input => input.value === client);
         if (option && !option.checked && !option.disabled) option.click();
+      }
+      if (calculator.hasAttribute('data-show-client') && (field.value || trigger.closest('#model-audience'))) {
+        chooseClient(calculator.querySelector('input[name="client"]:checked')?.value);
       }
       drawer.showModal();
       content.scrollTop = 0;

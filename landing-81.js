@@ -50,6 +50,10 @@ if(kitLinks.length){
 const q=document.getElementById('land-q');
 if(!q)return;
 const status=q.nextElementSibling,box=status.nextElementSibling;
+const brandModels=q.hasAttribute('data-brand-models')
+  ? new Set([...document.querySelectorAll('main .land-list a[id^="model-"][href]')].map(a=>new URL(a.href).pathname.replace(/.*?(?=\/home\/)/,'')))
+  : null;
+const customer=document.querySelector('main [data-catalogue-choice] select[name="audience"]');
 const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
 // Ищем короткие названия по границе слова. «Дача» и «выдача» ведут к разным товарам.
 const wordsAtStart = new Map([
@@ -100,11 +104,12 @@ function show(){
  }
  const query=tonnes ? clean(tonnes.rest+' '+tonnes.from+' т') : clean(q.value);
  const paxQuery=clean(q.value).replace(/(6750) +(де|дп|de|dp)(?= |$)/g,'$1$2');
- const words=pax?paxQuery.split(' ').filter(w=>w.length>1).map(w=>/[0-9]/.test(w)?w:terms(w)[0]):terms(tonnes?tonnes.rest:query);
+ const words=brandModels ? query.split(' ').filter(Boolean) : pax?paxQuery.split(' ').filter(w=>w.length>1).map(w=>/[0-9]/.test(w)?w:terms(w)[0]):terms(tonnes?tonnes.rest:query);
  if(!words.length && !tonnes){status.textContent='';return}
  if(!window.landings81)return;
  // Separate short makes such as МАЗ from КамАЗ. Preserve partial model searches.
  let hits=window.landings81.filter(([url,title,kind,aliases])=>{
+   if(brandModels && !brandModels.has(url))return false;
    if(pax && (kind!=='bus' || url===location.pathname.replace(/.*?(?=\/home\/)/,'') || !url.startsWith('/home/lizing-dlya-chastnyh-lits-i-biznesa/')))return false;
    const text=clean(aliases ? title+' '+aliases : title);
    return words.every(word=>wordsAtStart.has(word) ? wordsAtStart.get(word).test(text) : text.includes(word));
@@ -147,11 +152,20 @@ function show(){
    const scores=new Map(hits.map(row=>[row,priority(row)]));
    hits.sort((a,b)=>scores.get(a)-scores.get(b));
  }
- status.textContent=rangeOnly?'Точного совпадения нет. Посмотрите раздел с подходящим диапазоном грузоподъёмности.':hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:tonnes?'Точного совпадения по грузоподъёмности нет. Попробуйте поиск по марке или модели.':pax?'Попробуйте другую марку или часть номера модели. Ниже можно выбрать тип рейса.':'Попробуйте указать только марку или тип имущества.';
+ status.textContent=brandModels && !hits.length ? 'Такой модели нет в списке. Проверьте название или оставьте заявку.' : rangeOnly?'Точного совпадения нет. Посмотрите раздел с подходящим диапазоном грузоподъёмности.':hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:tonnes?'Точного совпадения по грузоподъёмности нет. Попробуйте поиск по марке или модели.':pax?'Попробуйте другую марку или часть номера модели. Ниже можно выбрать тип рейса.':'Попробуйте указать только марку или тип имущества.';
  const visible=hits.slice(0,8);
  const distinct=visible.length<3 || new Set(visible.map(row=>row[2])).size>1;
- for(const [url,title,icon] of visible){
+ const audience=document.querySelector('.catalogue-audience');
+ // Only an explicit selection applies. The neutral catalogue also shows personal categories.
+ const scope=audience ? (location.hash==='#for-business'?'business':location.hash==='#for-self'?'personal':'') :
+  customer?.value==='Юридическое лицо или ИП' ? 'business' : customer?.value==='Физическое лицо' ? 'personal' : '';
+ for(const [url,title,icon,,dual] of visible){
  const a=document.createElement('a');a.href=url.startsWith("/")?"/avangard-home-preview"+url:url;
+ if(scope && dual===1 && a.origin===location.origin){
+   const dest=new URL(a.href);
+   dest.searchParams.set('scope',scope);
+   a.href=dest.href;
+ }
  if(distinct && icon){
    const img=new Image(20,20);img.alt='';img.src='/avangard-home-preview/assets/al81/web/'+icon+'.svg';a.append(img);
  }else a.className='land-text';
@@ -163,7 +177,7 @@ function show(){
 let loaded=false;
 function init(){
  if(loaded)return;loaded=true;
- const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=afdfc03d3c19';script.onload=()=>{show();if(pending?.list)restoreFocus()};
+ const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=10edc48398d9';script.onload=()=>{show();if(pending?.list)restoreFocus()};
  script.onerror=()=>{loaded=false;if(pending?.list)restoreFocus();status.textContent='Выберите направление в списке ниже.'};
  document.head.append(script)
 }
@@ -227,6 +241,10 @@ window.addEventListener('pageshow',()=>{
 function cancelRestore(){pending=null}
 for(const type of ['pointerdown','keydown','wheel','pagehide','hashchange'])
  window.addEventListener(type,cancelRestore,{passive:true});
+customer?.addEventListener('change',()=>{if(q.value.trim() && window.landings81)show()});
+if(document.querySelector('.catalogue-audience')){
+ window.addEventListener('hashchange',()=>{if(q.value.trim() && window.landings81)show()});
+}
 q.addEventListener('focus',init);
 q.addEventListener('input',()=>{cancelRestore();init();show()});
 })();

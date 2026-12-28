@@ -844,3 +844,61 @@
     } finally { button.disabled=false; }
   });
 })();
+
+// Use only the categories already visible on the supplier page. The query
+// never becomes a model, a price or an application without an explicit click.
+(() => {
+  const supplier = document.querySelector('.sv81-packaging');
+  const keys = new URLSearchParams(location.search).getAll('product');
+  if (!supplier || keys.length !== 1 || !/^[a-z0-9_]+$/.test(keys[0])) return;
+  const link = [...supplier.querySelectorAll('.sv81-supplier-products a[href]')].find(a =>
+    new URL(a.href).pathname.split('/').filter(Boolean).at(-1) === keys[0]);
+  if (!link) return;
+  const title = link.textContent.trim();
+  const intro = supplier.querySelector('.sv81-supplier-hero .v81-lead');
+  const catalog = supplier.querySelector('.sv81-supplier-actions a[href^="https:"]');
+  if (intro) {
+    const category = document.createElement('strong');
+    category.textContent = title;
+    intro.replaceChildren(category, document.createElement('br'),
+      'Уточните модель и цену у «Синергии». АВАНГАРД ЛИЗИНГ рассчитает платежи по предложению поставщика.');
+  }
+  if (catalog) {
+    catalog.href = link.href;
+    catalog.textContent = 'Модели у поставщика';
+  }
+  function suggestCategory() {
+    for (const field of document.querySelectorAll('.lp81-form textarea[name="comment"]')) {
+      const label = field.closest('label');
+      if (!label || !field.closest('#contact, .lp81-offer-drawer, dialog')) continue;
+      const use = document.createElement('button');
+      use.type = 'button';
+      use.className = 'text-link sv81-suggest-product';
+      const parts = () => field.value.split('\n');
+      const included = () => parts().some(line => line === title);
+      const next = () => (field.value ? field.value + '\n' : '') + title;
+      function refresh() {
+        use.textContent = (included() ? 'Убрать «' : 'Добавить «') + title + '»';
+        use.hidden = !included() && ((field.maxLength >= 0 && next().length > field.maxLength)
+          || field.value.toLocaleLowerCase('ru').includes(title.toLocaleLowerCase('ru')));
+      }
+      use.addEventListener('click', () => {
+        const lines = parts();
+        const i = lines.indexOf(title);
+        if (i < 0) field.value = next();
+        else {
+          lines.splice(i,1);
+          field.value = lines.join('\n');
+        }
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+      });
+      field.addEventListener('input', refresh);
+      field.form.addEventListener('reset', () => queueMicrotask(refresh));
+      label.after(use);
+      refresh();
+    }
+  }
+  if (document.readyState === 'loading' || document.readyState === 'interactive')
+    document.addEventListener('DOMContentLoaded', suggestCategory, {once:true});
+  else suggestCategory();
+})();

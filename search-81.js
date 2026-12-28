@@ -121,7 +121,7 @@
   // Resolve the sibling script from this bundle, including subdirectory and offline previews.
   const source = new URL('search-index.js', document.currentScript.src);
   const revision = document.querySelector('meta[name="av-prototype-version"]')?.content;
-  if (revision && source.protocol !== 'file:') source.searchParams.set('v', revision + '.industrial-v103.business-v105a.office-v106.realty-v110.warehouse-v111.special-v112.technique-v113.appliances-v114');
+  if (revision && source.protocol !== 'file:') source.searchParams.set('v', 'ce1a248c687b');
   let loading;
   let prepared;
   let renderId = 0;
@@ -201,6 +201,9 @@
     const heading = document.createElement('h3');
     const link = document.createElement('a');
     const target = siteUrl(item.url);
+    const phrase = query.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const product = item.equipment && Object.hasOwn(item.equipment,phrase) && item.equipment[phrase];
+    if (product) target.searchParams.set('product',product[0]);
     if (item.issues || item.issueAnchors) {
       const numbers = new Set(query.toLowerCase().match(/\d+/g) || []);
       const selected = item.issues?.filter(number => numbers.has(number));
@@ -216,14 +219,20 @@
         item.protocols.some(protocol => protocol.startsWith(number)));
       if (relevant.length === 1) target.searchParams.set('protocol', relevant[0]);
     }
-    if (!inline && target.origin === location.origin) target.searchParams.set('q', query);
-    if (!inline && scope && target.origin === location.origin) target.searchParams.set('scope', scope);
+    if (!inline && !product && target.origin === location.origin) target.searchParams.set('q', query);
+    const generalCalculator = item.url === '/home/lessees/ca/';
+    if ((!inline || item.catalogueChoice || generalCalculator) && scope && target.origin === location.origin) {
+      target.searchParams.set('scope', scope);
+      if (generalCalculator && !target.searchParams.has('client') && ['personal','business'].includes(scope)) {
+        target.searchParams.set('client', scope === 'personal' ? 'physical' : 'legal');
+      }
+    }
     link.href = target.href;
-    link.textContent = item.title;
+    link.textContent = item.resultTitle || item.title;
     link.dataset.searchResult = item.id;
     heading.append(link);
     const summary = document.createElement('p');
-    summary.textContent = item.description;
+    summary.textContent = product ? product[1] : item.description;
     row.append(meta, heading, summary);
     return row;
   }

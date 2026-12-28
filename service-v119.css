@@ -1107,3 +1107,8 @@ body.v81 #main .sv81-case-print .sv81-deal-photo figcaption { font-size:.875rem;
   .sv81-case-body aside { padding:20px var(--av-gutter); margin-inline:calc(-1 * var(--av-gutter)); border-radius:0; }
   body.v81 #main .sv81-case-body .sv81-deal-photo img { max-height:180px; }
 }
+@media (max-width:760px) {
+  body.v81 #main .sv81-case-print .sv81-case-body { grid-template-columns:minmax(0,1fr); gap:20px; }
+  body.v81 #main .sv81-case-print .sv81-deal-photo { grid-row:1; gap:6px; }
+  body.v81 #main .sv81-case-print .sv81-deal-photo img { max-height:clamp(132px,39vw,172px); }
+}

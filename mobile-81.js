@@ -930,10 +930,23 @@
     const heading = block.querySelector('#' + link.dataset.mobileCalc);
     if (!heading) return;
     event.preventDefault();
-    block.toggleAttribute('data-mobile-result', heading.id === 'lc-payment-results');
+    const payments = heading.id === 'lc-payment-results';
+    if (payments && block.hasAttribute('data-object-price-missing')) {
+      const price = block.querySelector('#lc-price');
+      price.focus({preventScroll:true});
+      price.scrollIntoView({block:'center'});
+      return;
+    }
+    block.toggleAttribute('data-mobile-result', payments);
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start' });
+    // Scrolling all ancestors scrolled the close button out of the dialog.
+    const drawer = block.closest('.calc-drawer');
+    const content = block.closest('.calc-drawer-content');
+    if (drawer && content) {
+      drawer.scrollTop = 0;
+      content.scrollTop = 0;
+    } else heading.scrollIntoView({ block: 'start' });
   });
 })();
 

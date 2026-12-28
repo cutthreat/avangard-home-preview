@@ -356,3 +356,21 @@ body.v81 .calc81 #lc-schedule-summary {text-wrap:balance}
 body.v81 .av-request .av-choices[data-field="audience"] .av-choice-items button[role="radio"][aria-checked="true"] {background:#fff;color:#171817;border-color:#b6b6b2;font-weight:700}
 body.v81 .av-request .av-choices[data-field="audience"] .av-choice-items button[role="radio"][aria-checked="true"][value="Физическое лицо"] {box-shadow:inset 0 -3px 0 var(--private-accent)}
 body.v81 .av-request .av-choices[data-field="audience"] .av-choice-items button[role="radio"][aria-checked="true"][value="Юридическое лицо или ИП"] {box-shadow:inset 0 -3px 0 var(--business-accent)}
+/* The audience is selected here, not the payment schedule or currency. */
+body.v81 #search-scope .v81-scopes span {border-radius:8px}
+body.v81 #search-scope .v81-scopes input:checked + span {
+  color:var(--ink);background:var(--paper);font-weight:650;-webkit-text-stroke:0;
+  box-shadow:inset 0 -3px var(--scope-line,var(--brand-yellow))
+}
+body.v81 #search-scope .v81-scopes input[value=business] + span {--scope-line:var(--brand-red)}
+body.v81 .lp81-form button.sv81-suggest-product {
+  display:flex;align-items:center;justify-self:start;text-align:start;max-width:100%;
+  grid-column:1/-1;min-height:44px;border:0;padding:0;background:none;white-space:normal;overflow-wrap:anywhere
+}
+body.v81 .lp81-form button.sv81-suggest-product[hidden] {display:none}
+body.v81 .py81 header a.py81-business-payment {
+  display:inline-flex;align-items:center;min-height:44px;max-width:100%;
+  text-align:start;line-height:1.45;text-wrap:balance
+}
+body.v81 .land #model-choice {scroll-margin-top:100px}
+body.v81 .land #model-choice:focus:not(:focus-visible) {outline:none}

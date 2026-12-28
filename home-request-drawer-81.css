@@ -24,3 +24,34 @@ body.v81 #main .v81-home-category-copy p {
   margin:7px 0 0; color:#525451; font-size:.9375rem; font-weight:400; line-height:1.4;
 }
 body.v81 #main .v81-asset-link:is(:hover,:focus-visible,:active) .v81-home-category-copy p {color:#525451}
+
+/* On phones the two destinations are the first catalogue rows. Keep the
+   section's accessible name, one content edge and one tap target per row. */
+@media (max-width:760px) {
+  body.v81 #main .v81-home > .v81-stage + #leasing-offers {margin-top:16px}
+  body.v81 #main .v81-home .v81-home-catalogue {
+    position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;
+    border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+  body.v81 #main .v81-home .v81-home-audience {
+    grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 12px;
+    border-block:1px solid var(--line)
+  }
+  body.v81 #main .v81-home .v81-home-audience a {
+    display:grid;grid-template-columns:clamp(76px,24vw,116px) minmax(0,1fr);
+    grid-template-rows:auto auto;align-content:center;gap:3px 12px;
+    padding:12px 0;border:none;border-radius:0;background:transparent
+  }
+  body.v81 #main .v81-home .v81-home-audience a + a {border-top:1px solid var(--line)}
+  body.v81 #main .v81-home .v81-home-audience a::before {
+    content:"";grid-column:1;grid-row:1 / 3;align-self:center;width:100%;
+    aspect-ratio:4 / 3;border-radius:10px;background:var(--audience-photo) 55% center/cover no-repeat
+  }
+  body.v81 #main .v81-home-audience a[data-home-choice="business"] {--audience-photo:url("assets/front-workshop.webp")}
+  body.v81 #main .v81-home-audience a[data-home-choice="personal"] {--audience-photo:url("assets/home.webp")}
+  body.v81 #main .v81-home .v81-home-audience a strong {align-self:end;line-height:1.3}
+  body.v81 #main .v81-home .v81-home-audience a span {align-self:start}
+  body.v81 #main .v81-home .v81-home-audience a:is(:hover,:focus-visible) strong {text-decoration-thickness:2px}
+  body.v81 #main .v81-home .v81-home-audience + .v81-general {margin-top:0}
+  body.v81 #main .v81-home .v81-home-categories-label {margin:24px 0 10px}
+}

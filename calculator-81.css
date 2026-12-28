@@ -1271,3 +1271,43 @@
 body.v81 .calc81[data-mobile-result] .lc-output:has(.calc81-request:not([hidden])) > :is([data-calc-example-price], [data-mobile-subject]) {
   display: none;
 }
+
+/* A rejected price has no payable amount. Keep the correction next to the input. */
+.v81 .calc81 .calc81-use-limit:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content:center;
+  flex-wrap:wrap;
+  column-gap:.3em;
+  row-gap:0;
+  white-space:normal;
+  min-height:44px;
+  padding:6px;
+  font-size:.8125rem;
+  line-height:1.35;
+  margin-top:6px;
+  background:var(--paper,#fff);
+  border:1px solid var(--line,#ccc);
+  text-decoration:none;
+  border-radius:10px;
+}
+.v81 .calc81[data-price-error] [data-feedback="price"] {margin-top:6px}
+.v81 .calc81[data-price-error] #lc-price-policy {display:none}
+.v81 .calc81 .calc81-use-limit[hidden] {
+  display:none !important;
+}
+.v81 .calc81[data-price-error] #lc-price { color:var(--ink); }
+@media (max-width:760px) {
+  .v81 .calc81[data-price-error]:not([data-tyre-program]) .calc81-mobile-payment {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .v81 .calc81[data-price-error] .calc81-mobile-payment > :not(a) { display:none !important; }
+  .v81 .calc81[data-price-error] .calc81-mobile-payment::before {
+    content:"Проверьте цену";
+    font-weight:600;
+    font-size:.875rem;
+  }
+}

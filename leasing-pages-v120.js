@@ -905,7 +905,8 @@
       const selections = children.slice(0, children.indexOf(contactRow)).filter(row =>
         !rows.includes(row) && (row.matches('.subject81,.av-choices,.av-choice-label') ||
         row.querySelector('select[name="audience"],select[name="subject"],select[name="region"]')));
-      const quote = [...selections, note, detail];
+      const suggestion = form.querySelector(':scope > .sv81-suggest-product');
+      const quote = [...selections, note, suggestion, detail];
       const order = {
         application: [...quote, upload, link, comparison],
         attachment: [upload, link, ...quote, comparison],
@@ -1102,13 +1103,17 @@
     }
   }
 
+  // Related items may separate a quick application from the full footer.
+  // A second chat there would discard the draft. Keep contacts and calculator.
+  const nearDraft = contact.querySelector('.lp81-quick-actions .lp81-quick-chat[data-deal-chat]');
+  if (nearDraft) document.querySelector('.v81-footer .foot-service .foot-chat')?.remove();
   if (!terminal) return;
   const service = document.querySelector('.v81-footer .foot-service');
   const officePhone = service?.querySelector('.foot-phones [href^="tel:"]');
   if (!officePhone || !intro) return;
   const phone = contact.querySelector(':scope > a[href^="tel:"],.lp81-inquiry-intro > a[href^="tel:"],.preview-alternatives > a[href^="tel:"]');
   const footerChat = service.querySelector('.foot-chat');
-  const chat = intro.querySelector(':scope > [data-deal-chat]') || footerChat;
+  const chat = nearDraft ? null : intro.querySelector(':scope > [data-deal-chat]') || footerChat;
   const bar = document.createElement('div');
   bar.className = 'lp81-contact-bar';
   const toggle = document.createElement('button');
