@@ -51,27 +51,47 @@ const q=document.getElementById('land-q');
 if(!q)return;
 const status=q.nextElementSibling,box=status.nextElementSibling;
 const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
-const terms=s=>clean(s).split(' ').filter(w=>w.length>1).map(w=>w.replace(/(ами|ах|ые|ой|ов|ая|ое|ую|ки|а|е|ы|у)$/,''));
+const terms=s=>clean(s).split(' ').filter(w=>w.length>1).map(w=>/^(?:автомобил(?:ь|и|я|ей|ю|ем)|авто)$/.test(w)?'автомобил':/^(?:погрузчики|погрузчиков)$/.test(w)?'погрузчик':w.replace(/(ами|ах|ые|ой|ов|ая|ое|ую|ки|а|е|ы|у)$/,''));
 function show(){
  box.replaceChildren();
  const pax=q.hasAttribute('data-pax-search');
+ const query=clean(q.value).replace(/(^| )(\d{2,4})т(?= |$)/g,'$1$2 т');
  const paxQuery=clean(q.value).replace(/(6750) +(де|дп|de|dp)(?= |$)/g,'$1$2');
- const words=pax?paxQuery.split(' ').filter(w=>w.length>1).map(w=>/[0-9]/.test(w)?w:terms(w)[0]):terms(q.value);
+ const words=pax?paxQuery.split(' ').filter(w=>w.length>1).map(w=>/[0-9]/.test(w)?w:terms(w)[0]):terms(query);
  if(!words.length){status.textContent='';return}
  if(!window.landings81)return;
  // Separate short makes such as МАЗ from КамАЗ. Preserve partial model searches.
- const hits=window.landings81.filter(([url,title,kind,aliases])=>{
+ let hits=window.landings81.filter(([url,title,kind,aliases])=>{
    if(pax && (kind!=='bus' || url===location.pathname.replace(/.*?(?=\/home\/)/,'') || !url.startsWith('/home/lizing-dlya-chastnyh-lits-i-biznesa/')))return false;
    const text=clean(aliases ? title+' '+aliases : title);
    return words.every(word=>word==='маз' ? /(?:^| )маз(?= |[0-9]|$)/.test(text) : text.includes(word));
  });
- // Put a category or model starting with the query ahead of substring matches.
- const search=clean(q.value);
- const priority=([url,title,,aliases])=>clean(title).startsWith(search)?0:
-   aliases && clean(aliases).startsWith(search)?1:
-   url.startsWith('/home/company/partners_dealers/')?3:2;
- if(hits.length>1)hits.sort((a,b)=>priority(a)-priority(b));
- status.textContent=hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:pax?'Попробуйте другую марку или часть номера модели. Ниже можно выбрать тип рейса.':'Попробуйте указать только марку или тип имущества.';
+ // Сначала точный раздел или модель. «25 т» — это грузоподъёмность, а не часть индекса 250.
+ const search=query;
+ const key=s=>terms(s).filter(w=>w!=='лизинг' && w!=='тонн').sort().join(' ');
+ const exact=key(search);
+ const capacity=!pax && !/\d[.,]\d/.test(q.value) && search.match(/(?:^| )(\d{2,4}) (?:т|тонн[аы]?)(?: |$)/)?.[1];
+ const tonnes=capacity && new RegExp('(?:^| )'+capacity+' (?:т|тонн[аы]?)(?: |$)');
+ if(tonnes)hits=hits.filter(row=>tonnes.test(clean(row[1])));
+ const priority=([url,title,,aliases])=>{
+   const name=clean(title);
+   if(name===search || name===search+' в лизинг')return -6;
+   if(exact && key(name)===exact)return -5;
+   if(aliases && clean(aliases)===search)return -4;
+   const item=name.replace(/ в лизинг$/,'');
+   if(exact==='автомобил' && item==='легковые автомобили')return -3;
+   if(tonnes)return item.split(' ').length;
+   if(!pax && !/\d/.test(search) && words.length===1 && item.split(' ').length<=2 &&
+       !/\d/.test(item) && terms(item).includes(exact))return -2;
+   if(name.startsWith(search))return 0;
+   if(aliases && clean(aliases).startsWith(search))return 1;
+   return url.startsWith('/home/company/partners_dealers/')?3:2;
+ };
+ if(hits.length>1){
+   const scores=new Map(hits.map(row=>[row,priority(row)]));
+   hits.sort((a,b)=>scores.get(a)-scores.get(b));
+ }
+ status.textContent=hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:tonnes?'Точного совпадения по грузоподъёмности нет. Попробуйте поиск по марке или модели.':pax?'Попробуйте другую марку или часть номера модели. Ниже можно выбрать тип рейса.':'Попробуйте указать только марку или тип имущества.';
  const visible=hits.slice(0,8);
  const distinct=visible.length<3 || new Set(visible.map(row=>row[2])).size>1;
  for(const [url,title,icon] of visible){
