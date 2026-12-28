@@ -68,13 +68,40 @@ const stem=w=>{
  return w.replace(/(ами|ах|ые|ой|ов|ая|ое|ую|ки|а|е|ы|у)$/,'');
 };
 const terms=s=>clean(s).split(' ').filter(w=>w.length>1).map(stem);
+// Parse tonnes before punctuation is removed. A capacity must never match digits
+// from a model index. Ranges denote categories, not individual machines.
+const readCapacity=raw=>{
+ // Latin T is also a model suffix (Chery iCar 03T). A bare "25t" is a unit.
+ raw=raw.trim().replace(/^([1-9]\d*(?:[.,]\d+)?)t$/i,'$1 т').replace(/(\d)\s+t(?=$|[\s.])/gi,'$1 т');
+ const match=/(^|[\s(])(\d+(?:[.,]\d+)?)(?:\s*[-–—]\s*(\d+(?:[.,]\d+)?))?\s*(?:тонн(?:а|ы|у)?|тн|т)(?=$|[\s).,;:/])/i.exec(raw);
+ if(!match)return null;
+ const left=raw.slice(0,match.index),right=raw.slice(match.index+match[0].length);
+ const range=!!match[3];
+ const parse=value=>/^\d{1,6}(?:[.,]\d{1,6})?$/.test(value)?Number(value.replace(',','.')):NaN;
+ const from=parse(match[2]),to=range?parse(match[3]):from;
+ const rest=(left+' '+right).trim();
+ return {from,to,range,rest,invalid:!(from>0 && to>=from) ||
+         /(?:^|[\s(])\d+[.,]?\s*$/.test(left) || /\d\s*(?:тонн(?:а|ы|у)?|тн|т)(?=$|[\s).,;:/])/i.test(rest)};
+};
+const titleTonnes=new Map();
+const compatible=(item,wanted)=>item && !item.invalid &&
+ (wanted.range ? item.range && item.from===wanted.from && item.to===wanted.to :
+   item.from<=wanted.from && item.to>=wanted.to);
+const byTitle=title=>{
+ if(!titleTonnes.has(title))titleTonnes.set(title,readCapacity(title));
+ return titleTonnes.get(title);
+};
 function show(){
  box.replaceChildren();
  const pax=q.hasAttribute('data-pax-search');
- const query=clean(q.value).replace(/(^| )(\d{2,4})т(?= |$)/g,'$1$2 т');
+ const tonnes=pax ? null : readCapacity(q.value);
+ if(!pax && (tonnes?.invalid || (!tonnes && /\d[\s.,–—-]*(?:тонн(?:а|ы|у)?|тн|т)(?=$|[\s).,;:/])/i.test(q.value) && /(?:^|[\s(])[-.,\d]/.test(q.value)))){
+   status.textContent='Укажите грузоподъёмность, например 25 т или 3,2 т.';return;
+ }
+ const query=tonnes ? clean(tonnes.rest+' '+tonnes.from+' т') : clean(q.value);
  const paxQuery=clean(q.value).replace(/(6750) +(де|дп|de|dp)(?= |$)/g,'$1$2');
- const words=pax?paxQuery.split(' ').filter(w=>w.length>1).map(w=>/[0-9]/.test(w)?w:terms(w)[0]):terms(query);
- if(!words.length){status.textContent='';return}
+ const words=pax?paxQuery.split(' ').filter(w=>w.length>1).map(w=>/[0-9]/.test(w)?w:terms(w)[0]):terms(tonnes?tonnes.rest:query);
+ if(!words.length && !tonnes){status.textContent='';return}
  if(!window.landings81)return;
  // Separate short makes such as МАЗ from КамАЗ. Preserve partial model searches.
  let hits=window.landings81.filter(([url,title,kind,aliases])=>{
@@ -93,9 +120,15 @@ function show(){
  const search=query;
  const key=s=>terms(s).filter(w=>w!=='лизинг' && w!=='тонн').sort().join(' ');
  const exact=key(search);
- const capacity=!pax && !/\d[.,]\d/.test(q.value) && search.match(/(?:^| )(\d{2,4}) (?:т|тонн[аы]?)(?: |$)/)?.[1];
- const tonnes=capacity && new RegExp('(?:^| )'+capacity+' (?:т|тонн[аы]?)(?: |$)');
- if(tonnes)hits=hits.filter(row=>tonnes.test(clean(row[1])));
+ let rangeOnly=false;
+ if(tonnes){
+   hits=hits.filter(row=>compatible(byTitle(row[1]),tonnes));
+   if(!tonnes.range){
+     const exactHits=hits.filter(row=>!byTitle(row[1]).range);
+     if(exactHits.length)hits=exactHits;
+     else rangeOnly=hits.length>0;
+   }
+ }
  const priority=([url,title,,aliases])=>{
    const name=clean(title);
    if(name===search || name===search+' в лизинг')return -6;
@@ -114,7 +147,7 @@ function show(){
    const scores=new Map(hits.map(row=>[row,priority(row)]));
    hits.sort((a,b)=>scores.get(a)-scores.get(b));
  }
- status.textContent=hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:tonnes?'Точного совпадения по грузоподъёмности нет. Попробуйте поиск по марке или модели.':pax?'Попробуйте другую марку или часть номера модели. Ниже можно выбрать тип рейса.':'Попробуйте указать только марку или тип имущества.';
+ status.textContent=rangeOnly?'Точного совпадения нет. Посмотрите раздел с подходящим диапазоном грузоподъёмности.':hits.length>8?'Первые 8 из '+hits.length+'. Уточните запрос.':hits.length?'Найдено вариантов — '+hits.length:tonnes?'Точного совпадения по грузоподъёмности нет. Попробуйте поиск по марке или модели.':pax?'Попробуйте другую марку или часть номера модели. Ниже можно выбрать тип рейса.':'Попробуйте указать только марку или тип имущества.';
  const visible=hits.slice(0,8);
  const distinct=visible.length<3 || new Set(visible.map(row=>row[2])).size>1;
  for(const [url,title,icon] of visible){
@@ -122,7 +155,7 @@ function show(){
  if(distinct && icon){
    const img=new Image(20,20);img.alt='';img.src='/avangard-home-preview/assets/al81/web/'+icon+'.svg';a.append(img);
  }else a.className='land-text';
- const label=document.createElement('span');label.textContent=title;
+ const label=document.createElement('span');label.textContent=(tonnes && byTitle(title).range?'Раздел по диапазону. ':'')+title;
  a.append(label);box.append(a);
  }
  if(!pending?.list)restoreFocus();

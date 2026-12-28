@@ -325,7 +325,46 @@ function setupIssueDirectory(shelf) {
     if (event.state != null) restore();
     else if (issueSelector) rememberIncomeSelection({instrument: issueSelector.querySelector(':checked').value});
   });
-  window.addEventListener('pageshow', () => requestAnimationFrame(restore));
+  // Persist the exact link only in the list's own history entry. Neither a
+  // direct URL nor an instrument switch is a return from an issue page.
+  const identity = () => [kind,filter.value,currency.value,state.value,page].join('\u001f');
+  shelf.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey) return;
+    const link = event.target.closest('.iv-row .iv-name a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self') ||
+        link.origin !== location.origin || link.pathname === location.pathname) return;
+    const issueReturn = {url:link.href, list:location.href, selection:identity()};
+    try {
+      history.replaceState({...history.state, issueReturn}, '');
+    } catch { /* Some offline viewers do not support updating history. */ }
+  });
+
+  window.addEventListener('pageshow', event => {
+    const saved = history.state?.issueReturn;
+    if (saved) {
+      const {issueReturn, ...rest} = history.state;
+      try { history.replaceState(rest, ''); } catch { /* Read-only preview. */ }
+    }
+    const returning = saved && (event.persisted ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
+    const before = identity();
+    const initialFocus = document.activeElement;
+    requestAnimationFrame(() => {
+      if (returning && (identity() !== before || document.activeElement !== initialFocus)) return;
+      restore();
+      if (!returning || document.activeElement !== document.body && document.activeElement !== document.documentElement) return;
+      const matches = saved.list === location.href && saved.selection === identity();
+      const link = matches && rows.filter(row => !row.hidden).map(row => row.querySelector('.iv-name a[href]'))
+        .find(a => a && a.href === saved.url && a.getClientRects().length);
+      const target = link || filter;
+      if (!target.getClientRects().length) return;
+      target.focus({preventScroll:true});
+      const rect = target.getBoundingClientRect();
+      const atPoint = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      if (!atPoint || !target.contains(atPoint)) target.scrollIntoView({block:'center',behavior:'instant'});
+    });
+  });
 }
 
 function setupInvestorContact(dialog) {

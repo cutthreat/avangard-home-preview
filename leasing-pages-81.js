@@ -192,21 +192,83 @@
   const comparison = form.querySelector('[data-comparison]');
   const terms = [...form.querySelectorAll('[data-comparison] [data-term]')];
   comparison?.addEventListener('invalid', () => { comparison.open = true; }, true);
-  const normalized = field => field.value.trim().replace(/[\s\u00a0]/g,'').replace(',','.');
-  function validateTerm(field) {
-    const v = normalized(field), n = Number(v);
-    const isTerm = field.name === 'compare_months', percent = field.name === 'compare_advance';
-    const problem = isTerm ? (!/^\d{1,3}$/.test(v) || n < 1) ? 'Укажите срок в целых месяцах от 1 до 999.' : ''
-      : !/^\d{1,12}(\.\d{1,2})?$/.test(v) ? 'Введите число с точностью до двух знаков после запятой.'
-      : percent && n > 100 ? 'Укажите аванс от 0 до 100 %.' :
-        field.name === 'compare_price' && n === 0 ? 'Цена должна быть больше нуля.' : '';
-    field.setCustomValidity(v ? problem : '');
+  // Preserve the original input while editing. Only monetary amounts may
+  // contain thousands groups, and never spaces in the fractional part.
+  function parseTerm(field) {
+    const raw = field.value.trim();
+    if (!raw) return {value:'', error:''};
+    const months = field.name === 'compare_months';
+    const percent = field.name === 'compare_advance';
+    if (months) {
+      if (!/^\d{1,3}$/.test(raw) || Number(raw) < 1) {
+        return {error:'Укажите целое число месяцев от 1 до 999 без пробелов.'};
+      }
+      return {value:String(Number(raw)), error:''};
+    }
+    if (percent) {
+      if (!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(raw) || Number(raw.replace(',', '.')) > 100) {
+        return {error:'Укажите от 0 до 100 без пробелов, например 20 или 20,5.'};
+      }
+      return {value:raw.replace('.', ','), error:''};
+    }
+    if (!/^(?:\d{1,12}|\d{1,3}(?:[ \u00a0\u202f]\d{3}){1,3})(?:[.,]\d{1,2})?$/.test(raw)) {
+      return {error:'Введите сумму, например 35 001,20 или 35001.20.'};
+    }
+    const [whole, fraction = ''] = raw.replace(/[ \u00a0\u202f]/g,'').split(/[.,]/);
+    if (field.name === 'compare_price' && !/[1-9]/.test(whole + fraction)) {
+      return {error:'Цена должна быть больше нуля.'};
+    }
+    const digits = whole.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+    return {value:digits + ',' + fraction.padEnd(2,'0'), error:''};
   }
-  for (const field of terms) field.addEventListener('input', () => validateTerm(field));
-  form.addEventListener('reset', () => terms.forEach(field => field.setCustomValidity('')));
+  const termNotices = new WeakMap();
+  function termFeedback(field, message) {
+    let note = termNotices.get(field);
+    if (!note && !message) return;
+    if (!note) {
+      note = document.createElement('span');
+      const row = field.closest('.comparison-grid');
+      if (row) row.style.alignItems = 'start';
+      note.id = 'lp81-error-' + field.name;
+      note.className = 'v81-field-error';
+      note.setAttribute('aria-live','polite');
+      field.setAttribute('aria-label', field.dataset.term);
+      field.after(note);
+      termNotices.set(field,note);
+    }
+    if (message) {
+      field.setAttribute('aria-invalid','true');
+      field.setAttribute('aria-describedby',note.id);
+    } else {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
+    note.hidden = !message;
+    if (note.textContent !== message) note.textContent = message;
+  }
+  function validateTerm(field, show = false) {
+    const {error} = parseTerm(field);
+    field.setCustomValidity(error);
+    termFeedback(field, show || field.hasAttribute('aria-invalid') ? error : '');
+  }
+  for (const field of terms) {
+    field.addEventListener('input', () => validateTerm(field));
+    field.addEventListener('blur', event => {
+      if (event.relatedTarget?.type !== 'submit') validateTerm(field, true);
+    });
+    field.addEventListener('invalid', () => validateTerm(field, true));
+  }
+  form.addEventListener('reset', () => terms.forEach(field => {
+    field.setCustomValidity('');
+    termFeedback(field, '');
+  }));
   function comparisonFields() {
-    const values = terms.filter(field => normalized(field)).map(field =>
-      field.dataset.term + ' — ' + normalized(field).replace('.',','));
+    const values = [];
+    for (const field of terms) {
+      const {value, error} = parseTerm(field);
+      if (error) return {};
+      if (value) values.push(field.dataset.term + ' — ' + value);
+    }
     return values.length ? {'Сравнение': [form.elements.compareCurrency.value, ...values].join('; ')} : {};
   }
   const optionalFields = form.querySelector('[data-lp81-optional-fields]');
@@ -736,13 +798,36 @@
       const added = quick.querySelector('.lp81-added-offer');
       const chatHint = quick.querySelector('.lp81-quick-chat-hint');
       const updateSummary = () => {
+        const url = form.elements.offer;
+        const hasLink = Boolean(url?.value.trim());
+        const hasFile = !!attachment.files.length;
+        const supplied = terms.filter(field => field.value.trim());
+        const badTerm = supplied.find(field => parseTerm(field).error);
         const parts = [];
-        if (form.elements.offer?.value.trim()) parts.push('ссылка');
-        if (attachment.files.length) parts.push(attachment.validity.valid ? 'файл' : 'файл с ошибкой');
-        if (terms.some(field => field.value.trim())) parts.push('условия');
+        if (hasLink) parts.push(url.validity.valid ? 'Ссылка добавлена' : 'Проверьте ссылку');
+        if (hasFile) parts.push(attachment.validity.valid ? 'Файл выбран' : 'Проверьте файл');
+        if (badTerm) parts.push('Проверьте поле «' + badTerm.dataset.term + '»');
+        else for (const field of supplied) {
+          const value = parseTerm(field).value;
+          if (field.name === 'compare_months') parts.push('Срок ' + value + ' мес.');
+          else if (field.name === 'compare_advance') parts.push('Аванс ' + value + '%');
+          else parts.push(field.dataset.term + ' ' + value + ' ' + form.elements.compareCurrency.value);
+        }
         added.hidden = !parts.length;
-        added.textContent = parts.length ? 'Указано: ' + parts.join(', ') + '.' : '';
-        addOffer.textContent = parts.length ? 'Изменить ссылку или файл' : 'Добавить ссылку или файл';
+        added.textContent = parts.join(' · ');
+        const termsOnly = supplied.length && !hasLink && !hasFile;
+        addOffer.dataset.signal = termsOnly || badTerm ? 'comparison' : 'attach';
+        const script = document.querySelector('script[src*="leasing-pages-"]');
+        if ((termsOnly || badTerm) && script) {
+          const mark = new URL('assets/al81/web/compare.svg',script.src);
+          addOffer.style.setProperty('--mark','url("' + mark.href + '")');
+        }
+        else addOffer.style.removeProperty('--mark');
+        if (badTerm) addOffer.textContent = 'Исправить условия сравнения';
+        else if (termsOnly) addOffer.textContent = 'Изменить условия сравнения';
+        else if (!parts.length) addOffer.textContent = 'Добавить ссылку или файл';
+        else if (supplied.length || hasLink && hasFile) addOffer.textContent = 'Изменить данные предложения';
+        else addOffer.textContent = hasLink ? 'Изменить ссылку' : 'Заменить файл';
         const hasText = Boolean(quick.avOfferText());
         chatHint.hidden = !hasText && !attachment.files.length;
         chatHint.textContent = (hasText && window.av81LiveLine
@@ -899,13 +984,26 @@
     }
     const route = '#lease-offer';
     let opener;
+    let returnFragment;
     function open(trigger) {
       if (drawer.open) return;
+      if (trigger) returnFragment = location.hash;
       opener = trigger || opener || launch;
       drawer.showModal();
       body.scrollTop = 0;
-      if (trigger?.hasAttribute('data-offer-compare')) {
+      const editTerms = trigger === addOffer && addOffer && terms.some(field => field.value.trim()) &&
+        !form.elements.offer?.value.trim() && !attachment.files.length;
+      const badTerm = terms.find(field => parseTerm(field).error);
+      const compareLink = trigger?.hasAttribute('data-offer-compare');
+      if (editTerms || badTerm || compareLink) {
         comparison.open = true;
+        const next = badTerm || terms.find(field => field.value.trim()) || terms[0];
+        if (badTerm) validateTerm(badTerm, true);
+        requestAnimationFrame(() => {
+          if (!drawer.open || !next || !comparison.open) return;
+          if (badTerm) next.focus({preventScroll:true});
+          (badTerm || comparison).scrollIntoView({block:badTerm?'center':'start', behavior:'instant'});
+        });
       }
       if (trigger && location.hash !== route) {
         try {
@@ -950,14 +1048,20 @@
       else if (drawer.open) drawer.close();
     }
     window.addEventListener('popstate', restore);
-    // Traversing back to #contact can move focus to the section after the dialog has closed.
+    // Native history traversal may focus the fragment or the page after
+    // dialog.close(). Restore only the opener for this exact return address.
     function restoreOpener(event) {
       restore();
-      if (!opener || location.hash !== '#contact' || !event.oldURL.endsWith(route)) return;
+      if (!opener || location.hash !== returnFragment || !event.oldURL.endsWith(route)) return;
       const trigger = opener;
+      const fragment = returnFragment;
       requestAnimationFrame(() => {
-        if (location.hash === '#contact' && !drawer.open && document.activeElement === contact &&
-            trigger.isConnected && trigger.getClientRects().length) {
+        if (location.hash !== fragment || drawer.open || opener !== trigger ||
+            !trigger.isConnected || !trigger.getClientRects().length) return;
+        const active = document.activeElement;
+        const target = fragment && document.getElementById(fragment.slice(1));
+        if (!active || active === document.body || active === document.documentElement ||
+            active === target || active === contact) {
           trigger.focus({preventScroll:true});
         }
       });
