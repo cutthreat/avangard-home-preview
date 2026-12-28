@@ -34,30 +34,42 @@
       nav.append(shortcut);
     }
     let active;
+    let anchorTop = 0;
     let readingLine = 0;
 
     function updateCurrent() {
-      let visible;
-      let nearestTop = -Infinity;
-      let visibleBottom = -Infinity;
-      let next;
-      let nextTop = Infinity;
+      const fragment = location.hash;
+      const bottomLimit = Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY) <= 2;
+      let visible, reached, next;
+      let nearestTop = -Infinity, previousBottom = -Infinity, nextTop = Infinity;
       for (const [link, target] of sections) {
         if (!target) continue;
         const {top, bottom} = target.getBoundingClientRect();
+        if (bottom <= top) continue;
+
+        // At the end of a page several links can share a single scroll position.
+        // Respect the chosen fragment only while its heading is actually at the destination.
+        if (link.hash === fragment && top >= anchorTop - 3 && top < innerHeight &&
+            (top <= anchorTop + 3 || bottomLimit)) reached = link;
         if (top <= readingLine && top >= nearestTop) {
           visible = link;
           nearestTop = top;
-          visibleBottom = bottom;
+          previousBottom = bottom;
         } else if (top > readingLine && top < nextTop) {
           next = link;
           nextTop = top;
         }
       }
-      // When the reading line falls in the gap, follow the nearby visible heading.
-      if (visibleBottom < readingLine && next && nextTop <= readingLine + 80) visible = next;
-      // When the preceding section is almost past, follow the next heading in the upper viewport.
-      if (page.classList.contains('truck116') && next && nextTop <= Math.min(innerHeight * .45, readingLine + 112) && visibleBottom <= readingLine + 48) visible = next;
+
+      // In a gap, follow the next heading only after the previous block passes the bar.
+      if (previousBottom < readingLine && next && nextTop <= readingLine + 80) visible = next;
+      if (reached) visible = reached;
+      if (destination) {
+        const form = destination.getBoundingClientRect();
+        if (form.bottom > anchorTop && form.top < innerHeight && destination.contains(document.activeElement)) {
+          visible = application;
+        }
+      }
       if (shortcut) {
         // The end of a short page may prevent the form reaching the reading line.
         // Keep the action stable when the first field receives focus or the keyboard opens.
@@ -85,8 +97,8 @@
       const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const clearance = headerHeight + barHeight + 18;
       page.style.setProperty('--lp81-anchor-offset', `${Math.max(0, clearance - scrollPadding)}px`);
-      // A visible heading just below the sticky bars should mark its section as current.
-      readingLine = Math.min(innerHeight * .4, clearance + Math.max(64, barHeight, innerHeight * .15));
+      anchorTop = clearance;
+      readingLine = clearance + Math.max(8, barHeight / 2);
       updateCurrent();
     }
 
@@ -120,6 +132,8 @@
       revealFragment(link.hash);
       if (moveFocus) focusSection(target);
       target.scrollIntoView({block: 'start'});
+      // No scroll event is emitted if both headings are already in view.
+      updateCurrent();
     });
 
     nav.dataset.ready = '';
@@ -129,7 +143,11 @@
     geometry.observe(page);
     document.fonts?.ready.then(updateGeometry);
     window.addEventListener('resize', updateGeometry);
+    window.addEventListener('hashchange', updateCurrent);
+    window.addEventListener('pageshow', updateCurrent);
     window.addEventListener('scroll', updateCurrent, {passive: true});
+    destination?.addEventListener('focusin', updateCurrent);
+    destination?.addEventListener('focusout', () => requestAnimationFrame(updateCurrent));
     updateGeometry();
   }
 
