@@ -71,9 +71,10 @@
 .v81 .mc-choice-index h2 {margin:0 0 6px;font-size:clamp(1.125rem,1.6vw,1.375rem)}
 .v81 .mc-choice-intro img[src$="truck-81.webp"] {object-position:88% center}
 .v81 .mc-choice-intro>.v81-media :is(picture,img) {position:absolute;inset:0}
+.v81 .mc-choice-list a:not(.mk-brand-link) {align-items:flex-start;padding-block:max(8px,calc(22px - .675em))}
 .v81 .mc-choice-list a {padding-inline:0;max-width:100%;width:fit-content;text-decoration-thickness:1px}
 .v81 .mc-choice-more summary {width:fit-content;max-width:100%;color:var(--ink);font-size:.92rem;font-weight:620}
-.v81 .mc-choice-more summary::after {flex:none}
+.v81 .mc-choice-more summary::after {flex:none;margin-inline-end:3px}
 .v81 .mc-choice-more summary:hover {color:var(--av-action-hover)}
 .v81 .mc-programme {margin-top:clamp(16px,2.5vw,36px)}
 .v81 .mc-programme .mc-jump {display:flex;flex-wrap:wrap;gap:0 26px}

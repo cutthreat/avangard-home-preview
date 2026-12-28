@@ -7,7 +7,7 @@
   const reset = controls.querySelector('.sd81-reset');
   const emptyMessage = topics.length
     ? 'Продавец не найден.'
-    : 'Совпадений нет. Измените запрос или передайте своё КП.';
+    : 'Совпадений нет. Попробуйте название компании или вид оборудования.';
   let topic = '';
   const normalize = text => text.toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const list = document.getElementById(field.getAttribute('aria-controls'));

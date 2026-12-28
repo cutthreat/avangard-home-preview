@@ -1115,7 +1115,7 @@ body.v81 #main .st113-parent .av-request .application-comment {display:none}
 
 /* One available audience fills the segment instead of leaving an empty cell. */
 @supports selector(:has(*)) {
- body.v81:has(#main :is(.st113,.ap114)) #leasing-calculator-panel .calc81-segment:has(> label[hidden] > input[name="client"]) {grid-template-columns:minmax(0,1fr)}
+ body.v81 #leasing-calculator-panel .calc81-segment:has(> label[hidden] > input[name="client"]) {grid-template-columns:minmax(0,1fr)}
 }
 
 /* A visible keyboard skip link has its own row, even after scrolling. */
