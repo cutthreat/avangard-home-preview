@@ -662,8 +662,11 @@
           hint.textContent = calculator.dataset.program === 'leaseback'
             ? 'Стоимость для примера. Укажите ориентировочную стоимость своего имущества.'
             : 'Цена для примера. Укажите цену продавца для своего расчёта.';
+          hint.dataset.defaultText = hint.textContent;
+          if (origin.dataset.offerLabel) hint.textContent = origin.dataset.offerLabel;
           inputs.before(hint);
-          origin.textContent = 'Расчёт по цене из примера.';
+          origin.dataset.defaultText = 'Расчёт по цене из примера.';
+          origin.textContent = origin.dataset.offerLabel || origin.dataset.defaultText;
         }
       }
       const summary = calculator.querySelector('[data-mobile-comparison]');
@@ -950,12 +953,15 @@ function setupPrintableSchedule81(dialog) {
   const back=()=>{dialog.querySelector('.schedule-preview')?.remove();document.querySelector('.schedule-paper')?.remove();};
   dialog.addEventListener('close',back);
   const open=btn('Версия для печати',()=>{
+    const positions = [dialog, ...dialog.querySelectorAll('.lc-table-scroll,.lc-payment-list')]
+      .map(el => [el, el.scrollTop, el.scrollLeft]);
     const paper=document.createElement('article');
     paper.className='schedule-paper';paper.lang='ru';
     const line=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;paper.append(el)};
     const get=s=>dialog.querySelector(s)?.textContent.trim()||'';
     line('h2','АВАНГАРД ЛИЗИНГ · График платежей');
     line('p',new Date().toLocaleDateString('ru-RU')+' · '+(dialog.querySelector('[name="schedule-mode"]:checked')?.parentElement.textContent.trim()||''));
+    if (dialog.dataset.planContext) line('p',dialog.dataset.planContext);
     line('p',get('#lc-schedule-summary'));
     if (get('.calc81-contract-currency-note:not([hidden])')) line('p',get('.calc81-contract-currency-note:not([hidden])'));
     line('p',['Аванс '+get('[data-schedule-deposit]'),'Выкуп '+get('[data-schedule-buyout]'),'Всего '+get('[data-schedule-total]')].join(' · '));
@@ -965,10 +971,19 @@ function setupPrintableSchedule81(dialog) {
     table.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
     paper.append(table);
     const view=document.createElement('section');view.className='schedule-preview';
-    const close=btn('К графику',()=>{back();open.focus()});
+    const close=btn('К графику',()=>{
+      back();
+      open.focus({preventScroll:true});
+      for (const [el,top,left] of positions) el.scrollTo({top,left,behavior:'instant'});
+    });
     const print=btn('Печать',()=>{document.body.append(paper);window.print()});
     const scroll=document.createElement('div');scroll.tabIndex=0;scroll.append(paper.cloneNode(true));
-    view.append(close,print,scroll);dialog.append(view);close.focus();
+    scroll.setAttribute('role','region');
+    scroll.setAttribute('aria-label','Просмотр графика перед печатью');
+    const hint=document.createElement('p');
+    hint.className='schedule-paper-hint';
+    hint.textContent='Прокрутите таблицу вправо, чтобы увидеть все столбцы.';
+    view.append(close,print,hint,scroll);dialog.append(view);close.focus();
   });
   open.className = 'button-secondary schedule-print-trigger';
   open.setAttribute('aria-label', 'Версия для печати');

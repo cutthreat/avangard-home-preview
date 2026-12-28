@@ -107,7 +107,21 @@
   };
   const bindings = new WeakMap();
   let sequence = 0;
+  // Keep the native selects in the tab sequence if their companion CSS is missing.
+  // The same group styles ship in choices-81.css and news-controls-81.css.
+  let choiceStyleReady = false;
+  function hasChoiceStyle() {
+    if (choiceStyleReady) return true;
+    if (!document.body) return false;
+    const probe = document.createElement('span');
+    probe.className = 'av-choice-source';
+    document.body.append(probe);
+    choiceStyleReady = getComputedStyle(probe).display === 'none';
+    probe.remove();
+    return choiceStyleReady;
+  }
   function upgrade(el) {
+    if (!hasChoiceStyle()) return;
     if (!el || el.multiple || el.matches('#lc-general-subject,#lc-asset,#tk81-number')) return;
     const bound = bindings.get(el);
     if (bound) return bound();

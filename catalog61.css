@@ -27,3 +27,50 @@
 @media(max-width:850px){.v81 #main .ct-guide{grid-template-columns:minmax(0,1fr);margin:28px 0;padding-top:24px}}
 @media(max-width:500px){.ct-options{grid-template-columns:minmax(0,1fr)}.v81 #main .ct-guide .sel-panel{padding:16px}.ct-guide .sel-copy button{width:100%}}
 .v81 #main .land .land-steps h2,.v81 #main .land .land-list h2{margin-block-end:20px}.v81 #main .ct-options label span{min-height:0}.ct-compare summary img{flex:none}
+
+/* The comparison total may include delivery. Only the supplier price is financed in this estimate. */
+.v81 #main .ct-compare .ct-calculate:not([hidden]) {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  line-height: 1.4;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.v81 #main .ct-compare .ct-calculate img { flex: none; }
+.v81 #main .ct-compare .ct-calculate span {
+  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: .19em;
+  text-decoration-thickness: 1px;
+}
+.v81 #main .ct-compare .ct-calculate:hover span { text-decoration-thickness: 2px; }
+.v81 #main .ct-compare .ct-calculate[hidden],
+.v81 #main .ct-compare .ct-status:empty { display: none; }
+.v81 #main .ct-compare .ct-status:not(:empty) { margin-block: 12px; font-size: .9375rem; font-weight:400; line-height:1.45; }
+.v81 #main .ct-compare .ct-inquiry[hidden] { display:none; }
+.v81 #main .ct-compare .ct-inquiry:not([hidden]) { display:inline-flex; min-height:44px; align-items:center; }
+@media (min-width: 851px) {
+  .v81 #main .ct-guide:has(.ct-compare[open]) .sel-panel {
+    position: sticky;
+    top: 80px;
+    align-self: start;
+  }
+}
+@media (max-height: 560px) {
+  .v81 #main .ct-guide:has(.ct-compare[open]) .sel-panel { position: static; }
+}
+.v81 #main .ct-compare .ct-total { overflow-wrap:anywhere; }
+.v81 #main .ct-compare .ct-calculate span { min-width:0; overflow-wrap:anywhere; }
+.v81 #main .ct-compare output { overflow-wrap:anywhere; }

@@ -100,7 +100,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
       const selection = mode?.value || 'annuity';
       const details = calculateSnapshot(selection);
       if (!details) return '';
-      const keys = ['Имущество', 'Программа', 'Клиент', 'Валюта', 'Стоимость', 'Источник стоимости',
+      const keys = ['Имущество', 'Программа', 'Клиент', 'Валюта', 'Стоимость', 'Источник стоимости', 'Условия расчёта',
         'Аванс', 'Срок', 'График', 'Сумма финансирования', 'Желаемый платёж',
         'Первый платёж', 'Последний платёж', 'Всего с авансом и выкупом', 'Выкуп'];
       const lines = keys.filter(key => details[key] !== undefined && details[key] !== null && details[key] !== '')

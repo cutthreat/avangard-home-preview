@@ -4,6 +4,7 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
   const leaseback = program === 'leaseback';
   const client = preferredClient || (['personal_car', 'home', 'house', 'model'].includes(program) ? 'physical' : 'legal');
   const compactResult = root.querySelector('[data-compact-result]');
+  const isCurrencyEstimate = () => state.client === 'physical' && state.currency !== 'BYN';
   const contractCurrencyNote = compactResult?.querySelector('.calc81-result-header') ? document.createElement('p') : null;
   if (contractCurrencyNote) {
     contractCurrencyNote.className = 'calc81-contract-currency-note';
@@ -108,14 +109,26 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
 
   const objectContext = root.hasAttribute('data-object-price');
   const objectPriceNote = root.querySelector('#lc-object-price-origin');
-  const objectPriceOrigins = {listing: 'Цена из объявления', example: 'Цена из примера расчёта'};
+  const objectPriceOrigins = {
+    listing: 'Цена из объявления', example: 'Цена из примера расчёта',
+    offer1: 'Цена продавца · первый вариант', offer2: 'Цена продавца · второй вариант'
+  };
+  const isOffer = () => objectPriceOrigin === 'offer1' || objectPriceOrigin === 'offer2';
   let objectPriceOrigin;
   const effectivePriceOrigin = () => {
+    if (isOffer() && state.currency !== 'BYN') return undefined;
     if (objectPriceOrigin !== 'listing') return objectPriceOrigin;
     const listing = root.dataset.objectPrice?.match(/^([\d ]+) (BYN|USD|EUR|RUB)$/);
     return listing && state.currency === listing[2] &&
       state.price === Number(listing[1].replaceAll(' ', '')) ? 'listing' : undefined;
   };
+  function priceSourceText() {
+    const origin = effectivePriceOrigin();
+    const label = objectContext && !subjectSelect && origin === 'example' && state.example?.label;
+    return label && label !== root.dataset.subject
+      ? objectPriceOrigins.example + ' «' + label + '»'
+      : objectPriceOrigins[origin];
+  }
   let result;
   let confirmedTarget;
   let targetDraft;
@@ -150,7 +163,11 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
       'Валюта': state.currency, 'Стоимость': money(state.price), 'Срок': state.term + ' мес.',
       'Источник': applicationSourcePage()
     };
-    if (effectivePriceOrigin()) details['Источник стоимости'] = objectPriceOrigins[effectivePriceOrigin()];
+    const priceSource = priceSourceText();
+    if (priceSource) details['Источник стоимости'] = priceSource;
+    if (isCurrencyEstimate()) {
+      details['Условия расчёта'] = 'Суммы в ' + state.currency + ' приведены для ориентира. По общим условиям платежи в BYN.';
+    }
     if (!result) {
       details['Программа'] += ' · индивидуальные условия';
       if (individualAdvance) details['Аванс'] = state.advance + '% · по запросу';
@@ -213,7 +230,19 @@ function initLeasingCalculator(root, preferredExample, preferredClient, slot = "
     form.querySelector('#lc-request-review').textContent = individual
       ? (programPrice ? 'Запрос по автомобилю' : 'Запрос индивидуальных условий') : 'Расчёт в заявке';
     form.querySelector('[data-edit]').textContent = individual ? 'К параметрам' : 'К расчёту';
-    form.querySelector('.av-request-brief').textContent = details['Стоимость'] + (individual && !individualAdvance ? '' : ' · ' + details['Срок']);
+    const brief = form.querySelector('.av-request-brief');
+    brief.textContent = details['Стоимость'] + (individual && !individualAdvance ? '' : ' · ' + details['Срок']);
+    let currencyInfo = form.querySelector('[data-request-currency-note]');
+    if (details['Условия расчёта'] && !currencyInfo) {
+      currencyInfo = document.createElement('p');
+      currencyInfo.className = 'calc81-price-origin';
+      currencyInfo.setAttribute('data-request-currency-note', '');
+      brief.after(currencyInfo);
+    }
+    if (currencyInfo) {
+      currencyInfo.textContent = details['Условия расчёта'] || '';
+      currencyInfo.hidden = !currencyInfo.textContent;
+    }
     form.querySelector('.calc81-request-caption').parentElement.hidden = individual;
     form.querySelector('.calc81-request-table').hidden = individual;
     form.querySelector('.calc81-request-details summary').textContent = individual ? 'Подробнее о заявке' : 'Подробнее о расчёте';
@@ -636,9 +665,17 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     root.querySelectorAll('[data-result-unit]').forEach(field => { field.textContent = state.currency; });
     root.querySelectorAll('[data-result-caption]').forEach(field => { field.textContent = caption; });
     const liveResult = compactResult.querySelector('[data-result-live]');
-    const mobileSubject = compactResult.querySelector('[data-mobile-subject]');
-    if (subjectSelect && mobileSubject) {
-      mobileSubject.textContent = subjectSelect.selectedOptions[0].textContent + ' · ' + money(state.price);
+    let mobileSubject = compactResult.querySelector('[data-mobile-subject]');
+    if (!mobileSubject && objectContext) {
+      mobileSubject = document.createElement('p');
+      mobileSubject.className = 'calc81-mobile-subject';
+      mobileSubject.setAttribute('data-mobile-subject', '');
+      compactResult.querySelector('.calc81-result-header').after(mobileSubject);
+    }
+    if (mobileSubject) {
+      const subject = subjectSelect && subjectSelect.selectedOptions[0].textContent;
+      const source = objectContext && priceSourceText();
+      mobileSubject.textContent = [subject, money(state.price), source].filter(Boolean).join(' · ');
     }
     const announcement = comparison?.hidden === false
       ? 'Первый платёж. Равные: ' + money(result.plans.annuity.first, 2)
@@ -708,7 +745,11 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     const summary = dialog.querySelector('#lc-schedule-summary');
     if (compactSchedule) {
       const subject = subjectSelect ? subjectSelect.selectedOptions[0].textContent + ' · ' : '';
-      summary.textContent = subject + state.term + ' мес. · ' + state.currency;
+      const priceSource = priceSourceText();
+      summary.textContent = [subject + state.term + ' мес.', state.currency, priceSource].filter(Boolean).join(' · ');
+      const printSubject = subjectSelect ? catalogueSubject : root.dataset.subject || subjects[program];
+      dialog.dataset.planContext = [printSubject, state.client === 'physical'
+        ? 'Физическое лицо' : 'Юридическое лицо или ИП'].filter(Boolean).join(' · ');
       dialog.querySelector('[data-apply-schedule]').textContent = root.querySelector('[data-apply][data-draft]') ? 'Обсудить расчёт' : requestMode(mode) === 'both'
         ? 'Оставить заявку с двумя графиками' : 'Оставить заявку с графиком';
       const metrics = {
@@ -799,8 +840,8 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
 
   function render() {
     root.dataset.calcAudience = state.client;
-    if (contractCurrencyNote) contractCurrencyNote.hidden = state.client !== 'physical' || state.currency === 'BYN';
-    if (scheduleCurrencyNote) scheduleCurrencyNote.hidden = state.client !== 'physical' || state.currency === 'BYN';
+    if (contractCurrencyNote) contractCurrencyNote.hidden = !isCurrencyEstimate();
+    if (scheduleCurrencyNote) scheduleCurrencyNote.hidden = !isCurrencyEstimate();
     if (priceLocked && !paymentLocked && !canEditTarget()) {
       if (targetDraft && (selectedResultMode() !== 'annuity' || comparison?.hidden === false)) {
         closeTargetEditor(false);
@@ -820,7 +861,16 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     }
     const missingPrice = priceCanBeBlank && state.price === null;
     const exampleNote = root.querySelector('[data-calc-example-price]');
-    if (exampleNote) exampleNote.hidden = missingPrice || objectPriceOrigin !== 'example' || !!objectContext;
+    if (exampleNote) {
+      if (!exampleNote.dataset.defaultText) exampleNote.dataset.defaultText = exampleNote.textContent;
+      const seller = isOffer() && priceSourceText();
+      const hint = root.querySelector('.calc81-example-hint');
+      if (seller) exampleNote.dataset.offerLabel = seller;
+      else delete exampleNote.dataset.offerLabel;
+      exampleNote.textContent = seller || exampleNote.dataset.defaultText;
+      if (hint) hint.textContent = seller || hint.dataset.defaultText;
+      exampleNote.hidden = missingPrice || (objectPriceOrigin !== 'example' && !isOffer()) || objectContext;
+    }
     if (!missingPrice) inputs.price.number.removeAttribute('aria-invalid');
     if (formattedPrice) formattedPrice.textContent = missingPrice ? '' : number.format(state.price);
     if (priceCanBeBlank) {
@@ -828,7 +878,7 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
       root.querySelector('[data-calc-needs-price]').hidden = !missingPrice;
     }
     if (objectContext) {
-      objectPriceNote.textContent = missingPrice ? 'Введите цену из предложения продавца.' : objectPriceOrigins[effectivePriceOrigin()] || '';
+      objectPriceNote.textContent = missingPrice ? 'Введите цену из предложения продавца.' : priceSourceText() || '';
       objectPriceNote.hidden = !objectPriceNote.textContent;
     }
     const requestedAdvance = individualAdvance && state.advance < inputLimits().advance[0];
@@ -973,6 +1023,10 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     checkbox.addEventListener('change', () => {
       if (targetDraft) closeTargetEditor(true);
       confirmedTarget = undefined;
+      if (checkbox.name === 'currency' && isOffer() && state.currency !== checkbox.value) {
+        objectPriceOrigin = undefined;
+        state.price = null;
+      }
       state[checkbox.name] = checkbox.value;
       selectClient();
 
@@ -986,6 +1040,10 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
   currencySelect?.addEventListener('change', () => {
     if (state.currency === currencySelect.value) return;
     confirmedTarget = undefined;
+    if (isOffer()) {
+      objectPriceOrigin = undefined;
+      state.price = null;
+    }
     state.currency = currencySelect.value;
     render();
   });
@@ -1196,6 +1254,7 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
       renderSchedule();
       dialog.showModal();
       if (compactSchedule) {
+        dialog.scrollTop = 0;
         scheduleScroll.scrollTop = 0;
         paymentList.scrollTop = 0;
         dialog.querySelector('#lc-schedule-title').focus({preventScroll: true});
@@ -1304,6 +1363,27 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
   window.addEventListener('pageshow', afterHistoryTraversal);
   window.addEventListener('popstate', afterHistoryTraversal);
 
+  application.useOffer = (price, variant) => {
+    if (!compactResult || ![1, 2].includes(variant) || !Number.isSafeInteger(price)) {
+      return 'Для точного расчёта укажите цену с копейками в заявке.';
+    }
+    const [min, max] = inputLimits().price;
+    if (price < min || price > max) {
+      return 'Онлайн можно рассчитать от ' + number.format(min) + ' до ' + number.format(max) +
+        ' BYN. Для другой суммы укажите цену в заявке.';
+    }
+    if (priceLocked || paymentLocked || targetDraft) {
+      return 'В калькуляторе зафиксирована стоимость или платёж. Сначала снимите фиксацию в текущем расчёте.';
+    }
+    if (currencySelect && !currencyAvailable('BYN')) return 'Для этой программы недоступен расчёт в BYN.';
+    resetCurrency();
+    objectPriceOrigin = 'offer' + variant;
+    confirmedTarget = undefined;
+    state.price = price;
+    root.removeAttribute('data-mobile-result');
+    render();
+    return '';
+  };
   const initialExample = examplesForClient()[0];
   if (restoreCalculation()) return application;
   if (objectContext) {
@@ -1389,18 +1469,17 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
     return mounted.get(slot);
   }
 
-  for (const trigger of document.querySelectorAll('[data-calculator-open]')) {
-    trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.setAttribute('aria-controls', drawer.id);
-    trigger.addEventListener('click', event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  function openCalculator(trigger, opener, offer) {
       if (session && !drawer.open) releaseDrawer(false);
-      if (session) return;
+      if (session) return 'Сначала закройте текущий расчёт.';
       const entry = calculatorFor(trigger);
-      if (!entry) return;
+      if (!entry) return 'Калькулятор недоступен. Укажите цену в заявке.';
       const {calculator, application} = entry;
-      event.preventDefault();
-      session = {trigger, calculator, application, x: window.scrollX, y: window.scrollY};
+      if (offer) {
+        const problem = application.useOffer(offer.price, offer.variant);
+        if (problem) return problem;
+      }
+      session = {trigger: opener, calculator, application, x: window.scrollX, y: window.scrollY};
       if (inlineCalculator) {
         const placeholder = document.createElement('div');
         placeholder.setAttribute('aria-hidden', 'true');
@@ -1426,7 +1505,24 @@ function calculateConfirmedHousing(parameters, annualRate, firstPaymentMode) {
       drawer.showModal();
       content.scrollTop = 0;
       close.focus({preventScroll: true});
+      return '';
+  }
+
+  for (const trigger of document.querySelectorAll('[data-calculator-open]')) {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', drawer.id);
+    trigger.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!openCalculator(trigger, trigger)) event.preventDefault();
     });
+  }
+  const quotes = document.querySelector('main .ct-compare:not([data-mode="share"])');
+  if (quotes) {
+    const sources = document.querySelectorAll('main [data-calculator-open][data-calc-subject]');
+    const trigger = sources.length === 1 ? sources[0] : null;
+    if (trigger && trigger.dataset.calculatorOpen !== 'general' && templates.has(trigger.dataset.calculatorOpen)) {
+      window.av81OpenQuote = (opener, price, variant) => openCalculator(trigger, opener, {price, variant});
+    }
   }
 
   // Context links remain on the object page and can be reopened directly.

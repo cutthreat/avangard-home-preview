@@ -99,3 +99,67 @@
   window.addEventListener('hashchange',openSection);
   openSection();
 })();
+
+// A reader can open a term, an answer or the catalogue and resume at the same link.
+(() => {
+  const article = document.querySelector('main article.enc81, main article.v81-article, main .lp81-type, main .lp81-index');
+  if (!article || !document.querySelector('main [data-section="leasing"]')) return;
+  // Only the glossary entry paired with the comparison in this resource list.
+  const term = article.querySelector('#lease-faq .lp81-resources a[href*="/aboutleasing/terminology/"]');
+  if (term && !term.querySelector('img,svg') && !term.hasAttribute('data-signal')) {
+    const book = new URL('assets/al81/web/109.svg', document.currentScript.src);
+    term.style.setProperty('--mark', 'url("' + book.href + '")');
+    term.dataset.signal = 'definition';
+  }
+  const links = () => Array.from(article.querySelectorAll('a[href]'));
+  const key = 'avReadingReturn';
+  function remember(hint) {
+    try {
+      const state = {...history.state};
+      if (hint) state[key] = hint;
+      else delete state[key];
+      history.replaceState(state, '');
+    } catch { /* Normal link navigation remains available. */ }
+  }
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.shiftKey || event.ctrlKey ||
+        event.altKey || event.metaKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || !article.contains(link) || link.origin !== location.origin ||
+        link.pathname === location.pathname || link.search || link.target && link.target !== '_self' ||
+        link.matches('[download],[data-calculator-open],[data-ask-topic],[aria-haspopup]')) return;
+    remember({path:location.pathname, hash:location.hash, index:links().indexOf(link),
+      to:link.pathname + link.hash, y:link.getBoundingClientRect().top});
+  });
+  window.addEventListener('pageshow', event => {
+    const hint = history.state?.[key];
+    if (!hint) return;
+    remember(null);
+    if ((!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') ||
+        hint.path !== location.pathname || hint.hash !== location.hash || !Number.isFinite(hint.y) ||
+        !Number.isInteger(hint.index) || document.querySelector('dialog[open]')) return;
+    const link = links()[hint.index];
+    if (!link || link.pathname + link.hash !== hint.to ||
+        (document.activeElement !== document.body && document.activeElement !== link)) return;
+    const group = link.closest('details');
+    if (group) group.open = true;
+    if (!link.getClientRects().length) return;
+    link.focus({preventScroll:true});
+    const guard = new AbortController();
+    const cancel = () => guard.abort();
+    for (const type of ['pagehide','wheel','touchstart','keydown','pointerdown']) {
+      window.addEventListener(type, cancel, {passive:true, capture:true, signal:guard.signal});
+    }
+    (document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(() => {
+      const stopped = guard.signal.aborted;
+      cancel();
+      if (stopped || document.activeElement !== link || document.querySelector('dialog[open]') ||
+          location.hash !== hint.hash) return;
+      const rect = link.getBoundingClientRect();
+      const top = Math.min(118, innerHeight / 4);
+      const bottom = Math.max(top, innerHeight - rect.height - 104);
+      if (rect.top >= top && rect.top <= bottom) return;
+      window.scrollBy({top:rect.top - Math.max(top,Math.min(hint.y,bottom)),behavior:'instant'});
+    }));
+  });
+})();
