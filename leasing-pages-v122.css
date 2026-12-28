@@ -1476,7 +1476,7 @@ body.v81 .lo81.lo81-request .lo81-case-link > span {padding:clamp(18px,3vw,40px)
 }
 
 /* The short request and its drawer share the same field and readable example. */
-body.v81 #main .lp81-inquiry:has([data-quick-placeholder]) .application-comment textarea[name="comment"] {
+body.v81 #main .lp81-inquiry:is(:has([data-quick-placeholder]), :has(.lp81-offer-drawer)) .application-comment textarea[name="comment"] {
   height: auto;
   min-height: calc(2lh + 22px);
   width: 100%;
@@ -1484,24 +1484,90 @@ body.v81 #main .lp81-inquiry:has([data-quick-placeholder]) .application-comment 
   field-sizing: content;
 }
 @supports (field-sizing: content) {
-  body.v81 #main .lp81-inquiry:has([data-quick-placeholder]) .application-comment textarea[name="comment"] {
+  body.v81 #main .lp81-inquiry:is(:has([data-quick-placeholder]), :has(.lp81-offer-drawer)) .application-comment textarea[name="comment"] {
     max-height: max(10lh, 35vh);
   }
 }
 @supports not (field-sizing: content) {
   @media (max-width: 520px), (min-width: 761px) and (max-width: 1040px) {
-    body.v81 #main .lp81-inquiry:has([data-quick-placeholder]) .application-comment textarea[name="comment"] {
+    body.v81 #main .lp81-inquiry:is(:has([data-quick-placeholder]), :has(.lp81-offer-drawer)) .application-comment textarea[name="comment"] {
       min-height: calc(3lh + 24px);
     }
   }
   @media (max-width: 420px) {
-    body.v81 #main .lp81-inquiry:has([data-quick-placeholder]) .application-comment textarea[name="comment"] {
+    body.v81 #main .lp81-inquiry:is(:has([data-quick-placeholder]), :has(.lp81-offer-drawer)) .application-comment textarea[name="comment"] {
       min-height: calc(4lh + 24px);
     }
   }
   @media (max-width: 365px) {
-    body.v81 #main .lp81-inquiry:has([data-quick-placeholder]) .application-comment textarea[name="comment"] {
+    body.v81 #main .lp81-inquiry:is(:has([data-quick-placeholder]), :has(.lp81-offer-drawer)) .application-comment textarea[name="comment"] {
       min-height: calc(5lh + 24px);
     }
   }
+}
+
+/* Keep each optional hint with its own label. Allow a second line only
+   when the available width is insufficient, including enlarged text. */
+body.v81 #main #lp81-offer-drawer .lp81-form :is(
+  label.application-comment,
+  label:has(> input:is([name="offer"],[name="objectDescription"])),
+  .lp81-upload > label
+):not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 600;
+}
+body.v81 #main #lp81-offer-drawer .lp81-form :is(
+  .application-comment > small, .lp81-upload > label > span,
+  label:has(> input:is([name="offer"],[name="objectDescription"])) > span
+) {
+  margin: 0;
+  font-size: .75rem;
+  font-weight: var(--av-weight-text, 400);
+  color: var(--muted);
+}
+body.v81 #main #lp81-offer-drawer .lp81-form :is(
+  input[name="offer"], input[name="objectDescription"], textarea[name="comment"]
+) {
+  flex: 0 0 100%;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  font-weight: var(--av-weight-text, 400);
+}
+body.v81 #main #lp81-offer-drawer .lp81-form :is(input[name="offer"],input[name="objectDescription"])::placeholder {
+  font-weight: var(--av-weight-text, 400);
+}
+body.v81 #main #lp81-offer-drawer details.lp81-offer-help:not([data-comparison]):has([name="objectDescription"]) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  max-width: none;
+  list-style: none;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line, #dadad8);
+}
+body.v81 #main #lp81-offer-drawer details.lp81-offer-help:has([name="objectDescription"]) > summary::-webkit-details-marker { display:none; }
+body.v81 #main #lp81-offer-drawer details.lp81-offer-help:has([name="objectDescription"]) > summary::before { content:none; }
+body.v81 #main #lp81-offer-drawer details.lp81-offer-help:has([name="objectDescription"]) > summary::after { content:'+'; font-size:1.25rem; }
+body.v81 #main #lp81-offer-drawer details.lp81-offer-help:has([name="objectDescription"])[open] > summary::after { content:'−'; }
+
+
+/* A narrow drawer leaves too little space to align the hints on the right. */
+@media (max-width: 365px) {
+  body.v81 #main #lp81-offer-drawer .lp81-form :is(
+    .application-comment > small, .lp81-upload > label > span,
+    label:has(> input:is([name="offer"],[name="objectDescription"])) > span
+  ) { flex-basis:100%; }
 }

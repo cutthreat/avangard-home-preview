@@ -931,6 +931,39 @@
     } else {
       drawer.before(launch);
     }
+    // The same controls serve every entry into this drawer. Move the actual
+    // rows before showModal so DOM order, Tab and reading order stay together.
+    function orderOfferFields(entry) {
+      const note = form.elements.comment?.closest('label');
+      const link = form.elements.offer?.type === 'url' ? form.elements.offer.closest('label') : null;
+      const extra = form.elements.objectDescription;
+      const detail = extra?.closest('details') || extra?.closest('label');
+      const children = Array.from(form.children);
+      const rows = [note, detail, upload, link, comparison].filter(Boolean);
+      if (!note || !rows.every(row => row.parentElement === form)) return;
+      const contactRow = children.find(row => row.contains(form.elements.phone) ||
+        row.matches('.av-consent-field, .lp81-form-actions'));
+      if (!contactRow) return;
+      const selections = children.slice(0, children.indexOf(contactRow)).filter(row =>
+        !rows.includes(row) && (row.matches('.subject81,.av-choices,.av-choice-label') ||
+        row.querySelector('select[name="audience"],select[name="subject"],select[name="region"]')));
+      const quote = [...selections, note, detail];
+      const order = {
+        application: [...quote, upload, link, comparison],
+        attachment: [upload, link, ...quote, comparison],
+        link: [link, upload, ...quote, comparison],
+        competing: [upload, comparison, link, ...quote],
+        terms: [comparison, ...quote, upload, link]
+      }[entry].filter(Boolean);
+      // When possible leave focusable controls (especially the file) in place.
+      let anchor = contactRow;
+      for (const row of order.reverse()) {
+        if (row.nextElementSibling !== anchor) form.insertBefore(row, anchor);
+        anchor = row;
+      }
+    }
+
+
     const route = '#lease-offer';
     let opener;
     let returnFragment;
@@ -957,22 +990,29 @@
       }
       if (trigger) returnFragment = location.hash;
       opener = trigger || opener || launch;
-      drawer.showModal();
-      body.scrollTop = 0;
-      const editTerms = trigger === addOffer && addOffer && terms.some(field => field.value.trim()) &&
+      const editTerms = opener === addOffer && !!addOffer && terms.some(field => field.value.trim()) &&
         !form.elements.offer?.value.trim() && !attachment.files.length;
       const badTerm = terms.find(field => parseTerm(field).error);
-      const compareLink = trigger?.hasAttribute('data-offer-compare');
-      if (editTerms || badTerm || compareLink) {
-        comparison.open = true;
-        const next = badTerm || terms.find(field => field.value.trim()) || terms[0];
-        if (badTerm) validateTerm(badTerm, true);
+      const compareLink = opener?.hasAttribute('data-offer-compare');
+      const entry = badTerm || editTerms ? 'terms'
+        : compareLink ? 'competing'
+        : opener?.hasAttribute('data-offer-url-first') ? 'link'
+        : opener === addOffer || opener?.dataset.signal === 'attach' ? 'attachment'
+        : 'application';
+      orderOfferFields(entry);
+      comparison.open = entry === 'terms' || entry === 'competing';
+      drawer.showModal();
+      body.scrollTop = 0;
+      // Opening the comparison must not scroll the promised upload off screen.
+      if (badTerm) {
+        validateTerm(badTerm, true);
         requestAnimationFrame(() => {
-          if (!drawer.open || !next || !comparison.open) return;
-          if (badTerm) next.focus({preventScroll:true});
-          (badTerm || comparison).scrollIntoView({block:badTerm?'center':'start', behavior:'instant'});
+          if (!drawer.open || !comparison.open) return;
+          badTerm.focus({preventScroll:true});
+          badTerm.scrollIntoView({block:'center', behavior:'instant'});
         });
       }
+
       if (trigger && location.hash !== route) {
         try {
           history.pushState({...history.state, lp81Offer: true}, '', route);
