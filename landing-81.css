@@ -189,3 +189,18 @@ body.v81 #main .land-pax [data-signal=bus]{--mark:url(assets/al81/web/bus.svg)}
  .land-crane .machinery-list h3{margin:0;padding:12px 0 0;border-top:1px solid #dedede;text-wrap:balance}
  .land-crane #crane-options.machinery-list .crane-links{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
 }
+
+/* Common visual column when a make badge appears beside category icons. */
+.v81 #main .land-list .land-grid.category-marks > a {
+    grid-template-columns: 36px minmax(0,1fr);
+    column-gap: 10px;
+    align-items: center;
+}
+.v81 #main .land-list .land-grid.category-marks > a > img {
+    justify-self: center;
+}
+.v81 #main .land-list .land-grid.category-marks > a > img.mk-sign {
+    width: 36px;
+    height: 24px;
+    object-fit: contain;
+}

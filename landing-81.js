@@ -51,7 +51,23 @@ const q=document.getElementById('land-q');
 if(!q)return;
 const status=q.nextElementSibling,box=status.nextElementSibling;
 const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
-const terms=s=>clean(s).split(' ').filter(w=>w.length>1).map(w=>/^(?:автомобил(?:ь|и|я|ей|ю|ем)|авто)$/.test(w)?'автомобил':/^(?:погрузчики|погрузчиков)$/.test(w)?'погрузчик':w.replace(/(ами|ах|ые|ой|ов|ая|ое|ую|ки|а|е|ы|у)$/,''));
+// Ищем короткие названия по границе слова. «Дача» и «выдача» ведут к разным товарам.
+const wordsAtStart = new Map([
+ ['маз', /(?:^| )маз(?= |[0-9]|$)/],
+ ['кафе', /(?:^| )кафе(?= |$)/],
+ ['ozon', /(?:^| )ozon(?= |$)/],
+ ['дом', /(?:^| )дом/],
+ ['дач', /(?:^| )дач/],
+]);
+const stem=w=>{
+ if(w==='кафе')return w;
+ if(/^дач(?:а|и|у|е|ах|ам)?$/.test(w))return 'дач';
+ if(/^подъемн(?:ый|ая|ые|ую|ого|ых)$/.test(w))return 'подъемн';
+ if(/^(?:автомобил(?:ь|и|я|ей|ю|ем)|авто)$/.test(w))return 'автомобил';
+ if(/^(?:погрузчики|погрузчиков)$/.test(w))return 'погрузчик';
+ return w.replace(/(ами|ах|ые|ой|ов|ая|ое|ую|ки|а|е|ы|у)$/,'');
+};
+const terms=s=>clean(s).split(' ').filter(w=>w.length>1).map(stem);
 function show(){
  box.replaceChildren();
  const pax=q.hasAttribute('data-pax-search');
@@ -64,8 +80,15 @@ function show(){
  let hits=window.landings81.filter(([url,title,kind,aliases])=>{
    if(pax && (kind!=='bus' || url===location.pathname.replace(/.*?(?=\/home\/)/,'') || !url.startsWith('/home/lizing-dlya-chastnyh-lits-i-biznesa/')))return false;
    const text=clean(aliases ? title+' '+aliases : title);
-   return words.every(word=>word==='маз' ? /(?:^| )маз(?= |[0-9]|$)/.test(text) : text.includes(word));
+   return words.every(word=>wordsAtStart.has(word) ? wordsAtStart.get(word).test(text) : text.includes(word));
  });
+ if(!pax){
+   const own=location.pathname.replace(/.*?(?=\/home\/)/,'');
+   if(hits.some(row=>row[0]===own)){
+     hits=hits.filter(row=>row[0]!==own);
+     if(!hits.length){status.textContent='Этот раздел уже открыт. Выберите вариант ниже.';return}
+   }
+ }
  // Сначала точный раздел или модель. «25 т» — это грузоподъёмность, а не часть индекса 250.
  const search=query;
  const key=s=>terms(s).filter(w=>w!=='лизинг' && w!=='тонн').sort().join(' ');
@@ -102,13 +125,13 @@ function show(){
  const label=document.createElement('span');label.textContent=title;
  a.append(label);box.append(a);
  }
- restoreFocus();
+ if(!pending?.list)restoreFocus();
 }
 let loaded=false;
 function init(){
  if(loaded)return;loaded=true;
- const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=128';script.onload=show;
- script.onerror=()=>{loaded=false;status.textContent='Выберите направление в списке ниже.'};
+ const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=afdfc03d3c19';script.onload=()=>{show();if(pending?.list)restoreFocus()};
+ script.onerror=()=>{loaded=false;if(pending?.list)restoreFocus();status.textContent='Выберите направление в списке ниже.'};
  document.head.append(script)
 }
 // Only the current catalogue entry owns the return position, never an application.
@@ -122,16 +145,25 @@ function remember(value){
    history.replaceState(state,'');
  }catch{/* Ordinary link navigation still works without history access. */}
 }
-box.addEventListener('click',event=>{
+// Preserve the catalogue entry only. A list return should also work without a search.
+const gridSelector='main .land-list .land-grid a[href]';
+const groups=[...document.querySelectorAll('main .land-list details')].filter(d=>d.querySelector('.land-grid'));
+const expanded=()=>groups.flatMap((d,index)=>d.open?[index]:[]);
+document.addEventListener('click',event=>{
  const link=event.target.closest('a[href]');
  if(!link || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey ||
     event.altKey || event.shiftKey || link.target==='_blank' || link.origin!==location.origin)return;
- remember({query:q.value,href:link.getAttribute('href'),y:link.getBoundingClientRect().top,atTop:window.scrollY<1,hash:location.hash});
+ const list=link.matches(gridSelector);
+ if(!list && !box.contains(link))return;
+ if(link.pathname===location.pathname && link.search===location.search)return;
+ remember({query:q.value,href:link.getAttribute('href'),list,open:expanded(),
+           y:link.getBoundingClientRect().top,atTop:window.scrollY<1,hash:location.hash});
 });
 function restoreFocus(){
  const item=pending;
  if(!item)return;
- const match=[...box.children].find(a=>a.getAttribute('href')===item.href);
+ const links=item.list ? document.querySelectorAll(gridSelector) : box.children;
+ const match=[...links].find(a=>a.getAttribute('href')===item.href && a.getClientRects().length);
  const layoutReady=document.fonts ? document.fonts.ready : Promise.resolve();
  layoutReady.then(()=>requestAnimationFrame(()=>{
    if(item!==pending || item.query!==q.value || location.hash!==item.hash)return;
@@ -150,11 +182,13 @@ function restoreFocus(){
 window.addEventListener('pageshow',()=>{
  const item=history.state?.[stateKey];
  if(!item || item.hash!==location.hash || typeof item.query!=='string' ||
-    !item.query.trim() || !Number.isFinite(item.y))return;
+    (!item.list && !item.query.trim()) || !Number.isFinite(item.y))return;
  remember(null);
+ if(Array.isArray(item.open))groups.forEach((group,i)=>{group.open=item.open.includes(i)});
  pending=item;
  q.value=item.query;
- if(window.landings81)show();
+ if(!item.query.trim())restoreFocus();
+ else if(window.landings81){show();if(item.list)restoreFocus()}
  else init();
 });
 function cancelRestore(){pending=null}
