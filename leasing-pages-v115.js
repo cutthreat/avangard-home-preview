@@ -443,7 +443,8 @@
         const saved = draftByItem.get(next);
         // A general enquiry without a chosen object is still the same enquiry
         // when the visitor selects an object for the first time.
-        const fromGeneralDraft = audience === 'general' && !key && !saved;
+        const fromGeneralDraft = !key && !saved && (!initial || audience === 'general');
+        if (fromGeneralDraft) draftByItem.delete(key);
         const attached = Boolean(attachment?.files.length);
         if (attached && !fromGeneralDraft) form.querySelector('[data-lp81-remove-file]')?.click();
         if (comment && !fromGeneralDraft) comment.value = saved?.comment ?? '';
@@ -545,7 +546,8 @@
   // Keep the visible choice and object context in the request the customer shares.
   form.avRequestText = () => {
     const subject = form.avChatSubject()?.title || container.dataset.selectedSubject?.trim();
-    const client = form.elements.audience?.value?.trim();
+    const client = form.elements.audience?.value?.trim() ||
+      (!form.elements.audience && audience === 'business' ? 'Юридическое лицо или ИП' : '');
     const region = form.elements.region?.value?.trim();
     const entered = form.avOfferText ? form.avOfferText() : form.elements.comment?.value.trim() || '';
     const enteredLines = entered.split('\n');
@@ -732,6 +734,70 @@
       updateSummary();
       intro.querySelector('p').textContent = container.dataset.offerIntro ||
         'Опишите имущество. К заявке можно добавить ссылку или файл продавца.';
+      // Ask for quote terms only where the page or programme identifies the subject.
+      // A hand-written brief (including a sale and leaseback) keeps priority.
+      const selected = container.dataset.selectedSubject?.trim();
+      const catalogue = page.matches('.lp81.land') && page.querySelector('.land-hero');
+      const isCatalogueItem = catalogue && selected && selected === subjectProgram &&
+        !subject && !picker && !container.dataset.offerIntro;
+      function quotePrompt() {
+        if (container.dataset.quickLabel || container.hasAttribute('data-owner-request')) return;
+        if (isCatalogueItem) {
+          const kind = catalogue.querySelector('[data-calculator-open]')?.dataset.calculatorOpen;
+          if (!kind || kind === 'general') return ['Имущество, цена и срок лизинга',
+            'Что выбрали, цена и валюта, срок в месяцах', 'Если цены пока нет, укажите примерный бюджет.'];
+          if (kind === 'home' || kind === 'commercial_realty') return ['Цена объекта, аванс и срок',
+            'Цена и валюта, первый взнос и срок в месяцах', 'Если ещё выбираете объект, укажите район и бюджет.'];
+          if (kind === 'equipment') return ['Количество, цена и срок лизинга',
+            'Количество, цена за единицу и срок в месяцах', 'Если сравниваете комплекты, укажите, что входит в цену.'];
+          return ['Цена, аванс и срок лизинга', 'Цена и валюта, аванс в процентах, срок в месяцах',
+            'Если цены пока нет, укажите примерный бюджет.'];
+        }
+        // Match programme identities from the request, never a keyword in article text.
+        switch (subjectProgram) {
+          case 'Транспорт и спецтехника в лизинг':
+            return ['Вид транспорта, цена и срок', 'Тип или модель, цена и валюта, срок в месяцах', 'Можно добавить ссылку на объявление или предложение продавца.'];
+        }
+      }
+      const prompt = quotePrompt();
+      if (prompt) {
+        const [label, hint, advice] = prompt;
+        const context = document.createElement('strong');
+        const applicant = document.createElement('span');
+        const field = quick.querySelector('.application-comment span');
+        const row = comment.closest('label');
+        const caption = row?.firstChild;
+        if (caption?.nodeType === Node.TEXT_NODE)
+          caption.replaceWith(document.createElement('span'), ' ');
+        const fullField = row?.querySelector('span:first-child');
+        function showQuoteContext() {
+          const choice = form.avChatSubject()?.title;
+          const title = choice || selected || subjectProgram;
+          const question = choice && (picker || subject) ? 'Цена, аванс и срок лизинга' : label;
+          field.textContent = question;
+          if (fullField) fullField.textContent = question;
+          note.placeholder = comment.placeholder = choice && (picker || subject)
+            ? 'Цена и валюта, аванс в процентах, срок в месяцах' : hint;
+          if (picker) mirror(comment, note);
+          const client = form.elements.audience?.value ||
+            (audience === 'business' ? 'Юридическое лицо или ИП' : '');
+          context.textContent = title;
+          applicant.textContent = client && !/для бизнеса/i.test(title)
+            ? ' · ' + (client === 'Юридическое лицо или ИП' ? 'Для бизнеса и ИП' : client)
+            : '';
+        }
+        intro.querySelector('p').replaceChildren(context, applicant, document.createElement('br'), advice);
+        showQuoteContext();
+        form.addEventListener('change', showQuoteContext);
+        form.addEventListener('reset', () => queueMicrotask(showQuoteContext));
+        drawer.addEventListener('close', showQuoteContext);
+        if (!container.dataset.offerComparisonLabel)
+          comparison.querySelector('summary').textContent = 'Сравнить с другим расчётом лизинга';
+        const termsLegend = comparison.querySelector('fieldset legend');
+        if (termsLegend) termsLegend.textContent = 'Условия другой лизинговой компании';
+        // The short action and the drawer must prepare the same description for chat.
+        quick.avRequestText = () => form.avRequestText();
+      }
       drawer.before(quick);
       quick.addEventListener('submit', event => { event.preventDefault(); open(launch); });
       chat.addEventListener('click', event => {
@@ -800,7 +866,19 @@
       else if (drawer.open) drawer.close();
     }
     window.addEventListener('popstate', restore);
-    window.addEventListener('hashchange', restore);
+    // Traversing back to #contact can move focus to the section after the dialog has closed.
+    function restoreOpener(event) {
+      restore();
+      if (!opener || location.hash !== '#contact' || !event.oldURL.endsWith(route)) return;
+      const trigger = opener;
+      requestAnimationFrame(() => {
+        if (location.hash === '#contact' && !drawer.open && document.activeElement === contact &&
+            trigger.isConnected && trigger.getClientRects().length) {
+          trigger.focus({preventScroll:true});
+        }
+      });
+    }
+    window.addEventListener('hashchange', restoreOpener);
     restore();
   }
 

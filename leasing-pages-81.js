@@ -390,7 +390,8 @@
   form.avChatSubject = () => {
     const chosen = selection?.();
     if (chosen?.['Тип'] && chosen?.['Имущество'])
-      return {key: chosen['Тип'], title: chosen['Имущество']};
+      return {key: chosen['Тип'], title: chosen['Объект'] ||
+        (chosen['Тип'] === picker.dataset.default && container.dataset.selectedSubject?.trim()) || chosen['Имущество']};
     const option = subject?.selectedOptions?.[0];
     const value = subject?.value?.trim();
     const title = option?.textContent.trim();
@@ -433,7 +434,8 @@
         const saved = draftByItem.get(next);
         // A general enquiry without a chosen object is still the same enquiry
         // when the visitor selects an object for the first time.
-        const fromGeneralDraft = audience === 'general' && !key && !saved;
+        const fromGeneralDraft = !key && !saved && (!initial || audience === 'general');
+        if (fromGeneralDraft) draftByItem.delete(key);
         const attached = Boolean(attachment?.files.length);
         if (attached && !fromGeneralDraft) form.querySelector('[data-lp81-remove-file]')?.click();
         if (comment && !fromGeneralDraft) comment.value = saved?.comment ?? '';
@@ -534,8 +536,9 @@
   }
   // Keep the visible choice and object context in the request the customer shares.
   form.avRequestText = () => {
-    const subject = form.avChatSubject()?.title || container.dataset.selectedSubject?.trim();
-    const client = form.elements.audience?.value?.trim();
+    const subject = form.avChatSubject()?.title || (!picker && container.dataset.selectedSubject?.trim());
+    const client = form.elements.audience?.value?.trim() ||
+      (!form.elements.audience && audience === 'business' ? 'Юридическое лицо или ИП' : '');
     const region = form.elements.region?.value?.trim();
     const entered = form.avOfferText ? form.avOfferText() : form.elements.comment?.value.trim() || '';
     const enteredLines = entered.split('\n');
@@ -722,6 +725,133 @@
       updateSummary();
       intro.querySelector('p').textContent = container.dataset.offerIntro ||
         'Опишите имущество. К заявке можно добавить ссылку или файл продавца.';
+      // Ask for quote terms only where the page or programme identifies the subject.
+      // A hand-written brief (including a sale and leaseback) keeps priority.
+      const selected = container.dataset.selectedSubject?.trim();
+      const catalogue = page.matches('.lp81.land') && page.querySelector('.land-hero');
+      const isCatalogueItem = catalogue && selected && selected === subjectProgram &&
+        !subject && !picker && !container.dataset.offerIntro;
+      function quotePrompt() {
+        if (container.dataset.quickLabel || container.hasAttribute('data-owner-request')) return;
+        if (isCatalogueItem) {
+          const kind = catalogue.querySelector('[data-calculator-open]')?.dataset.calculatorOpen;
+          if (!kind || kind === 'general') return ['Имущество, цена и срок лизинга',
+            'Что выбрали, цена и валюта, срок в месяцах', 'Если цены пока нет, укажите примерный бюджет.'];
+          if (kind === 'home' || kind === 'commercial_realty') return ['Цена объекта, аванс и срок',
+            'Цена и валюта, первый взнос и срок в месяцах', 'Если ещё выбираете объект, укажите район и бюджет.'];
+          if (kind === 'equipment') return ['Количество, цена и срок лизинга',
+            'Количество, цена за единицу и срок в месяцах', 'Если сравниваете комплекты, укажите, что входит в цену.'];
+          return ['Цена, аванс и срок лизинга', 'Цена и валюта, аванс в процентах, срок в месяцах',
+            'Если цены пока нет, укажите примерный бюджет.'];
+        }
+        // Match programme identities from the request, never a keyword in article text.
+        switch (subjectProgram) {
+          case 'Кассы и POS-терминалы в лизинг':
+            return ['Модель, количество и цена', 'Касса или терминал, количество и цена за единицу', 'Если есть счёт поставщика, его можно приложить.'];
+          case 'Спецпредложение по автолизингу':
+          case 'Коммерческие автомобили в лизинг':
+            return ['Вид транспорта, цена и срок', 'Тип или модель, цена и валюта, срок в месяцах', 'Можно добавить ссылку на объявление или предложение продавца.'];
+          case 'Вентиляция и кондиционеры в лизинг':
+            return ['Оборудование и стоимость комплекта', 'Что входит в комплект, его цена и срок лизинга', 'Уточните, включён ли монтаж в цену поставщика.'];
+          case 'Легковые автомобили для бизнеса':
+            return ['Модель, количество и цена', 'Сколько машин нужно, модель и цена одной машины', 'Если ещё выбираете автомобили, укажите бюджет на одну машину.'];
+          case 'Энергетическое оборудование в лизинг':
+            return ['Оборудование, цена и срок', 'Вид установки, мощность, цена и срок в месяцах', 'Можно приложить спецификацию или счёт поставщика.'];
+          case 'Лизинг для бизнеса':
+            return ['Имущество, цена и срок лизинга', 'Что выбрали, цена и валюта, срок в месяцах', 'Если цены пока нет, укажите примерный бюджет.'];
+          case 'Офисная техника в лизинг':
+          case 'Оргтехника в лизинг':
+            return ['Модели, количество и цена', 'Какая техника нужна, сколько единиц и по какой цене', 'Для нескольких позиций можно приложить один счёт.'];
+          case 'Коммерческая недвижимость в лизинг':
+          case 'Недвижимость для бизнеса':
+            return ['Помещение, цена и срок лизинга', 'Вид помещения, город, цена и срок в месяцах', 'Если объект уже выбран, можно добавить ссылку на объявление.'];
+          case 'Техника в лизинг для бизнеса':
+            return ['Вид техники, цена и срок', 'Тип или модель, цена и валюта, срок в месяцах', 'Если цены пока нет, укажите примерный бюджет.'];
+          case 'Грузовые автомобили в лизинг':
+          case 'Грузовая техника Shacman в лизинг с авансом от 0%':
+            return ['Модель, количество и цена', 'Вид грузовика, количество и цена одной машины', 'Если модель ещё не выбрали, укажите тип кузова и бюджет.'];
+          case 'Легковые автомобили в лизинг с авансом от 0%':
+          case 'Автомобили BYD в лизинг':
+            return ['Модель, цена и срок лизинга', 'Марка и модель, цена и валюта, срок в месяцах', 'Если ещё выбираете автомобиль, укажите примерный бюджет.'];
+          case 'Оборудование в лизинг для бизнеса':
+            return ['Оборудование, цена и срок', 'Вид или модель, цена комплекта и срок в месяцах', 'Можно приложить спецификацию или счёт поставщика.'];
+          case 'Складское оборудование и техника в лизинг с авансом от 0%':
+            return ['Техника, количество и цена', 'Что выбрали, количество и цена за единицу', 'Если есть несколько позиций, приложите предложение поставщика.'];
+          case 'Прицепы и полуприцепы в лизинг':
+            return ['Тип прицепа, цена и срок', 'Прицеп или полуприцеп, модель, цена и срок в месяцах', 'Можно добавить ссылку на объявление или предложение продавца.'];
+          case 'Складские помещения в лизинг':
+            return ['Местоположение, цена и срок', 'Город, площадь склада, цена и срок в месяцах', 'Если склад уже выбран, можно добавить ссылку на объявление.'];
+          case 'Седельный тягач SHACMAN X6000 в лизинг':
+            return ['Цена, аванс и срок лизинга', 'Цена и валюта, аванс в процентах, срок в месяцах', 'Если цены пока нет, укажите примерный бюджет.'];
+          case 'Солнечные панели для бизнеса':
+            return ['Мощность и стоимость комплекта', 'Мощность, цена комплекта и срок лизинга', 'Уточните, входят ли в цену инвертор и монтаж.'];
+          case 'Квартира-студия в лизинг для бизнеса':
+          case 'Однокомнатная квартира в лизинг для бизнеса':
+          case 'Двухкомнатная квартира в лизинг для бизнеса':
+          case 'Трёхкомнатная квартира в лизинг для бизнеса':
+            return ['Цена жилья, аванс и срок', 'Цена и валюта, первый взнос и срок в месяцах', 'Если ещё выбираете жильё, укажите район и бюджет.'];
+          case 'Трансформаторы в лизинг':
+          case 'Мини-электростанции в лизинг':
+          case 'Генераторы в лизинг':
+            return ['Мощность, количество и цена', 'Мощность, количество и цена за единицу', 'Можно приложить спецификацию или счёт поставщика.'];
+          case 'Ноутбуки для бизнеса в лизинг':
+            return ['Модель, количество и цена', 'Модель, количество и цена одного ноутбука', 'Если выбираете несколько моделей, можно приложить общий счёт.'];
+        }
+      }
+      const prompt = quotePrompt();
+      if (prompt) {
+        const [label, hint, advice] = prompt;
+        const context = document.createElement('strong');
+        const applicant = document.createElement('span');
+        const field = quick.querySelector('.application-comment span');
+        const row = comment.closest('label');
+        const caption = row?.firstChild;
+        if (caption?.nodeType === Node.TEXT_NODE)
+          caption.replaceWith(document.createElement('span'), ' ');
+        const fullField = row?.querySelector('span:first-child');
+        const originalKey = picker?.dataset.default;
+        const heading = intro.querySelector('h2');
+        const panelHeading = drawer.querySelector('#lp81-offer-title');
+        const pageTitle = heading.textContent;
+        const tip = document.createTextNode(advice);
+        function showQuoteContext() {
+          const item = form.avChatSubject();
+          const changed = originalKey && item?.key !== originalKey;
+          const title = item?.title || (changed ? 'Имущество не выбрано' : selected || subjectProgram);
+          const usePrice = item && (subject || (picker && item.key !== originalKey));
+          field.textContent = usePrice ? 'Цена, аванс и срок лизинга'
+            : changed ? 'Имущество, цена и срок лизинга' : label;
+          if (fullField) fullField.textContent = field.textContent;
+          note.placeholder = comment.placeholder = usePrice
+            ? 'Цена и валюта, аванс в процентах, срок в месяцах'
+            : changed ? 'Что выбрали, цена и валюта, срок в месяцах' : hint;
+          if (picker) {
+            mirror(comment, note);
+            if (originalKey) {
+              const caption = changed ? 'Заявка на лизинг' : pageTitle;
+              heading.textContent = panelHeading.textContent = caption;
+              tip.data = changed ? 'Можно добавить ссылку или предложение продавца.' : advice;
+            }
+          }
+          const client = form.elements.audience?.value ||
+            (audience === 'business' ? 'Юридическое лицо или ИП' : '');
+          context.textContent = title;
+          applicant.textContent = client && !/для бизнеса/i.test(title)
+            ? ' · ' + (client === 'Юридическое лицо или ИП' ? 'Для бизнеса и ИП' : client)
+            : '';
+        }
+        intro.querySelector('p').replaceChildren(context, applicant, document.createElement('br'), tip);
+        showQuoteContext();
+        form.addEventListener('change', showQuoteContext);
+        form.addEventListener('reset', () => queueMicrotask(showQuoteContext));
+        drawer.addEventListener('close', showQuoteContext);
+        if (!container.dataset.offerComparisonLabel)
+          comparison.querySelector('summary').textContent = 'Сравнить с другим расчётом лизинга';
+        const termsLegend = comparison.querySelector('fieldset legend');
+        if (termsLegend) termsLegend.textContent = 'Условия другой лизинговой компании';
+        // The short action and the drawer must prepare the same description for chat.
+        quick.avRequestText = () => form.avRequestText();
+      }
       drawer.before(quick);
       quick.addEventListener('submit', event => { event.preventDefault(); open(launch); });
       chat.addEventListener('click', event => {
@@ -790,7 +920,19 @@
       else if (drawer.open) drawer.close();
     }
     window.addEventListener('popstate', restore);
-    window.addEventListener('hashchange', restore);
+    // Traversing back to #contact can move focus to the section after the dialog has closed.
+    function restoreOpener(event) {
+      restore();
+      if (!opener || location.hash !== '#contact' || !event.oldURL.endsWith(route)) return;
+      const trigger = opener;
+      requestAnimationFrame(() => {
+        if (location.hash === '#contact' && !drawer.open && document.activeElement === contact &&
+            trigger.isConnected && trigger.getClientRects().length) {
+          trigger.focus({preventScroll:true});
+        }
+      });
+    }
+    window.addEventListener('hashchange', restoreOpener);
     restore();
   }
 

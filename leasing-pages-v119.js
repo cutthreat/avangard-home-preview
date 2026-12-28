@@ -433,7 +433,8 @@
         const saved = draftByItem.get(next);
         // A general enquiry without a chosen object is still the same enquiry
         // when the visitor selects an object for the first time.
-        const fromGeneralDraft = audience === 'general' && !key && !saved;
+        const fromGeneralDraft = !key && !saved && (!initial || audience === 'general');
+        if (fromGeneralDraft) draftByItem.delete(key);
         const attached = Boolean(attachment?.files.length);
         if (attached && !fromGeneralDraft) form.querySelector('[data-lp81-remove-file]')?.click();
         if (comment && !fromGeneralDraft) comment.value = saved?.comment ?? '';
@@ -535,7 +536,8 @@
   // Keep the visible choice and object context in the request the customer shares.
   form.avRequestText = () => {
     const subject = form.avChatSubject()?.title || container.dataset.selectedSubject?.trim();
-    const client = form.elements.audience?.value?.trim();
+    const client = form.elements.audience?.value?.trim() ||
+      (!form.elements.audience && audience === 'business' ? 'Юридическое лицо или ИП' : '');
     const region = form.elements.region?.value?.trim();
     const entered = form.avOfferText ? form.avOfferText() : form.elements.comment?.value.trim() || '';
     const enteredLines = entered.split('\n');
@@ -792,7 +794,19 @@
       else if (drawer.open) drawer.close();
     }
     window.addEventListener('popstate', restore);
-    window.addEventListener('hashchange', restore);
+    // Traversing back to #contact can move focus to the section after the dialog has closed.
+    function restoreOpener(event) {
+      restore();
+      if (!opener || location.hash !== '#contact' || !event.oldURL.endsWith(route)) return;
+      const trigger = opener;
+      requestAnimationFrame(() => {
+        if (location.hash === '#contact' && !drawer.open && document.activeElement === contact &&
+            trigger.isConnected && trigger.getClientRects().length) {
+          trigger.focus({preventScroll:true});
+        }
+      });
+    }
+    window.addEventListener('hashchange', restoreOpener);
     restore();
   }
 
