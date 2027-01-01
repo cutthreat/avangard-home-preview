@@ -29,7 +29,7 @@
 .v81 #main .land .land-steps h2,.v81 #main .land .land-list h2{margin-block-end:20px}.v81 #main .ct-options label span{min-height:0}.ct-compare summary img{flex:none}
 
 /* The comparison total may include delivery. Only the supplier price is financed in this estimate. */
-.v81 #main .ct-compare .ct-calculate:not([hidden]) {
+.v81 #main .ct-compare :is(.ct-calculate,.ct-inquiry):not([hidden]) {
   display: inline-flex;
   gap: 8px;
   align-items: center;
@@ -48,19 +48,19 @@
   text-align: start;
   cursor: pointer;
 }
-.v81 #main .ct-compare .ct-calculate img { flex: none; }
-.v81 #main .ct-compare .ct-calculate span {
+.v81 #main .ct-compare :is(.ct-calculate,.ct-inquiry) img { flex: none; }
+.v81 #main .ct-compare :is(.ct-calculate,.ct-inquiry) span {
   margin: 0;
   text-decoration: underline;
   text-underline-offset: .19em;
   text-decoration-thickness: 1px;
 }
-.v81 #main .ct-compare .ct-calculate:hover span { text-decoration-thickness: 2px; }
-.v81 #main .ct-compare .ct-calculate[hidden],
+.v81 #main .ct-compare :is(.ct-calculate,.ct-inquiry):hover span { text-decoration-thickness: 2px; }
+.v81 #main .ct-compare :is(.ct-calculate,.ct-inquiry)[hidden],
 .v81 #main .ct-compare .ct-status:empty { display: none; }
 .v81 #main .ct-compare .ct-status:not(:empty) { margin-block: 12px; font-size: .9375rem; font-weight:400; line-height:1.45; }
 .v81 #main .ct-compare .ct-inquiry[hidden] { display:none; }
-.v81 #main .ct-compare .ct-inquiry:not([hidden]) { display:inline-flex; min-height:44px; align-items:center; }
+
 @media (min-width: 851px) {
   .v81 #main .ct-guide:has(.ct-compare[open]) .sel-panel {
     position: sticky;
@@ -72,5 +72,46 @@
   .v81 #main .ct-guide:has(.ct-compare[open]) .sel-panel { position: static; }
 }
 .v81 #main .ct-compare .ct-total { overflow-wrap:anywhere; }
-.v81 #main .ct-compare .ct-calculate span { min-width:0; overflow-wrap:anywhere; }
+.v81 #main .ct-compare :is(.ct-calculate,.ct-inquiry) span { min-width:0; overflow-wrap:anywhere; }
 .v81 #main .ct-compare output { overflow-wrap:anywhere; }
+/* Keep price feedback under the affected control and outside its accessible name. */
+.v81 #main .ct-options .ct-field-error {
+  display:block; margin:0; color:#ad2915; font-size:.875rem;
+  font-weight:500; line-height:1.4; overflow-wrap:anywhere;
+}
+.v81 #main .ct-options .ct-field-error:not(:empty) { margin:-4px 0 12px; }
+@media (min-width:501px) {
+  .v81 #main .ct-options .ct-field-error[data-align] {
+    margin:-4px 0 12px; padding-bottom:var(--ct-space,0);
+  }
+}
+@media (forced-colors:active) {
+  .v81 #main .ct-options input[aria-invalid] { border:2px dashed CanvasText; }
+}
+
+.v81 #main .ct-compare .ct-inquiry:not([hidden]) { text-decoration:none; box-sizing:border-box; }
+/* On short phones keep all three actions in reach. Only plain guidance moves.
+   Keep anchors, their order and the paragraph in the same document flow. */
+@media (max-width:600px) and (max-height:720px) {
+  body.v81 #main .land-hero > .model-quick {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  body.v81 #main .model-quick > h1 .pc-index {
+    display:inline-block;
+    font:inherit;
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  body.v81 #main .model-quick > h1 {
+    text-wrap:pretty;
+    margin-bottom:0;
+  }
+  body.v81 #main .model-quick > .land-actions { margin-top:14px }
+  body.v81 #main .model-quick > p[data-catalog-editorial] {
+    order:1;
+    margin-top:14px;
+    overflow-wrap:break-word;
+  }
+}

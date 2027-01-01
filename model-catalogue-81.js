@@ -48,7 +48,8 @@
     forward.onclick = () => turn(1);
     function filter() {
       const value = query.value.trim();
-      const terms = value ? normal(value).split(/\s+/) : [];
+      const normalized = normal(value);
+      const terms = value.toLowerCase()==='vw' && first.classList.contains('mc-choice-cars') ? ['volkswagen'] : value ? normalized.split(/\s+/) : [];
       let matches = 0;
       for (const {item, text} of rows) {
         item.hidden = !terms.every(term => text.includes(term));
@@ -105,9 +106,22 @@
   const previewCount = 8;
   const selected = document.getElementById(location.hash.slice(1));
   let expanded = Boolean(history.state?.modelsExpanded);
+// Только полное название семейства. Сохраняем + до разбиения запроса на слова.
+function yuanQuery(raw) {
+  const s = raw.toLowerCase().trim().replace(/[\s‐‑–-]+/g, ' ');
+  const m = s.match(/^(?:(?:byd|бид|б[аи]й ?ди|би ?уай ?ди) )?(?:yuan|юань?)(?: ?(\+)| (p|pl|plu|plus|п|пл|плю|плюс|pr|pro|пр|про|u|up|а|ап))?$/u);
+  if (!m) return null;
+  const t = m[1] || m[2];
+  if (!t) return 'byd yuan';
+  if (t === 'p' || t === 'п') return 'byd yuan p';
+  if (/^(pr|пр)/u.test(t)) return 'byd yuan pro';
+  if (/^[uа]/u.test(t)) return 'byd yuan up';
+  return 'byd yuan plus';
+}
+
   const normal = text => text.toLocaleLowerCase('ru').replace(/[-‐‑–]/g,' ').trim();
   const collator = new Intl.Collator('ru', {numeric:true});
-  const drives = {all:'Все модели',ev:'Электромобили',hybrid:'Гибриды'};
+  const drives = {all:'Все',ev:'Электро',hybrid:'Гибриды'};
   let drive = Object.hasOwn(drives,current.searchParams.get('drive')) ? current.searchParams.get('drive') : 'all';
   const filters = document.createElement('div');
   filters.className = 'drive-filter';
@@ -115,7 +129,7 @@
   filters.setAttribute('aria-label','Тип двигателя');
   // A single model may have both an electric and a hybrid version.
   const versions = new Map(rows.map(row => {
-    const common = row.dataset.name + ' ' + row.querySelector('p').textContent;
+    const common = row.dataset.name + ' ' + row.querySelector('p,.vm-spec').textContent;
     return [row, Array.from(row.querySelectorAll('a[data-engine]'), link => ({
       link, text: normal(common + ' ' + link.textContent)
     }))];
@@ -139,7 +153,10 @@
     if (drive === 'all') current.searchParams.delete('drive');
     else current.searchParams.set('drive',drive);
     const value = query.value.trim();
-    const terms = normal(value).split(/\s+/);
+    const byYuan = rows.some(r => r.dataset.name === 'BYD Yuan') && yuanQuery(value);
+    const sp = normal(value).replace(/\s+/g,' ').match(/^(?:(?:byd|бид|байди) )?сонг про(?: ?(дм|dm))?$/u);
+    const bySong = sp && rows.some(r=>r.dataset.name==='BYD Song Pro') && (sp[1] ? 'byd song pro dm' : 'byd song pro');
+    const terms = normal(byYuan || bySong || value).split(/\s+/);
     // A separate series letter in “Song L” must not match the middle of “Plus”.
     const matchesQuery = text => terms.every(term =>
       terms.length > 1 && /^[a-z]$/.test(term)

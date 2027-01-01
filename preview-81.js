@@ -133,7 +133,10 @@
       for (const item of footerRoot.querySelectorAll('a,button,p')) {
         const box=item.getBoundingClientRect();
         if (box.bottom<top || box.top>limit+4 || box.right<left-4 || !box.height) continue;
-        if (item.matches('.lp81-contact-bar a,.av-consent,.foot-actions a,.foot-up,.av-foot-button')) collect(box);
+        if (item.matches('button')) collect(box);
+        else if (item.matches('a[href]')) {
+          for (const part of item.getClientRects()) collect(part);
+        }
         else {
           text.selectNodeContents(item);
           for (const rect of text.getClientRects()) collect(rect);
@@ -184,7 +187,7 @@
   }
   launcher.addEventListener('blur', () => requestAnimationFrame(placeLauncher));
   const observer = new ResizeObserver(placeLauncher);
-  for(const node of [banner,dock,launcher]) if(node) observer.observe(node);
+  for(const node of [banner,dock,launcher,footerRoot]) if(node) observer.observe(node);
   // Opening optional fields can shift consent or a submit action without scrolling.
   for (const area of document.querySelectorAll('#contact.lp81-inquiry,.lp81-contact-bar,.v81-home-audience,.v81-general')) observer.observe(area);
   for (const area of document.querySelectorAll('main .land-list, main .land-find')) observer.observe(area);

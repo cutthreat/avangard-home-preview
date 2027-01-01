@@ -1,3 +1,7 @@
+/* Keep the close button visible during focus scrolling inside the calculator. */
+@supports (overflow: clip) {
+  .v81 dialog.site-drawer.calc-drawer { overflow: clip; }
+}
 .v81 .calc81 {
   --lc-accent: var(--ink);
 }
@@ -1309,5 +1313,31 @@ body.v81 .calc81[data-mobile-result] .lc-output:has(.calc81-request:not([hidden]
     content:"Проверьте цену";
     font-weight:600;
     font-size:.875rem;
+  }
+}
+
+/* The measured width includes the close button, even for long model descriptions. */
+body.v81 .calc-drawer .site-drawer-header #calc-drawer-title {
+  min-width:0;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+body.v81 .calc-drawer .site-drawer-header > form {flex:none}
+@media (max-width:359px) {
+  body.v81 .calc-drawer .site-drawer-header {gap:8px}
+  body.v81 .calc-drawer .site-drawer-header #calc-drawer-title {font-size:1.0625rem}
+}
+
+@media (max-width: 840px) {
+  body.v81 .calc-drawer .calc-drawer-content .calc81 .lc-settings :is(input,select,button) {
+    scroll-margin-block: 12px;
+  }
+}
+
+/* Keep the summary above the first price control when focus is centred.
+   Other settings and the page behind the drawer retain normal scrolling. */
+@media (max-width: 840px) {
+  body.v81 .calc-drawer .calc-drawer-content .calc81 .lc-settings [data-calc-field="price"] input {
+    scroll-margin-block-start: min(56dvh, 20rem);
   }
 }

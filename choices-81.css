@@ -369,8 +369,294 @@ body.v81 .lp81-form button.sv81-suggest-product {
 }
 body.v81 .lp81-form button.sv81-suggest-product[hidden] {display:none}
 body.v81 .py81 header a.py81-business-payment {
-  display:inline-flex;align-items:center;min-height:44px;max-width:100%;
+  display:inline-flex;align-items:center;min-height:44px;max-width:100%;margin-block-start:8px;
   text-align:start;line-height:1.45;text-wrap:balance
 }
 body.v81 .land #model-choice {scroll-margin-top:100px}
 body.v81 .land #model-choice:focus:not(:focus-visible) {outline:none}
+
+/* AV-21 */
+body a[data-av21][href] {
+  display:grid; align-items:baseline; grid-template-columns:minmax(0,1fr) auto;
+  column-gap:10px;row-gap:3px;padding-block:12px;min-height:56px;
+  font-size:15px;line-height:1.35;font-weight:500;min-width:0;
+  font-variant-numeric:tabular-nums; text-decoration:none;
+}
+body a[data-av21][href] span[class^=av21-]{min-width:0;overflow-wrap:anywhere;line-height:1.35;font-style:normal}
+body a[data-av21][href] .av21-0{grid-area:1/1;font-size:16px;font-weight:650;color:inherit}
+body a[data-av21][href] .av21-1{grid-area:2/1;color:var(--muted,#555754);font-size:13px;font-weight:500}
+body a[data-av21][href] .av21-2{grid-area:1/2;color:var(--v81-action-ink,#972619);font-size:15px;font-weight:650;justify-self:end;text-align:right}
+body a[data-av21][href] .av21-3{grid-area:2/2;color:var(--ink,#171817);font-size:14px;font-weight:500;justify-self:end;text-align:right}
+body a[data-av21=vw][href] .av21-2:last-child{grid-area:2/1/3/-1;justify-self:start;text-align:left;color:var(--muted,#555754);font-size:14px;font-weight:500}
+body a[data-av21=crane][href]{grid-template-columns:minmax(0,1fr) auto auto;column-gap:16px}
+body a[data-av21=crane][href] .av21-0{grid-row:1/3;align-self:center;overflow-wrap:normal}
+body a[data-av21=crane][href] :is(.av21-1,.av21-3){grid-area:2/2;justify-self:end;font-size:13px;font-weight:500;color:var(--muted,#555754)}
+body a[data-av21=crane][href] .av21-3{grid-column:3}
+body a[data-av21=crane][href] :is(.av21-2,.av21-4){grid-area:1/2;justify-self:end;font-size:17px;font-weight:650;color:var(--v81-action-ink,#972619)}
+body a[data-av21=crane][href] .av21-4{grid-column:3;color:var(--ink,#171817)}
+
+body a[data-av21][href]:focus-visible{outline:2px solid var(--av-brand-focus,#171817);outline-offset:-2px}
+body.v81 .search-content #search-results li.av21-hit{padding-block:0}
+body.v81 .search-content #search-results li.av21-hit h3{margin:0}
+body.v81 .search-content #search-results li.av21-hit h3 a[data-av21]{display:grid;align-items:baseline;min-height:56px;text-decoration:none}
+body.v81 #main .land-grid a[data-av21][href] span[class^=av21-]:not(.av21-0){text-decoration:none}
+body.v81 a[data-av21][href] span.av21-0{text-decoration:underline;text-underline-offset:.19em;text-decoration-thickness:1px;text-decoration-color:var(--av-cue,#82847f)}
+body.v81 a[data-av21][href]:is(:hover,:focus-visible) span.av21-0{text-decoration-color:currentColor}
+body a[data-av21=vw][href]{grid-template-columns:minmax(0,1fr) fit-content(50%)}
+body a[data-av21][href] .av21-0{letter-spacing:-.015em}
+body a[data-av21][href] span:not(.av21-0){letter-spacing:normal}
+body .land-hero .av21-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:370px;margin-block:0 10px;color:var(--muted,#555754);font-size:14px;line-height:1.4}
+body .land-hero .av21-pair b{display:block;font-size:clamp(18px,4.7vw,22px);font-weight:650;color:var(--ink,#171817);overflow-wrap:anywhere}
+body .land-hero .av21-pair span:first-child b{color:var(--v81-action-ink,#972619)}
+body .land-hero .av21-note{display:block;font-size:15px;line-height:1.5}
+body .land-hero .av21-note .av21-source{font-size:inherit;text-underline-offset:3px}
+@media (max-width:359px){
+ body a[data-av21=crane][href]{column-gap:9px}
+ body a[data-av21][href] .av21-0{font-size:15px}
+ body a[data-av21=vw][href]{column-gap:5px;grid-template-columns:minmax(0,1fr) fit-content(53%)}
+ body a[data-av21=vw][href] .av21-2{font-size:14px}
+ body a[data-av21=vw][href] .av21-3{font-size:13px}
+}
+/* Сравнение версий. Контейнер учитывает ширину выдачи и в боковой панели. */
+body.v81 #main .land-grid:has(>a[data-av21=vw]):not(:has(>a:not([data-av21=vw]))) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(275px,40%)),1fr));
+  row-gap:0;
+}
+body.v81 #main .land-grid a[data-av21]{border-top:1px solid var(--line,#e1e1df)}
+body.v81 .land-crane .crane-links:has([data-av21-spec]) a {justify-content:flex-start}
+body.v81 .land-crane .crane-links a[data-av21-spec] span {font-variant-numeric:tabular-nums}
+body.v81 .land-crane .crane-links a[data-av21-spec] span b{font-weight:650;color:var(--ink,#171817)}
+body.v81 .av21-hit,body.v81 .land-grid:has(.av21-make) {container-type:inline-size}
+body.v81 .av21-0 .av21-make {font:inherit;color:inherit}
+body.v81 #search-scope .v81-scopes label {min-height:44px}
+body.v81 #main .land-find .land-grid:has(>a[data-av21=vw]:only-child) {grid-template-columns:minmax(0,34rem)}
+@container(max-width:365px) {
+  body.v81 a[data-av21=vw][href] .av21-0:has(.av21-make) {grid-row:1/3;display:grid;row-gap:2px}
+  body.v81 a[data-av21=vw][href] .av21-0 .av21-make {display:block;font-size:13px;color:var(--muted,#555754);font-weight:500;line-height:1.35}
+  body.v81 a[data-av21=vw][href]:has(.av21-make) .av21-1 {grid-row:3}
+  body.v81 a[data-av21=vw][href]:has(.av21-make) .av21-2 {grid-row:2}
+  body.v81 a[data-av21=vw][href]:has(.av21-make) .av21-3 {grid-row:3}
+  body.v81 a[data-av21=vw][href]:has(.av21-make) .av21-2:last-child {grid-row:3}
+}
+@media(max-width:359px){
+  body.v81 #search-scope .v81-scopes{column-gap:4px}
+  body.v81 #search-scope .v81-scopes span{padding-inline:5px}
+}
+
+.av-face[data-face="changan"]{--row-w:38.00px;--row-h:10.40px;--mixed-w:46.00px;--mixed-h:12.59px;--title-w:58.00px;--title-h:15.87px;--hero-w:72.00px;--hero-h:19.70px;--mw:153.7162%;--mh:316.0494%;--ml:-26.6892%;--mt:-109.8765%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="deepal"]{--row-w:38.00px;--row-h:10.64px;--mixed-w:46.00px;--mixed-h:12.87px;--title-w:58.00px;--title-h:16.23px;--hero-w:72.00px;--hero-h:20.15px;--mw:112.2449%;--mh:266.6667%;--ml:-6.1224%;--mt:-83.3333%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="tesla"]{--row-w:17.88px;--row-h:23.00px;--mixed-w:18.65px;--mixed-h:24.00px;--title-w:25.65px;--title-h:33.00px;--hero-w:31.09px;--hero-h:40.00px;--mw:225.1462%;--mh:116.3636%;--ml:-62.5731%;--mt:-8.1818%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="voyah"]{--row-w:13.56px;--row-h:23.00px;--mixed-w:14.15px;--mixed-h:24.00px;--title-w:19.46px;--title-h:33.00px;--hero-w:23.58px;--hero-h:40.00px;--mw:308.0000%;--mh:120.7547%;--ml:-104.0000%;--mt:-10.3774%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="byd"]{--row-w:38.00px;--row-h:7.31px;--mixed-w:46.00px;--mixed-h:8.85px;--title-w:58.00px;--title-h:11.16px;--hero-w:72.00px;--hero-h:13.85px;--mw:112.2449%;--mh:387.8788%;--ml:-6.1224%;--mt:-143.9394%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="subaru"]{--row-w:38.00px;--row-h:22.48px;--mixed-w:40.57px;--mixed-h:24.00px;--title-w:55.79px;--title-h:33.00px;--hero-w:67.62px;--hero-h:40.00px;--mw:108.4507%;--mh:121.9048%;--ml:-4.2254%;--mt:-10.9524%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="maz"]{--row-w:38.00px;--row-h:22.37px;--mixed-w:40.77px;--mixed-h:24.00px;--title-w:56.06px;--title-h:33.00px;--hero-w:67.95px;--hero-h:40.00px;--mw:142.8094%;--mh:145.4545%;--ml:-21.4047%;--mt:-22.7273%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="lamborghini"]{--row-w:20.18px;--row-h:23.00px;--mixed-w:21.05px;--mixed-h:24.00px;--title-w:28.95px;--title-h:33.00px;--hero-w:35.09px;--hero-h:40.00px;--mw:199.4819%;--mh:116.3636%;--ml:-49.7409%;--mt:-8.1818%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="mercedes-benz"]{--row-w:38.00px;--row-h:21.98px;--mixed-w:41.49px;--mixed-h:24.00px;--title-w:57.04px;--title-h:33.00px;--hero-w:69.14px;--hero-h:40.00px;--mw:125.3444%;--mh:121.9048%;--ml:-12.6722%;--mt:-10.9524%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="xiaomi"]{--row-w:23.00px;--row-h:23.00px;--mixed-w:24.00px;--mixed-h:24.00px;--title-w:33.00px;--title-h:33.00px;--hero-w:40.00px;--hero-h:40.00px;--mw:181.6038%;--mh:120.7547%;--ml:-40.5660%;--mt:-10.3774%;--av-red:url(#ink-red-inverse);--av-black:url(#ink-black-inverse)}
+.av-face[data-face="arcfox"]{--row-w:38.00px;--row-h:5.55px;--mixed-w:46.00px;--mixed-h:6.72px;--title-w:58.00px;--title-h:8.47px;--hero-w:72.00px;--hero-h:10.51px;--mw:108.2540%;--mh:556.5217%;--ml:-4.1270%;--mt:-228.2609%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="porsche"]{--row-w:38.00px;--row-h:19.16px;--mixed-w:46.00px;--mixed-h:23.20px;--title-w:58.00px;--title-h:29.25px;--hero-w:72.00px;--hero-h:36.31px;--mw:110.3152%;--mh:145.4545%;--ml:-5.1576%;--mt:-22.7273%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="lada"]{--row-w:38.00px;--row-h:15.64px;--mixed-w:46.00px;--mixed-h:18.93px;--title-w:58.00px;--title-h:23.87px;--hero-w:72.00px;--hero-h:29.63px;--mw:111.5942%;--mh:180.2817%;--ml:-5.7971%;--mt:-40.1408%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="gaz"]{--row-w:20.77px;--row-h:23.00px;--mixed-w:21.67px;--mixed-h:24.00px;--title-w:29.79px;--title-h:33.00px;--hero-w:36.11px;--hero-h:40.00px;--mw:204.0359%;--mh:103.6437%;--ml:-52.0179%;--mt:-1.6194%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="bmw"]{--row-w:23.10px;--row-h:23.00px;--mixed-w:24.11px;--mixed-h:24.00px;--title-w:33.15px;--title-h:33.00px;--hero-w:40.18px;--hero-h:40.00px;--mw:174.2081%;--mh:116.3636%;--ml:-37.1041%;--mt:-8.1818%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="gac"]{--row-w:38.00px;--row-h:7.48px;--mixed-w:46.00px;--mixed-h:9.05px;--title-w:58.00px;--title-h:11.42px;--hero-w:72.00px;--hero-h:14.17px;--mw:144.4444%;--mh:412.9032%;--ml:-22.2222%;--mt:-156.4516%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="gmc"]{--row-w:38.00px;--row-h:8.63px;--mixed-w:46.00px;--mixed-h:10.45px;--title-w:58.00px;--title-h:13.18px;--hero-w:72.00px;--hero-h:16.36px;--mw:109.9532%;--mh:131.9588%;--ml:-4.9180%;--mt:-15.9794%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="hyundai"]{--row-w:36.65px;--row-h:23.00px;--mixed-w:38.25px;--mixed-h:24.00px;--title-w:52.59px;--title-h:33.00px;--hero-w:63.74px;--hero-h:40.00px;--mw:112.0344%;--mh:116.8950%;--ml:-6.0172%;--mt:-8.2192%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="li-auto"]{--row-w:38.00px;--row-h:7.72px;--mixed-w:46.00px;--mixed-h:9.35px;--title-w:58.00px;--title-h:11.78px;--hero-w:72.00px;--hero-h:14.63px;--mw:108.2540%;--mh:400.0000%;--ml:-4.1270%;--mt:-150.0000%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="volkswagen"]{--row-w:23.00px;--row-h:23.00px;--mixed-w:24.00px;--mixed-h:24.00px;--title-w:33.00px;--title-h:33.00px;--hero-w:40.00px;--hero-h:40.00px;--mw:125.4902%;--mh:125.4902%;--ml:-12.7451%;--mt:-12.7451%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="avatr"]{--row-w:23.11px;--row-h:23.00px;--mixed-w:24.11px;--mixed-h:24.00px;--title-w:33.16px;--title-h:33.00px;--hero-w:40.19px;--hero-h:40.00px;--mw:180.7512%;--mh:120.7547%;--ml:-40.3756%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="belgee"]{--row-w:38.00px;--row-h:22.70px;--mixed-w:40.17px;--mixed-h:24.00px;--title-w:55.24px;--title-h:33.00px;--hero-w:66.96px;--hero-h:40.00px;--mw:100.0000%;--mh:100.0000%;--ml:0.0000%;--mt:0.0000%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="chrysler"]{--row-w:38.00px;--row-h:6.32px;--mixed-w:46.00px;--mixed-h:7.64px;--title-w:58.00px;--title-h:9.64px;--hero-w:72.00px;--hero-h:11.97px;--mw:110.3152%;--mh:441.3793%;--ml:-5.1576%;--mt:-170.6897%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="geely"]{--row-w:38.00px;--row-h:20.51px;--mixed-w:44.47px;--mixed-h:24.00px;--title-w:58.00px;--title-h:31.30px;--hero-w:72.00px;--hero-h:38.86px;--mw:122.2222%;--mh:150.5882%;--ml:-11.1111%;--mt:-24.7059%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="lynk-and-co"]{--row-w:38.00px;--row-h:5.58px;--mixed-w:46.00px;--mixed-h:6.76px;--title-w:58.00px;--title-h:8.52px;--hero-w:72.00px;--hero-h:10.58px;--mw:108.4746%;--mh:492.3077%;--ml:-4.2373%;--mt:-196.1538%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="nissan"]{--row-w:27.50px;--row-h:23.00px;--mixed-w:28.70px;--mixed-h:24.00px;--title-w:39.46px;--title-h:33.00px;--hero-w:47.83px;--hero-h:40.00px;--mw:124.0000%;--mh:111.3043%;--ml:-12.0000%;--mt:-5.6522%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="smart"]{--row-w:16.82px;--row-h:23.00px;--mixed-w:17.55px;--mixed-h:24.00px;--title-w:24.13px;--title-h:33.00px;--hero-w:29.25px;--hero-h:40.00px;--mw:248.3871%;--mh:120.7547%;--ml:-74.1935%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="ssangyong"]{--row-w:34.76px;--row-h:23.00px;--mixed-w:36.27px;--mixed-h:24.00px;--title-w:49.88px;--title-h:33.00px;--hero-w:60.45px;--hero-h:40.00px;--mw:171.0526%;--mh:145.4545%;--ml:-35.7143%;--mt:-22.1591%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="volvo"]{--row-w:22.89px;--row-h:23.00px;--mixed-w:23.89px;--mixed-h:24.00px;--title-w:32.84px;--title-h:33.00px;--hero-w:39.81px;--hero-h:40.00px;--mw:182.4645%;--mh:120.7547%;--ml:-41.2322%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="xpeng"]{--row-w:38.00px;--row-h:14.32px;--mixed-w:46.00px;--mixed-h:17.33px;--title-w:58.00px;--title-h:21.85px;--hero-w:72.00px;--hero-h:27.13px;--mw:108.7819%;--mh:192.4812%;--ml:-4.5326%;--mt:-46.6165%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="acura"]{--row-w:36.42px;--row-h:23.00px;--mixed-w:38.00px;--mixed-h:24.00px;--title-w:52.25px;--title-h:33.00px;--hero-w:63.33px;--hero-h:40.00px;--mw:138.0567%;--mh:164.1026%;--ml:-19.0283%;--mt:-32.0513%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="aito"]{--row-w:9.66px;--row-h:23.00px;--mixed-w:10.08px;--mixed-h:24.00px;--title-w:13.85px;--title-h:33.00px;--hero-w:16.79px;--hero-h:40.00px;--mw:432.5843%;--mh:120.7547%;--ml:-166.2921%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="alfa-romeo"]{--row-w:22.89px;--row-h:23.00px;--mixed-w:23.89px;--mixed-h:24.00px;--title-w:32.85px;--title-h:33.00px;--hero-w:39.82px;--hero-h:40.00px;--mw:209.6774%;--mh:117.4312%;--ml:-54.3779%;--mt:-8.7156%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="audi"]{--row-w:38.00px;--row-h:13.49px;--mixed-w:46.00px;--mixed-h:16.33px;--title-w:58.00px;--title-h:20.59px;--hero-w:72.00px;--hero-h:25.55px;--mw:108.4507%;--mh:203.1746%;--ml:-4.2254%;--mt:-51.5873%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="baic-motor"]{--row-w:38.00px;--row-h:10.07px;--mixed-w:46.00px;--mixed-h:12.19px;--title-w:58.00px;--title-h:15.36px;--hero-w:72.00px;--hero-h:19.07px;--mw:150.6623%;--mh:320.0000%;--ml:-24.8344%;--mt:-111.2500%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="baw"]{--row-w:38.00px;--row-h:6.99px;--mixed-w:46.00px;--mixed-h:8.47px;--title-w:58.00px;--title-h:10.68px;--hero-w:72.00px;--hero-h:13.25px;--mw:100.0000%;--mh:100.0000%;--ml:0.0000%;--mt:0.0000%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="baojun"]{--row-w:22.35px;--row-h:23.00px;--mixed-w:23.32px;--mixed-h:24.00px;--title-w:32.06px;--title-h:33.00px;--hero-w:38.87px;--hero-h:40.00px;--mw:332.1168%;--mh:181.5603%;--ml:-116.0584%;--mt:-41.1348%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="bentley"]{--row-w:38.00px;--row-h:19.27px;--mixed-w:46.00px;--mixed-h:23.33px;--title-w:58.00px;--title-h:29.42px;--hero-w:72.00px;--hero-h:36.52px;--mw:110.3152%;--mh:144.6328%;--ml:-5.1576%;--mt:-22.0339%;--av-red:url(#ink-red-invert);--av-black:url(#ink-black-invert)}
+.av-face[data-face="buick"]{--row-w:28.83px;--row-h:23.00px;--mixed-w:30.09px;--mixed-h:24.00px;--title-w:41.37px;--title-h:33.00px;--hero-w:50.15px;--hero-h:40.00px;--mw:149.8054%;--mh:124.8780%;--ml:-24.9027%;--mt:-12.6829%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="cadillac"]{--row-w:38.00px;--row-h:15.57px;--mixed-w:46.00px;--mixed-h:18.85px;--title-w:58.00px;--title-h:23.77px;--hero-w:72.00px;--hero-h:29.50px;--mw:110.3152%;--mh:179.0210%;--ml:-5.1576%;--mt:-39.1608%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="chery"]{--row-w:38.00px;--row-h:20.57px;--mixed-w:44.34px;--mixed-h:24.00px;--title-w:58.00px;--title-h:31.40px;--hero-w:72.00px;--hero-h:38.97px;--mw:129.6296%;--mh:134.7368%;--ml:-14.8148%;--mt:-17.3684%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="chevrolet"]{--row-w:38.00px;--row-h:16.85px;--mixed-w:46.00px;--mixed-h:20.40px;--title-w:58.00px;--title-h:25.72px;--hero-w:72.00px;--hero-h:31.92px;--mw:109.6386%;--mh:139.1304%;--ml:-5.5422%;--mt:-20.1087%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="citroen"]{--row-w:23.54px;--row-h:23.00px;--mixed-w:24.57px;--mixed-h:24.00px;--title-w:33.78px;--title-h:33.00px;--hero-w:40.94px;--hero-h:40.00px;--mw:177.4194%;--mh:120.7547%;--ml:-38.7097%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="cupra"]{--row-w:35.18px;--row-h:23.00px;--mixed-w:36.71px;--mixed-h:24.00px;--title-w:50.48px;--title-h:33.00px;--hero-w:61.19px;--hero-h:40.00px;--mw:100.5168%;--mh:101.1858%;--ml:-0.2584%;--mt:-0.3953%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="ds"]{--row-w:30.39px;--row-h:23.00px;--mixed-w:31.71px;--mixed-h:24.00px;--title-w:43.60px;--title-h:33.00px;--hero-w:52.84px;--hero-h:40.00px;--mw:157.9861%;--mh:117.4312%;--ml:-28.1250%;--mt:-8.7156%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="dacia"]{--row-w:38.00px;--row-h:12.19px;--mixed-w:46.00px;--mixed-h:14.75px;--title-w:58.00px;--title-h:18.60px;--hero-w:72.00px;--hero-h:23.09px;--mw:112.2449%;--mh:232.7273%;--ml:-6.1224%;--mt:-66.3636%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="denza"]{--row-w:27.34px;--row-h:23.00px;--mixed-w:28.53px;--mixed-h:24.00px;--title-w:39.23px;--title-h:33.00px;--hero-w:47.55px;--hero-h:40.00px;--mw:152.7778%;--mh:120.7547%;--ml:-26.1905%;--mt:-10.3774%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="dodge"]{--row-w:38.00px;--row-h:5.34px;--mixed-w:46.00px;--mixed-h:6.46px;--title-w:58.00px;--title-h:8.14px;--hero-w:72.00px;--hero-h:10.11px;--mw:110.3152%;--mh:522.4490%;--ml:-5.1576%;--mt:-210.2041%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="exeed"]{--row-w:38.00px;--row-h:3.38px;--mixed-w:46.00px;--mixed-h:4.09px;--title-w:58.00px;--title-h:5.16px;--hero-w:72.00px;--hero-h:6.40px;--mw:108.2540%;--mh:914.2857%;--ml:-4.1270%;--mt:-407.1429%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="fangchengbao"]{--row-w:38.00px;--row-h:10.19px;--mixed-w:46.00px;--mixed-h:12.34px;--title-w:58.00px;--title-h:15.56px;--hero-w:72.00px;--hero-h:19.31px;--mw:112.2449%;--mh:278.2609%;--ml:-6.1224%;--mt:-89.1304%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="fiat"]{--row-w:32.77px;--row-h:23.00px;--mixed-w:34.20px;--mixed-h:24.00px;--title-w:47.02px;--title-h:33.00px;--hero-w:57.00px;--hero-h:40.00px;--mw:135.0877%;--mh:128.0000%;--ml:-17.5439%;--mt:-14.0000%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="ford"]{--row-w:38.00px;--row-h:14.37px;--mixed-w:46.00px;--mixed-h:17.40px;--title-w:58.00px;--title-h:21.94px;--hero-w:72.00px;--hero-h:27.23px;--mw:110.3152%;--mh:193.9394%;--ml:-5.1576%;--mt:-46.9697%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="genesis"]{--row-w:38.00px;--row-h:14.72px;--mixed-w:46.00px;--mixed-h:17.82px;--title-w:58.00px;--title-h:22.46px;--hero-w:72.00px;--hero-h:27.89px;--mw:100.0000%;--mh:100.0000%;--ml:0.0000%;--mt:0.0000%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="great-wall"]{--row-w:23.69px;--row-h:23.00px;--mixed-w:24.72px;--mixed-h:24.00px;--title-w:33.99px;--title-h:33.00px;--hero-w:41.20px;--hero-h:40.00px;--mw:124.2718%;--mh:128.0000%;--ml:-12.1359%;--mt:-14.0000%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="haima"]{--row-w:33.96px;--row-h:23.00px;--mixed-w:35.44px;--mixed-h:24.00px;--title-w:48.72px;--title-h:33.00px;--hero-w:59.06px;--hero-h:40.00px;--mw:181.2749%;--mh:150.5882%;--ml:-40.6375%;--mt:-25.2941%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="haval"]{--row-w:38.00px;--row-h:6.66px;--mixed-w:46.00px;--mixed-h:8.07px;--title-w:58.00px;--title-h:10.17px;--hero-w:72.00px;--hero-h:12.63px;--mw:119.1099%;--mh:382.0896%;--ml:-9.4241%;--mt:-140.2985%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="hiphi"]{--row-w:38.00px;--row-h:9.55px;--mixed-w:46.00px;--mixed-h:11.56px;--title-w:58.00px;--title-h:14.58px;--hero-w:72.00px;--hero-h:18.10px;--mw:108.4746%;--mh:287.6404%;--ml:-4.2373%;--mt:-94.3820%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="honda"]{--row-w:35.34px;--row-h:23.00px;--mixed-w:36.87px;--mixed-h:24.00px;--title-w:50.70px;--title-h:33.00px;--hero-w:61.45px;--hero-h:40.00px;--mw:113.9053%;--mh:116.3636%;--ml:-6.8047%;--mt:-8.1818%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="hongqi"]{--row-w:12.30px;--row-h:23.00px;--mixed-w:12.83px;--mixed-h:24.00px;--title-w:17.65px;--title-h:33.00px;--hero-w:21.39px;--hero-h:40.00px;--mw:277.2358%;--mh:111.3043%;--ml:-88.6179%;--mt:-5.6522%;--av-red:url(#ink-red-dark);--av-black:url(#ink-black-dark)}
+.av-face[data-face="huawei"]{--row-w:38.00px;--row-h:8.29px;--mixed-w:46.00px;--mixed-h:10.03px;--title-w:58.00px;--title-h:12.65px;--hero-w:72.00px;--hero-h:15.70px;--mw:100.0000%;--mh:103.4483%;--ml:0.0000%;--mt:-1.7241%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="im"]{--row-w:38.00px;--row-h:22.95px;--mixed-w:39.75px;--mixed-h:24.00px;--title-w:54.65px;--title-h:33.00px;--hero-w:66.24px;--hero-h:40.00px;--mw:123.0032%;--mh:135.4497%;--ml:-11.5016%;--mt:-17.4603%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="infiniti"]{--row-w:38.00px;--row-h:15.07px;--mixed-w:46.00px;--mixed-h:18.24px;--title-w:58.00px;--title-h:23.00px;--hero-w:72.00px;--hero-h:28.55px;--mw:112.2449%;--mh:188.2353%;--ml:-6.1224%;--mt:-44.1176%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="iveco"]{--row-w:38.00px;--row-h:6.20px;--mixed-w:46.00px;--mixed-h:7.51px;--title-w:58.00px;--title-h:9.47px;--hero-w:72.00px;--hero-h:11.76px;--mw:112.2449%;--mh:457.1429%;--ml:-6.1224%;--mt:-178.5714%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="jac"]{--row-w:38.00px;--row-h:14.40px;--mixed-w:46.00px;--mixed-h:17.43px;--title-w:58.00px;--title-h:21.98px;--hero-w:72.00px;--hero-h:27.28px;--mw:159.6491%;--mh:237.0370%;--ml:-29.8246%;--mt:-68.5185%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="jaguar"]{--row-w:38.00px;--row-h:17.20px;--mixed-w:46.00px;--mixed-h:20.83px;--title-w:58.00px;--title-h:26.26px;--hero-w:72.00px;--hero-h:32.60px;--mw:110.3152%;--mh:162.0253%;--ml:-5.1576%;--mt:-31.0127%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="jeep"]{--row-w:38.00px;--row-h:15.46px;--mixed-w:46.00px;--mixed-h:18.72px;--title-w:58.00px;--title-h:23.60px;--hero-w:72.00px;--hero-h:29.30px;--mw:110.3152%;--mh:180.2817%;--ml:-5.1576%;--mt:-40.1408%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="jetour"]{--row-w:38.00px;--row-h:3.69px;--mixed-w:46.00px;--mixed-h:4.47px;--title-w:58.00px;--title-h:5.63px;--hero-w:72.00px;--hero-h:6.99px;--mw:102.5907%;--mh:170.6667%;--ml:-1.4896%;--mt:-36.6667%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="kaiyi"]{--row-w:38.00px;--row-h:5.32px;--mixed-w:46.00px;--mixed-h:6.44px;--title-w:58.00px;--title-h:8.12px;--hero-w:72.00px;--hero-h:10.08px;--mw:112.2449%;--mh:533.3333%;--ml:-6.1224%;--mt:-216.6667%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="kia"]{--row-w:38.00px;--row-h:8.98px;--mixed-w:46.00px;--mixed-h:10.87px;--title-w:58.00px;--title-h:13.71px;--hero-w:72.00px;--hero-h:17.02px;--mw:100.0000%;--mh:105.7851%;--ml:0.0000%;--mt:-4.1322%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="land-rover"]{--row-w:38.00px;--row-h:19.86px;--mixed-w:45.92px;--mixed-h:24.00px;--title-w:58.00px;--title-h:30.31px;--hero-w:72.00px;--hero-h:37.63px;--mw:158.5366%;--mh:170.6667%;--ml:-29.2683%;--mt:-35.3333%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="leapmotor"]{--row-w:36.96px;--row-h:23.00px;--mixed-w:38.57px;--mixed-h:24.00px;--title-w:53.04px;--title-h:33.00px;--hero-w:64.29px;--hero-h:40.00px;--mw:108.2540%;--mh:130.6122%;--ml:-4.1270%;--mt:-15.3061%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="lexus"]{--row-w:38.00px;--row-h:15.81px;--mixed-w:46.00px;--mixed-h:19.14px;--title-w:58.00px;--title-h:24.13px;--hero-w:72.00px;--hero-h:29.95px;--mw:121.3333%;--mh:164.1026%;--ml:-10.6667%;--mt:-32.0513%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="lifan"]{--row-w:38.00px;--row-h:6.88px;--mixed-w:46.00px;--mixed-h:8.33px;--title-w:58.00px;--title-h:10.50px;--hero-w:72.00px;--hero-h:13.03px;--mw:124.5255%;--mh:206.4516%;--ml:-12.2628%;--mt:-53.2258%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="lincoln"]{--row-w:38.00px;--row-h:13.24px;--mixed-w:46.00px;--mixed-h:16.02px;--title-w:58.00px;--title-h:20.20px;--hero-w:72.00px;--hero-h:25.08px;--mw:136.6366%;--mh:220.6897%;--ml:-18.3183%;--mt:-60.3448%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="livan"]{--row-w:38.00px;--row-h:13.41px;--mixed-w:46.00px;--mixed-h:16.23px;--title-w:58.00px;--title-h:20.46px;--hero-w:72.00px;--hero-h:25.40px;--mw:112.2449%;--mh:211.5702%;--ml:-6.1224%;--mt:-56.1983%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="lotus"]{--row-w:23.00px;--row-h:23.00px;--mixed-w:24.00px;--mixed-h:24.00px;--title-w:33.00px;--title-h:33.00px;--hero-w:40.00px;--hero-h:40.00px;--mw:119.6262%;--mh:119.6262%;--ml:-9.8131%;--mt:-9.8131%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="man"]{--row-w:38.00px;--row-h:21.08px;--mixed-w:43.26px;--mixed-h:24.00px;--title-w:58.00px;--title-h:32.18px;--hero-w:72.00px;--hero-h:39.95px;--mw:155.8219%;--mh:158.0247%;--ml:-27.7397%;--mt:-29.0123%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="mg"]{--row-w:22.84px;--row-h:23.00px;--mixed-w:23.83px;--mixed-h:24.00px;--title-w:32.77px;--title-h:33.00px;--hero-w:39.72px;--hero-h:40.00px;--mw:243.5714%;--mh:181.5603%;--ml:-71.4286%;--mt:-39.7163%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="mhero"]{--row-w:33.26px;--row-h:23.00px;--mixed-w:34.71px;--mixed-h:24.00px;--title-w:47.72px;--title-h:33.00px;--hero-w:57.84px;--hero-h:40.00px;--mw:130.5085%;--mh:125.4902%;--ml:-15.2542%;--mt:-12.7451%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="mini"]{--row-w:38.00px;--row-h:16.01px;--mixed-w:46.00px;--mixed-h:19.38px;--title-w:58.00px;--title-h:24.44px;--hero-w:72.00px;--hero-h:30.34px;--mw:152.1739%;--mh:203.1746%;--ml:-26.0870%;--mt:-51.5873%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="maextro"]{--row-w:8.98px;--row-h:23.00px;--mixed-w:9.37px;--mixed-h:24.00px;--title-w:12.89px;--title-h:33.00px;--hero-w:15.62px;--hero-h:40.00px;--mw:469.5122%;--mh:121.9048%;--ml:-184.1463%;--mt:-10.9524%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="maserati"]{--row-w:38.00px;--row-h:15.41px;--mixed-w:46.00px;--mixed-h:18.66px;--title-w:58.00px;--title-h:23.53px;--hero-w:72.00px;--hero-h:29.21px;--mw:108.4507%;--mh:177.7778%;--ml:-4.2254%;--mt:-38.8889%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="maxus"]{--row-w:25.97px;--row-h:23.00px;--mixed-w:27.10px;--mixed-h:24.00px;--title-w:37.26px;--title-h:33.00px;--hero-w:45.17px;--hero-h:40.00px;--mw:226.3682%;--mh:143.8202%;--ml:-62.1891%;--mt:-20.2247%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="mazda"]{--row-w:25.20px;--row-h:23.00px;--mixed-w:26.29px;--mixed-h:24.00px;--title-w:36.15px;--title-h:33.00px;--hero-w:43.82px;--hero-h:40.00px;--mw:159.7510%;--mh:116.3636%;--ml:-29.8755%;--mt:-8.1818%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="mitsubishi"]{--row-w:17.97px;--row-h:23.00px;--mixed-w:18.75px;--mixed-h:24.00px;--title-w:25.79px;--title-h:33.00px;--hero-w:31.26px;--hero-h:40.00px;--mw:106.2176%;--mh:103.6437%;--ml:-3.1088%;--mt:-2.0243%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="nio"]{--row-w:38.00px;--row-h:13.27px;--mixed-w:46.00px;--mixed-h:16.06px;--title-w:58.00px;--title-h:20.25px;--hero-w:72.00px;--hero-h:25.14px;--mw:108.2540%;--mh:232.7273%;--ml:-4.1270%;--mt:-66.3636%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="omoda"]{--row-w:38.00px;--row-h:5.09px;--mixed-w:46.00px;--mixed-h:6.16px;--title-w:58.00px;--title-h:7.77px;--hero-w:72.00px;--hero-h:9.64px;--mw:114.2857%;--mh:853.3333%;--ml:-7.1429%;--mt:-376.6667%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="opel"]{--row-w:25.82px;--row-h:23.00px;--mixed-w:26.94px;--mixed-h:24.00px;--title-w:37.05px;--title-h:33.00px;--hero-w:44.91px;--hero-h:40.00px;--mw:161.7647%;--mh:120.7547%;--ml:-30.6723%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="ora"]{--row-w:38.00px;--row-h:18.83px;--mixed-w:46.00px;--mixed-h:22.80px;--title-w:58.00px;--title-h:28.75px;--hero-w:72.00px;--hero-h:35.69px;--mw:112.2449%;--mh:150.5882%;--ml:-6.1224%;--mt:-25.2941%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="peugeot"]{--row-w:20.94px;--row-h:23.00px;--mixed-w:21.85px;--mixed-h:24.00px;--title-w:30.04px;--title-h:33.00px;--hero-w:36.42px;--hero-h:40.00px;--mw:199.4819%;--mh:120.7547%;--ml:-49.7409%;--mt:-10.3774%;--av-red:url(#ink-red-dark);--av-black:url(#ink-black-dark)}
+.av-face[data-face="polestar"]{--row-w:22.73px;--row-h:23.00px;--mixed-w:23.72px;--mixed-h:24.00px;--title-w:32.61px;--title-h:33.00px;--hero-w:39.53px;--hero-h:40.00px;--mw:272.4551%;--mh:151.4793%;--ml:-86.2275%;--mt:-26.0355%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="ram"]{--row-w:21.22px;--row-h:23.00px;--mixed-w:22.14px;--mixed-h:24.00px;--title-w:30.45px;--title-h:33.00px;--hero-w:36.91px;--hero-h:40.00px;--mw:272.4551%;--mh:141.4365%;--ml:-86.2275%;--mt:-20.4420%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="renault"]{--row-w:27.23px;--row-h:23.00px;--mixed-w:28.42px;--mixed-h:24.00px;--title-w:39.07px;--title-h:33.00px;--hero-w:47.36px;--hero-h:40.00px;--mw:153.3865%;--mh:120.7547%;--ml:-26.6932%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="roewe"]{--row-w:18.52px;--row-h:23.00px;--mixed-w:19.33px;--mixed-h:24.00px;--title-w:26.57px;--title-h:33.00px;--hero-w:32.21px;--hero-h:40.00px;--mw:297.3856%;--mh:134.7368%;--ml:-98.6928%;--mt:-17.3684%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="rox"]{--row-w:38.00px;--row-h:6.76px;--mixed-w:46.00px;--mixed-h:8.18px;--title-w:58.00px;--title-h:10.31px;--hero-w:72.00px;--hero-h:12.80px;--mw:112.2449%;--mh:419.6721%;--ml:-6.1224%;--mt:-159.0164%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="seat"]{--row-w:28.86px;--row-h:23.00px;--mixed-w:30.12px;--mixed-h:24.00px;--title-w:41.41px;--title-h:33.00px;--hero-w:50.20px;--hero-h:40.00px;--mw:119.9219%;--mh:125.4902%;--ml:-9.7656%;--mt:-12.7451%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="seres"]{--row-w:28.75px;--row-h:23.00px;--mixed-w:30.00px;--mixed-h:24.00px;--title-w:41.25px;--title-h:33.00px;--hero-w:50.00px;--hero-h:40.00px;--mw:100.0000%;--mh:100.0000%;--ml:0.0000%;--mt:0.0000%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="saipa"]{--row-w:25.40px;--row-h:23.00px;--mixed-w:26.51px;--mixed-h:24.00px;--title-w:36.45px;--title-h:33.00px;--hero-w:44.18px;--hero-h:40.00px;--mw:226.3682%;--mh:140.6593%;--ml:-63.1841%;--mt:-20.3297%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="sollers"]{--row-w:38.00px;--row-h:11.15px;--mixed-w:46.00px;--mixed-h:13.50px;--title-w:58.00px;--title-h:17.02px;--hero-w:72.00px;--hero-h:21.13px;--mw:129.0102%;--mh:188.3721%;--ml:-0.6826%;--mt:-43.0233%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="stelato"]{--row-w:10.14px;--row-h:23.00px;--mixed-w:10.58px;--mixed-h:24.00px;--title-w:14.55px;--title-h:33.00px;--hero-w:17.63px;--hero-h:40.00px;--mw:413.9785%;--mh:121.3270%;--ml:-156.9892%;--mt:-10.4265%;--av-red:url(#ink-red-solid);--av-black:url(#ink-black-solid)}
+.av-face[data-face="suzuki"]{--row-w:38.00px;--row-h:16.94px;--mixed-w:46.00px;--mixed-h:20.51px;--title-w:58.00px;--title-h:25.86px;--hero-w:72.00px;--hero-h:32.11px;--mw:113.0243%;--mh:126.7327%;--ml:-6.4018%;--mt:-13.3663%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="tank"]{--row-w:18.01px;--row-h:23.00px;--mixed-w:18.79px;--mixed-h:24.00px;--title-w:25.84px;--title-h:33.00px;--hero-w:31.32px;--hero-h:40.00px;--mw:231.9277%;--mh:120.7547%;--ml:-65.6627%;--mt:-10.3774%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="toyota"]{--row-w:35.52px;--row-h:23.00px;--mixed-w:37.06px;--mixed-h:24.00px;--title-w:50.96px;--title-h:33.00px;--hero-w:61.77px;--hero-h:40.00px;--mw:110.3152%;--mh:113.2743%;--ml:-5.1576%;--mt:-6.6372%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="venucia"]{--row-w:38.00px;--row-h:15.42px;--mixed-w:46.00px;--mixed-h:18.67px;--title-w:58.00px;--title-h:23.54px;--hero-w:72.00px;--hero-h:29.22px;--mw:131.8841%;--mh:182.8571%;--ml:-15.9420%;--mt:-41.4286%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="weltmeister"]{--row-w:31.64px;--row-h:23.00px;--mixed-w:33.01px;--mixed-h:24.00px;--title-w:45.39px;--title-h:33.00px;--hero-w:55.02px;--hero-h:40.00px;--mw:108.2540%;--mh:111.7904%;--ml:-4.1270%;--mt:-5.6769%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="wuling"]{--row-w:27.18px;--row-h:23.00px;--mixed-w:28.36px;--mixed-h:24.00px;--title-w:39.00px;--title-h:33.00px;--hero-w:47.27px;--hero-h:40.00px;--mw:194.4444%;--mh:129.2929%;--ml:-47.0085%;--mt:-14.6465%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="zeekr"]{--row-w:38.00px;--row-h:9.47px;--mixed-w:46.00px;--mixed-h:11.47px;--title-w:58.00px;--title-h:14.46px;--hero-w:72.00px;--hero-h:17.95px;--mw:108.7819%;--mh:290.9091%;--ml:-4.2493%;--mt:-95.4545%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="zotye"]{--row-w:38.00px;--row-h:8.69px;--mixed-w:46.00px;--mixed-h:10.52px;--title-w:58.00px;--title-h:13.27px;--hero-w:72.00px;--hero-h:16.47px;--mw:116.9666%;--mh:287.6404%;--ml:-7.7121%;--mt:-95.5056%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+.av-face[data-face="skoda"]{--row-w:33.09px;--row-h:23.00px;--mixed-w:34.53px;--mixed-h:24.00px;--title-w:47.48px;--title-h:33.00px;--hero-w:57.55px;--hero-h:40.00px;--mw:126.2295%;--mh:120.7547%;--ml:-13.1148%;--mt:-10.3774%;--av-red:url(#ink-red-standard);--av-black:url(#ink-black-standard)}
+.av-face[data-face="shacman"]{--row-w:23.00px;--row-h:23.00px;--mixed-w:24.00px;--mixed-h:24.00px;--title-w:33.00px;--title-h:33.00px;--hero-w:40.00px;--hero-h:40.00px;--mw:148.2609%;--mh:111.3043%;--ml:-23.9130%;--mt:-5.6522%;--av-red:url(#ink-red-light);--av-black:url(#ink-black-light)}
+
+/* Эмблемы обозначают марку. Значок после имени обозначает только тип машины. */
+body.v81 .av-face{display:inline-grid;position:relative;place-items:center;align-self:center;flex:none;vertical-align:middle;pointer-events:none;width:var(--row-w);height:var(--row-h);font-style:normal}
+body.v81 .av-face.av-mixed{width:48px;height:28px}
+body.v81 .av-face.av-top{display:grid;width:var(--hero-w);height:var(--hero-h);margin-bottom:12px}
+body.v81 .av-face.av-title{width:var(--title-w);height:var(--title-h)}
+body.v81 .av-face>i{display:block;position:relative;overflow:hidden;width:100%;height:100%}
+body.v81 .av-face.av-mixed>i{width:var(--mixed-w);height:var(--mixed-h)}
+body.v81 :is(#main,#search-results,dialog) .av-face>i>img[alt]{
+ position:absolute;pointer-events:none;display:block;object-fit:fill;
+ width:var(--mw);height:var(--mh);top:var(--mt);left:var(--ml);max-width:none;max-height:none;
+ margin:0;padding:0;border:0;border-radius:0;background:transparent;filter:var(--av-red)
+}
+body.v81 #main .av-face:is(.av-title,.av-top)>i>img[alt] {filter:var(--av-black)}
+body.v81 #main .av-make-title{display:flex;align-items:center;gap:.44em;overflow-wrap:anywhere}
+body.v81 #main .land-grid>a.av-model,body.v81 #main .mc-choice-list a.av-model{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:54px;border-top:1px solid var(--line,#e1e1df)
+}
+body.v81 #main .mc-choice-list a.av-model{border-top:0}
+body.v81 #main .land-grid>a.av-model>span{min-width:0;overflow-wrap:anywhere}
+body.v81 #main .land-grid>a.av-model>img{width:18px;height:18px;flex:none;object-fit:contain}
+body.v81 #main .land-grid>a[data-av21=vw]:has(.av-face),body.v81 .search-content #search-results li.av21-hit h3 a[data-av21=vw]:has(.av-face){
+ position:relative;padding-inline-start:33px
+}
+body.v81 a[data-av21=vw]>.av-face{position:absolute;top:50%;left:0;transform:translateY(-50%)}
+body.v81 #main .land-grid>a.mk-brand-link.av-text-choice,body.v81 #main .mc-choice-list a.mk-brand-link.av-text-choice {display:flex;align-items:center;min-height:48px;padding-inline-start:58px}
+body.v81 .search-content #search-results h3 a.av-hit-mark,body.v81 #main .land-grid>a.av-hit-mark{
+ display:flex;align-items:center;gap:10px;min-height:48px;line-height:1.4
+}
+body.v81 .search-content #search-results h3 a.av-hit-mark{width:fit-content;max-width:100%}
+body.v81 #main .mc-grid h3:has(>.av-face),body.v81 #main .mc-grid h3 a[data-model-link]:has(.av-face) {display:flex;align-items:center;gap:10px;min-height:44px}
+body.v81 #main a.av-model:focus-visible,body.v81 #main a.mk-brand-link:focus-visible{outline-offset:-2px}
+@media(max-width:359px){
+ body.v81 #main .land-list h2.av-make-title,body.v81 #main h2.av-make-title{font-size:21px;gap:8px;line-height:1.2}
+}
+body.v81 #main .mc-choice-list:not(:has(>li:not([hidden]) .av-face)) a.mk-brand-link.av-text-choice{padding-inline-start:0}
+body.v81 #main .mc-choice-index .mc-choice-list{column-gap:12px}
+body.v81 #main .mc-choice-list a.mk-brand-link{min-height:46px}
+@media (max-width:359px){
+ body.v81 #main .land-find:has([data-brand-models]){
+   margin-inline:-16px;padding-inline:16px;border-radius:0
+ }
+}
+body.v81 #main .land-find:has([data-brand-models]) + .land-list[hidden],
+body.v81 #main .av-all-models[hidden]{display:none!important}
+body.v81 #main .land-find .av-all-models:not([hidden]){
+ display:inline-flex;align-items:center;justify-content:flex-start;
+ font:inherit;font-weight:600;font-size:14px;color:inherit;min-height:44px;
+ padding:0;margin:8px 0 0;border:0;background:none;cursor:pointer;
+ text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:3px
+}
+body.v81 #main .land-find .av-all-models:hover{text-decoration-thickness:2px}
+body.v81 #main .land-find .av-all-models:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(forced-colors:active){
+ body.v81 :is(#main,#search-results,dialog) .av-face>i>img[alt]{filter:none}
+}
+
+/* Vehicle results. Retain the same text axis when one make lacks artwork. */
+body.v81 .search-content #search-results:has(.av-hit-mark) li:has(h3 a.av-vehicle-result) {
+  --make-gutter:58px;
+}
+body.v81 .search-content #search-results:has(.av-hit-mark) li:has(h3 a.av-vehicle-result) > p,
+body.v81 .search-content #search-results:has(.av-hit-mark) li h3 a.av-vehicle-result:not(.av-hit-mark) {
+  padding-inline-start:var(--make-gutter);
+}
+body.v81 .search-content #search-results li h3 a.av-vehicle-result:has(> img),
+body.v81 .search-content #search-results:has(.av-hit-mark) li h3 a.av-vehicle-result {
+  display:flex;align-items:center;min-height:48px;line-height:1.4;
+  box-sizing:border-box;max-width:100%;gap:10px;overflow-wrap:anywhere;
+}
+body.v81 .search-content #search-results li h3 a.av-vehicle-result > img {
+  flex:none;object-fit:contain;
+}
+
+/* Detail view of an exact catalogue match. Keep the actions near the title. */
+#main .land-hero .pc-detail {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(144px,13vw,190px);
+  align-items:center;column-gap:12px;margin:0 0 14px;
+}
+body.v81 #main .land-hero .pc-detail .mk-sign {grid-area:1 / 1;align-self:end;margin:0 0 8px}
+body.v81 #main .land-hero .pc-detail h1 {grid-area:2 / 1;align-self:start;margin:0;text-wrap:balance}
+#main .land-hero .pc-proof {grid-area:1 / 2 / 3 / 3;margin:0;display:block;text-align:center}
+#main .land-hero .pc-proof img {width:100%;height:auto;aspect-ratio:5/3;object-fit:contain;object-position:center bottom;display:block}
+#main .land-hero .pc-proof figcaption {font-size:.75rem;line-height:1.35;color:#595959;margin:2px 0 0}
+@media(max-width:600px),(min-width:841px) and (max-width:1199px){
+  #main .land-hero .pc-detail {grid-template-columns:minmax(50px,1fr) clamp(120px,37vw,156px);row-gap:6px}
+  body.v81 #main .land-hero .pc-detail .mk-sign {align-self:center;margin:0}
+  body.v81 #main .land-hero .pc-detail h1 {grid-column:1/-1}
+  #main .land-hero .pc-proof {grid-row:1}
+}
+
+/* A short window has to accommodate the phone navigation below the actions.
+   Only a hero containing a proven model image gets this compact first row. */
+@media (max-width: 600px) and (max-height: 610px) {
+  body.v81 #main .land-hero .pc-detail {
+    row-gap:2px;
+    margin-bottom:6px;
+  }
+  body.v81 #main .land-hero .pc-proof img {
+    height:3rem;
+    object-position:center;
+  }
+  body.v81 #main .land-hero .pc-detail + p + .land-actions {margin-top:10px}
+}
+
+/* Keep a short variant code together even if the heading is balanced. */
+body.v81 #main .land-hero .pc-detail h1 .pc-index {white-space:nowrap;display:inline-block;font:inherit}

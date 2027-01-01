@@ -1,0 +1,25 @@
+/* On short phones keep all three actions in reach. Only plain guidance moves.
+   Keep anchors, their order and the paragraph in the same document flow. */
+@media (max-width:600px) and (max-height:720px) {
+  body.v81 #main .land-hero > .model-quick {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  body.v81 #main .model-quick > h1 .pc-index {
+    display:inline-block;
+    font:inherit;
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  body.v81 #main .model-quick > h1 {
+    text-wrap:pretty;
+    margin-bottom:0;
+  }
+  body.v81 #main .model-quick > .land-actions { margin-top:14px }
+  body.v81 #main .model-quick > p[data-catalog-editorial] {
+    order:1;
+    margin-top:14px;
+    overflow-wrap:break-word;
+  }
+}

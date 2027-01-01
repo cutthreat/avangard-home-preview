@@ -173,6 +173,20 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     quoteKey = next;
   }
 
+  function setIdentity(subject, client) {
+    identity.textContent = String(subject || '').replace(/(^|\s)в лизинг(?=\s|$|[.,])/gu,'$1в\u00a0лизинг');
+    if (client) {
+      const audience = document.createElement('span');
+      audience.className = 'request-client';
+      audience.style.display = 'block';
+      audience.style.fontWeight = '450';
+      audience.textContent = String(client).replace(/или ИП$/u,'или\u00a0ИП');
+      if (subject) identity.append(' ');
+      identity.append(audience);
+    }
+    identity.hidden = !identity.textContent;
+  }
+
   function refresh() {
     if (form.hidden) return;
     const selection = mode?.value || 'annuity';
@@ -198,9 +212,8 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
     retryMail.hidden = true;
     retryMail.removeAttribute('href');
     const choice = form.querySelector('.subject81');
-    identity.textContent = choice ? (details?.['Объект'] || '') :
-      [container.dataset.selectedSubject || details?.['Имущество'],details?.['Клиент']].filter(Boolean).join(' · ');
-    identity.hidden = !identity.textContent;
+    setIdentity(choice ? details?.['Объект'] : container.dataset.selectedSubject || details?.['Имущество'],
+      choice ? '' : details?.['Клиент']);
     submit.disabled = pending || !details;
     if (!pending) status.textContent = details ? '' : 'Укажите корректные параметры расчёта.';
   }
@@ -368,7 +381,7 @@ function initApplication(container, calculateSnapshot, readyToOpen = () => true,
   }
   if (!launch) refresh();
   return {
-    open, refresh, returnToCalculation,
+    open, refresh, setIdentity, returnToCalculation,
     close() { if (!form.hidden) collapse(false); },
     selectSchedule(value) { if (mode) mode.value = value; }
   };

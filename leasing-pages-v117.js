@@ -701,9 +701,9 @@
 
   form.addEventListener('change', request.refresh);
   form.addEventListener('reset', () => queueMicrotask(() => {
-    if (!form.hidden) form.querySelector('.request-identity').textContent =
-      [subject?.value || container.dataset.selectedSubject, form.elements.audience?.value ||
-        (audience === 'both' ? '' : audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП')].filter(Boolean).join(' · ');
+    if (!form.hidden) request.setIdentity(subject?.value || container.dataset.selectedSubject,
+      form.elements.audience?.value ||
+      (audience === 'both' ? '' : audience === 'personal' ? 'Физическое лицо' : 'Юридическое лицо или ИП'));
   }));
   for (const link of document.querySelectorAll('[data-lp81-inquiry]:is([data-subject], [data-region])')) {
     const field = link.dataset.region ? region : subject;
@@ -965,6 +965,27 @@
     }
 
 
+    // Restoring the exact fragment may put a focused trigger under the fixed mobile menu.
+    function revealOfferTrigger(trigger) {
+      if (drawer.open || document.activeElement !== trigger || !trigger?.getClientRects().length) return;
+      const dock = document.querySelector('nav.v81-mobile-destinations');
+      if (!dock?.offsetHeight) return;
+      const bottom = dock.getBoundingClientRect().top;
+      if (bottom <= 0 || bottom >= innerHeight) return;
+      const head = document.querySelector('.site-header, .v81-header');
+      let top = Math.max(0, head?.getBoundingClientRect().bottom || 0);
+      const jump = document.querySelector('.lp81-jump');
+      const bar = jump?.getBoundingClientRect();
+      if (bar?.height && bar.top <= top + 1 && getComputedStyle(jump).position === 'sticky')
+        top = Math.max(top, bar.bottom);
+      const rect = trigger.getBoundingClientRect();
+      const gap = 8;
+      if (rect.height + 2 * gap > bottom - top) return;
+      const shift = rect.bottom > bottom - gap ? Math.ceil(rect.bottom - bottom + gap)
+        : rect.top < top + gap ? Math.floor(rect.top - top - gap) : 0;
+      if (shift) window.scrollBy({top:shift, behavior:'instant'});
+    }
+
     const route = '#lease-offer';
     let opener;
     let returnFragment;
@@ -1057,6 +1078,9 @@
       }
       const destination = opener?.getClientRects().length ? opener : launch;
       destination.focus({preventScroll:true});
+      requestAnimationFrame(() => {
+        if (location.hash !== route) revealOfferTrigger(destination);
+      });
     });
     function restore() {
       if (location.hash === route) open();
@@ -1079,6 +1103,7 @@
             active === target || active === contact) {
           trigger.focus({preventScroll:true});
         }
+        revealOfferTrigger(trigger);
       });
     }
     window.addEventListener('hashchange', restoreOpener);

@@ -1,4 +1,5 @@
 (() => {
+  const requestArt = new URL('assets/al81/web/901.svg', document.currentScript.src);
   const calcArt = new URL('assets/al81/web/calc.svg', document.currentScript.src);
   const fmt = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2, minimumFractionDigits: 2});
   const money = cents => fmt.format(cents / 100) + '\u00a0BYN';
@@ -9,6 +10,12 @@
     const s = raw.replace(/[\u00a0\u202f]/g, ' ');
     if (optional && /^[−-]/.test(s)) return {error: 'Укажите 0 или положительную сумму. Если доплат нет, введите 0.'};
     if (!/^(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d{1,2})?$/.test(s)) {
+      if (/^[\d ]+[.,]\d* \d[\d ]*$/.test(s)) {
+        return {error: 'Введите дробную часть без пробелов. Например, 12\u00a0345,67.'};
+      }
+      if (/^[\d ]+(?:[.,]\d{1,2})?$/.test(s) && s.includes(' ')) {
+        return {error: 'Проверьте пробелы между цифрами. Например, 12\u00a0345 или 12345.'};
+      }
       return {error: optional
         ? 'Введите сумму от 0, до двух знаков после запятой.'
         : 'Введите число больше нуля без букв, до двух знаков после запятой.'};
@@ -28,15 +35,33 @@
     if (!slots.length || !clear || !output) return;
     const fields = slots.map((slot, s) => Array.from(slot.querySelectorAll('input'), (input, j) => {
       const optional = j === 1 && mode !== 'share';
-      const name = input.closest('label').querySelector('span').textContent.split(',')[0].trim();
-      const field = slot.querySelector('legend').textContent.trim() + ' · ' + name;
       const error = document.createElement('span');
       error.id = 'compare-error-' + index + '-' + s + '-' + j;
-      error.hidden = true;
-      output.before(error);
+      error.className = 'ct-field-error';
+      error.setAttribute('aria-live','polite');
+      error.setAttribute('aria-atomic','true');
+      input.closest('label').after(error);
       const hint = input.getAttribute('aria-describedby') || '';
-      return {input, optional, field, error, hint};
+      return {input, optional, error, hint};
     }));
+
+    if (slots.length === 2 && typeof ResizeObserver === 'function') {
+      const heights = new WeakMap();
+      const alignErrors = new ResizeObserver(entries => {
+        for (const {target, contentRect} of entries) heights.set(target, contentRect.height);
+        for (let j = 0; j < fields[0].length; j++) {
+          const pair = fields.map(row => row[j].error);
+          const tallest = Math.max(...pair.map(node => heights.get(node) || 0));
+          for (const node of pair) {
+            const gap = tallest - (heights.get(node) || 0);
+            if (gap > 0) node.style.setProperty('--ct-space', gap + 'px');
+            else node.style.removeProperty('--ct-space');
+            node.toggleAttribute('data-align', gap > 0);
+          }
+        }
+      });
+      for (const row of fields) for (const {error} of row) alignErrors.observe(error);
+    }
 
     const canQuote = mode !== 'share' && typeof window.av81OpenQuote === 'function';
     const actions = canQuote ? slots.map((slot, i) => {
@@ -58,10 +83,16 @@
       status.setAttribute('role', 'status');
       const inquiry = document.createElement('a');
       inquiry.href = '#contact';
-      inquiry.textContent = 'Перенести цену в заявку';
+      const requestIcon = icon.cloneNode(false);
+      requestIcon.src = requestArt.href;
+      const requestCaption = document.createElement('span');
+      requestCaption.textContent = 'Перенести цену в заявку';
+      inquiry.append(requestIcon, requestCaption);
       inquiry.hidden = true;
       inquiry.className = 'ct-inquiry text-link';
-      slot.append(button, status, inquiry);
+      status.id = 'ct-price-note-' + Array.from(document.querySelectorAll('.ct-options fieldset')).indexOf(slot);
+      inquiry.setAttribute('aria-describedby', status.id);
+      slot.append(button, inquiry, status);
       const name = slot.querySelector('legend').textContent;
       button.addEventListener('click', () => {
         const cents = readAmount(fields[i][0].input, false).value;
@@ -80,11 +111,18 @@
         if (!field || !cents) return;
         event.preventDefault();
         const line = 'Цена продавца — ' + money(cents) + '.';
-        let note = field.value;
-        if (lastTransfer && (note === lastTransfer || note.startsWith(lastTransfer + '\n'))) {
-          note = note.slice(lastTransfer.length).replace(/^\n/, '');
+        const note = field.value;
+        const previous = lastTransfer && note.startsWith(lastTransfer);
+        let text;
+        if (previous) {
+          text = line + note.slice(lastTransfer.length);
+        } else if (note.trimStart().startsWith('Цена продавца — ')) {
+          status.textContent = 'В заявке уже указана цена. Проверьте её и измените вручную или удалите старую цену перед переносом.';
+          status.scrollIntoView({block:'center', behavior:'instant'});
+          return;
+        } else {
+          text = note.trim() ? line + '\n' + note : line;
         }
-        const text = note.trim() ? line + '\n' + note : line;
         if (field.maxLength > 0 && text.length > field.maxLength) {
           status.textContent = 'В комментарии недостаточно места для цены. Сократите его или укажите сумму вручную.';
           status.scrollIntoView({block:'center', behavior:'instant'});
@@ -121,23 +159,23 @@
     }
 
     function update() {
-      const errors = [];
+      let invalid = false;
       const missing = [];
       const costs = [];
       const totals = fields.map((group, i) => {
-        const values = group.map(({input, optional, field, error, hint}) => {
+        const values = group.map(({input, optional, error, hint}) => {
           const result = readAmount(input, optional);
           if (result.error) {
             input.setAttribute('aria-invalid', 'true');
             input.setAttribute('aria-describedby', (hint + ' ' + error.id).trim());
-            error.textContent = result.error;
-            errors.push(field + '. ' + result.error);
+            if (error.textContent !== result.error) error.textContent = result.error;
+            invalid = true;
             return null;
           }
           input.removeAttribute('aria-invalid');
           if (hint) input.setAttribute('aria-describedby', hint);
           else input.removeAttribute('aria-describedby');
-          error.textContent = '';
+          if (error.textContent) error.textContent = '';
           return result.value;
         });
         const line = slots[i].querySelector('.ct-total');
@@ -151,17 +189,11 @@
         costs.push(total);
         const result = area ? Math.round(total * 100 / area) : total;
         const baseOnly = !group[1].input.value.trim();
-        line.textContent = (baseOnly ? 'Без доплат ' : 'Итого ') + money(total) + (area ? ' · ' + money(result) + '/м²' : '');
+        line.textContent = (baseOnly ? 'Без доплат ' : 'Итого ') + money(total);
+        if (area) line.append(document.createElement('br'), 'За м² ' + money(result));
         return result;
       });
-      if (errors.length) {
-        output.replaceChildren(...errors.map(message => {
-          const row = document.createElement('span');
-          row.style.display = 'block';
-          row.textContent = message;
-          return row;
-        }));
-      } else if (totals.includes(null)) {
+      if (invalid || totals.includes(null)) {
         output.textContent = '';
       } else if (mode === 'share') {
         output.textContent = 'Нужная сумма — ' + fmt.format(totals[0]) + '\u00a0% от оценки.' +
