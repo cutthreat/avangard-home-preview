@@ -317,11 +317,61 @@
     if (link.matches('[href$="/first_deal/"]')) return 'application';
     if (href.startsWith('https://') && link.origin !== location.origin) return 'external';
   }
+  // Semantic destinations for independent controls. Keep inline links, menus
+  // and cards with their own illustrations outside the action pictogram set.
+  function actionDestination(link) {
+    if (link.matches('[data-ask-topic],[data-invest-ask],[data-deal-chat],[data-calculator-open],[data-corporate-link]')) return;
+    const localAnchor = link.getAttribute('href')?.startsWith('#');
+    const path = localAnchor ? '' : link.pathname;
+    const anchor = link.hash;
+    if (link.matches('.button-primary,.button-secondary')) {
+      if (link.matches('[href$="/lease_tires/tires-calc/"]') || anchor === '#calculator-section') return 'calculate';
+      if (link.hasAttribute('data-tires-apply')) return 'application';
+      if (['#programme-options','#horeca-equipment','#lease-options','#models'].includes(anchor)) return 'catalog';
+    }
+    if (!link.closest('.lp81-resources,.v81-actions,.lp81-calculate-actions,.iv-actions,.iv-resources,.fr81-help,.v81-first-step-actions,.news-actions') &&
+        !link.matches('.lp81-step-link')) return;
+    if (link.origin !== location.origin) {
+      if (['sinergia.by','finstore.by','app.finstore.by','belarusbank.by','aigenis.by'].includes(link.hostname)) return 'external';
+      if (!['www.avangard.by','avangard.by'].includes(link.hostname)) return;
+    }
+    if (path.endsWith('/company/partners_dealers/221/')) return 'handshake';
+    if (path.endsWith('/company/partners_dealers/219/')) return 'supplier';
+    if (path.includes('/aboutleasing/terminology/') || path.includes('/investors/investordictionary/')) return 'glossary';
+    if (link.closest('.lp81-resources') || link.matches('.lp81-step-link')) return;
+    if (anchor === '#contact') return 'application';
+    if (anchor === '#business-payment') return 'payment';
+    if (anchor === '#lp81-offer-url') return 'attach';
+    if (anchor === '#lease-compare') return 'comparison';
+    if (anchor === '#income-calculator' || anchor === '#examples-section') return 'calculate';
+    if (anchor === '#horeca-equipment') return 'catalog';
+    if (['#conditions-section','#lease-conditions','#issue-security','#offer-terms','#credit-consent'].includes(anchor)) return 'document';
+    if (['#regional-process','#mechanism-section','#scheme-section','#package'].includes(anchor)) return 'checklist';
+    if (anchor === '#reception-schedule' || path.endsWith('/company/personal_questions_schedule/')) return 'calendar';
+    if (path.endsWith('/lessees/leasing_objects/commercial_car/')) return 'commercial-vehicle';
+    if (path.endsWith('/lessees/leasing_objects/car/')) return 'automobile';
+    if (path.endsWith('/buysellinstructions/kupit_obligatsii_cherez_mobilnoye_prilozheniye/')) return 'checklist';
+    if (path.endsWith('/company/clients/')) return 'clients';
+    if (path.endsWith('/lessees/leasing_objects/')) return 'catalog';
+    if (path.endsWith('/important_info/presentaciia_kompanii_avangard_leasing/')) return 'document';
+    if (path.endsWith('/investors/albondsquotes/')) return 'bond';
+    if (path.endsWith('/investors/avangard_financials/')) return 'report';
+    if (path.endsWith('/investfaq/depository_account/')) return 'checklist';
+    if (/\/company\/contacts\/(?:kak_dobratsya\/)?$/.test(path)) return 'contacts';
+    if (path.endsWith('/company/requisits/') || path.endsWith('/payment_options/')) return 'payment';
+    if (path.endsWith('/investors/investfaq/') || path.includes('/aboutleasing/faq/')) return 'glossary';
+    if (path.endsWith('/investors/bonds/') || path.endsWith('/investors/buysellinstructions/')) return 'bond';
+    if (path.endsWith('/investors/buyselltokens/')) return 'token';
+    if (path.endsWith('/fizlitsa/usloviya-sdelki/') || path.endsWith('/lessees/leasing_objects/industrial_equipment/')) return 'document';
+    if (path.endsWith('/fizlitsa/leasing_objects/')) return 'catalog';
+  }
   function resourceFor(link) {
     if (!link.matches('main a,footer a,dialog a') || link.closest('nav,.v81-quick,.v81-social,.v81-footer-socials') ||
         link.querySelector('.av-resource-label') ||
         link.matches('[data-resource],.av-resource,.v81-asset-link,[download]')) return;
     const href = link.getAttribute('href') || '';
+    const purpose = actionDestination(link);
+    if (purpose) return purpose;
     let kind;
     if (/^https:\/\/(?:nalog\.gov\.by|pravo\.by|etalonline\.by|pravo\.levonevsky\.org)\//.test(href) && !link.closest('li,dd')) kind = 'external';
     else if (link.hasAttribute('data-ask-topic') || link.hasAttribute('data-deal-chat')) kind = 'message';
@@ -350,7 +400,7 @@
     ['[data-calculator-open],[data-calc],[data-calc-open],.lease-payment-action','calc'],
     ['[data-compare-toggle],.calc81-compare-button','compare'],
     ['[data-schedule],.income81-breakdown > summary','calendar'],
-    ['[data-apply],[data-apply-schedule],[data-lp81-inquiry],.lp81-form-actions [type="submit"],.calc81-request-send [type="submit"]','901'],
+    ['[data-programme-request],[data-apply],[data-apply-schedule],[data-lp81-inquiry],.lp81-form-actions [type="submit"],.calc81-request-send [type="submit"]','901'],
     ['.iv-form [type="submit"]','call'],
     ['.mc-model-audience a[href="#contact"],.button-primary[href="#contact"],.button-secondary[href="#contact"]','901'],
     ['[href="#lease-offer"],.lp81-offer-launch','attach'],

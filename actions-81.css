@@ -19,6 +19,14 @@ body.v81 #main .programme-question .button-secondary:hover {background:#fff4f0}
 .v81 :where([data-signal],[data-open-line],.income81-breakdown summary,.question-channels [type=submit]) {
   --mark:url(assets/al81/web/903.svg);--tone:#d83621;
 }
+.v81 [data-signal=handshake] {--mark:url(assets/al81/web/handshake.svg)}
+.v81 [data-signal=glossary] {--mark:url(assets/al81/web/109.svg)}
+.v81 [data-signal=commercial-vehicle] {--mark:url(assets/al81/web/607.svg)}
+.v81 [data-signal=attach] {--mark:url(assets/al81/web/attach.svg)}
+.v81 [data-signal=calendar] {--mark:url(assets/al81/web/calendar.svg)}
+.v81 [data-signal=bond] {--mark:url(assets/al81/web/bond.svg)}
+.v81 [data-signal=token] {--mark:url(assets/al81/web/token.svg)}
+.v81 [data-signal=report] {--mark:url(assets/al81/web/report.svg)}
 .v81 [data-signal=document] {--mark:url(assets/al81/web/902.svg)}
 .v81 [data-signal=checklist] {--mark:url(assets/al81/web/906.svg)}
 .v81 [data-signal=external] {--mark:url(assets/al81/web/external-link.svg)}
