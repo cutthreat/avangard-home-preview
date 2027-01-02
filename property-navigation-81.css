@@ -41,3 +41,32 @@ body.v81 #main .mc-links > .property-entry-link::before {
 .v81 .property-entry-link[data-signal="catalogue-cars"] {
   --mark: url(assets/al81/web/catalogue-cars.svg);
 }
+
+/* Catalogue disclosures share one column for the item count and chevron. */
+body.v81 #main .land-list .property-count-summary {
+  display: grid;
+  grid-template: "count label" auto "chevron label" auto / max(20px, 1.5em) minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+  column-gap: .42em;
+  min-block-size: 54px;
+  padding-block: 10px;
+}
+body.v81 #main .land-list .property-count-summary::before {
+  grid-area: chevron;
+  margin-inline-end: 0;
+  justify-self: center;
+}
+body.v81 #main .land-list .property-count-summary .property-count-value {
+  grid-area: count;
+  justify-self: center;
+  color: #585858;
+  font-size: .73em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+body.v81 #main .land-list .property-count-summary .property-count-label {
+  grid-area: label;
+  min-inline-size: 0;
+}
