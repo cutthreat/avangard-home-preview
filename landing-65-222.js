@@ -456,6 +456,12 @@ function show(append=false){
    if(selection.ready() && !pending?.list)restoreFocus();
    return;
  }
+ const catalogueScope=window.avCatalogueAudience?.() || '';
+ if(selection && catalogueScope && q.value.trim() && !selection.audienceReady()){
+   selection.load();
+   status.textContent='Загружаем поиск…';
+   return;
+ }
  const pax=q.hasAttribute('data-pax-search');
  const tonnes=(pax||brandModels) ? null : readCapacity(q.value);
  if(!pax && !brandModels && (tonnes?.invalid || (!tonnes && /\d[\s.,–—-]*(?:тонн(?:а|ы|у)?|тн|т)(?=$|[\s).,;:/])/i.test(q.value) && /(?:^|[\s(])[-.,\d]/.test(q.value)))){
@@ -482,6 +488,7 @@ function show(append=false){
  const intent=propertySearch && propertyEntry(q.value);
  const exactIntent=intent && window.landings81.some(([url])=>url===intent);
  let hits=window.landings81.filter(([url,title,kind,aliases])=>{
+   if(selection && !selection.allows(url,catalogueScope))return false;
    if(exactIntent)return url===intent;
    if(brandModels && !brandModels.has(url))return false;
    if(pairs && !pax)return pairs.includes(clean(title).replace(/ в лизинг$/,''));
@@ -566,7 +573,7 @@ function show(append=false){
  const distinct=visible.length<3 || new Set(visible.map(row=>row[2])).size>1;
  const audience=document.querySelector('.catalogue-audience');
  // Only an explicit selection applies. The neutral catalogue also shows personal categories.
- const scope=audience ? (location.hash==='#for-business'?'business':location.hash==='#for-self'?'personal':'') :
+ const scope=audience ? catalogueScope :
   customer?.value==='Юридическое лицо или ИП' ? 'business' : customer?.value==='Физическое лицо' ? 'personal' : '';
  for(const [url,title,icon,,dual] of visible.slice(start)){
  const a=document.createElement('a');a.href=url.startsWith("/")?"/avangard-home-preview"+url:url;
@@ -704,8 +711,14 @@ customer?.addEventListener('change',()=>{if(q.value.trim() && window.landings81)
 if(document.querySelector('.catalogue-audience')){
  window.addEventListener('hashchange',()=>{if(selection?.active() || (q.value.trim() && window.landings81))show()});
 }
-q.addEventListener('focus',init);
+q.addEventListener('focus',()=>{if(!selection?.active())init()});
 q.addEventListener('input',()=>{cancelRestore();pageLimit=pageSize;if(!selection?.active())init();show()});
+if(selectionPanel?.hasAttribute('data-selection-profile'))show();
+if(document.getElementById('property-categories')){
+ const loadAudiences=()=>{if(window.avCatalogueAudience?.())selection?.load();};
+ window.addEventListener('hashchange',loadAudiences);
+ loadAudiences();
+}
 searchMore?.addEventListener('click',()=>{
  const firstNew=box.childElementCount;
  pageLimit+=pageSize;

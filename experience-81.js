@@ -153,21 +153,45 @@
   if (!nav) return;
   const personal = document.getElementById('personal-offers');
   const business = document.getElementById('leasing-offers');
-  const choices = [...nav.querySelectorAll('a')];
-  function update() {
-    const legal = ['#for-business','#leasing-offers','#v81-offers-heading'].includes(location.hash);
-    const self = !legal;
-    personal.hidden = legal;
-    business.hidden = self;
-    nav.parentNode.querySelectorAll('[data-catalogue-business]').forEach(link => link.hidden = self);
-    choices.forEach((link, index) => {
-      if (index === 0 ? self : legal) link.setAttribute('aria-current','location');
-      else link.removeAttribute('aria-current');
-    });
+  const privateChoice = nav.querySelector('#for-self');
+  const businessChoice = nav.querySelector('#for-business');
+  if (!privateChoice || !businessChoice) return;
+  const routes = [...document.querySelectorAll('main a[data-catalogue-next]')]
+    .map(link => [link, link.getAttribute('href')]);
+  const businessOnly = nav.closest('main').querySelectorAll('[data-catalogue-business]');
+  const roleHashes = new Set(['#for-business', '#leasing-offers', '#v81-offers-heading']);
+
+  function audience() {
+    if (roleHashes.has(location.hash)) return 'business';
+    if (location.hash === '#for-self') return 'personal';
+    const scope = new URLSearchParams(location.search).get('scope');
+    return ['business', 'personal'].includes(scope) ? scope : '';
   }
-  choices.forEach(a => { a.href = '#' + a.id; });
-  window.addEventListener('hashchange',update);
-  window.addEventListener('pageshow',update);
+  window.avCatalogueAudience = audience;
+
+  function update() {
+    const scope = audience();
+    nav.dataset.audience = scope;
+    if (personal) personal.hidden = scope === 'business';
+    if (business) business.hidden = scope === 'personal';
+    businessOnly.forEach(link => { link.hidden = scope === 'personal'; });
+    for (const [link, active] of [[privateChoice, scope === 'personal'], [businessChoice, scope === 'business']]) {
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    for (const [link, original] of routes) {
+      const destination = new URL(original, location.href);
+      if (destination.origin !== location.origin) continue;
+      const next = link.dataset.catalogueNext || scope;
+      if (next) destination.searchParams.set('scope', next);
+      link.setAttribute('href', next ? destination.href : original);
+    }
+  }
+
+  privateChoice.href = '#for-self';
+  businessChoice.href = '#for-business';
+  window.addEventListener('hashchange', update);
+  window.addEventListener('pageshow', update);
   update();
 })();
 // Follow user text scaling even if viewport width stays unchanged.

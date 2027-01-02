@@ -323,3 +323,103 @@ body.v81 #main .mc-page:has(> .property-makes) + .land:has(> #property-categorie
     padding-block-start: 24px;
   }
 }
+
+/* Put the catalogue audience before any controls that use it. */
+body.v81 #main .catalogue-audience {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  max-inline-size: 28rem;
+  margin-block: 12px;
+  padding: 4px;
+  gap: 4px;
+  background: #f2f2f0;
+  border-radius: 12px;
+}
+body.v81 #main .catalogue-audience a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: .9375rem;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  scroll-margin-block-start: 82px;
+}
+body.v81 #main .catalogue-audience a:is([aria-current="location"],:target) {
+  background: var(--yellow, #f2c422);
+  color: #171717;
+  font-weight: 600;
+}
+body.v81 #main .catalogue-audience a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+body.v81 #main :is(.catalogue-audience, .property-profile-audience) + #property-search {
+  margin-block-start: 0;
+}
+body.v81 #main #property-search + .property-browse {
+  margin-block-start: 0;
+}
+body.v81 #main #property-search:has(+ .property-browse) {
+  margin-block-end: 2px;
+}
+body.v81 #main #property-search .property-change-audience {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  text-decoration: underline;
+}
+body.v81 #main :is(.land-list, #property-categories) .property-count-summary {
+  scroll-margin-block-start: 82px;
+}
+body.v81 #main .land-list details[open] > .property-count-summary {
+  background: #f8f5f3;
+}
+body.v81 #main .land-list .property-group-status {
+  margin: 6px 0 0;
+  font-size: .875rem;
+}
+body.v81 #main .land-list .property-group-status:empty,
+body.v81 #main .land-list .land-grid a[hidden] {
+  display: none !important;
+}
+
+
+body.v81 #main .property-profile-audience {
+  margin-block: 0 10px;
+  color: #585858;
+  font-weight: 600;
+}
+
+body.v81 #main #property-categories details[hidden] {
+  display: none !important;
+}
+body.v81 #main .mc-choice-more > .property-count-summary:not([hidden]) {
+  display: grid;
+  grid-template: "count label" auto "arrow label" auto / 2em minmax(0,1fr);
+  align-content: center;
+  align-items: center;
+  gap: 2px 6px;
+  min-block-size: 54px;
+}
+body.v81 #main .mc-choice-more > .property-count-summary::after {
+  grid-area: arrow;
+  justify-self: center;
+  margin-inline: 0;
+}
+body.v81 #main .mc-choice-more .property-count-label {
+  grid-area: label;
+  color: inherit;
+  font-weight: inherit;
+}
+body.v81 #main .mc-choice-more .property-count-value {
+  grid-area: count;
+  justify-self: center;
+  font-size: .73em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

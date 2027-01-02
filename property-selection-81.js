@@ -8,6 +8,9 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
   const note = panel.parentElement.querySelector('[data-selection-note]');
   fields.sort = status.parentElement.querySelector('select');
   const dataURL = panel.dataset.selectionIndex;
+  const fixedMode = panel.dataset.selectionProfile;
+  const getScope = () => window.avCatalogueAudience?.() || panel.dataset.selectionScope || '';
+  const restricted = new Map();
   const pageSize = 8;
   const collator = new Intl.Collator('ru', {numeric: true, sensitivity: 'base'});
   const engineNames = {ev: 'Электромобиль', hybrid: 'Гибрид'};
@@ -30,7 +33,7 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
     const capacityMatches = [...raw.matchAll(capacityWord)];
     const engineMatches = [...raw.matchAll(engineWord)];
     const auto = craneMatches.length ? 'cranes' : engineMatches.length ? 'cars' : '';
-    const mode = state.mode || auto;
+    const mode = fixedMode || state.mode || auto;
     const capacity = mode === 'cranes' && capacityMatches.length === 1 &&
       !/\d\s*[-–—]\s*\d/.test(raw) ? capacityMatches[0] : null;
     const engine = mode === 'cars' && engineMatches.length === 1 ? engineMatches[0] : null;
@@ -63,8 +66,16 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
     }).then(rows => {
       if (!Array.isArray(rows.cars) || !Array.isArray(rows.cranes)) throw new Error('Invalid catalogue data');
       data = rows;
-      makes = Object.fromEntries(Object.entries(data).map(([mode, entries]) =>
-        [mode, [...new Set(entries.map(row => row[3]).filter(Boolean))].sort(collator.compare)]));
+      for (const mode of ['cars', 'cranes']) {
+        makes[mode] = [...new Set(data[mode].map(row => row[3]).filter(Boolean))].sort(collator.compare);
+      }
+      for (const [scope, paths] of Object.entries(rows.audienceOnly || {})) {
+        for (const path of paths) restricted.set(rows.audienceBase + path, scope);
+      }
+      if (document.getElementById('property-categories')) {
+        window.avPropertyAudiences = restricted;
+        window.dispatchEvent(new CustomEvent('av:property-audiences', {detail: restricted}));
+      }
     }).catch(() => { loadError = true; }).finally(() => {
       pendingLoad = null;
       refresh();
@@ -79,6 +90,9 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
     const exact = [...new Set(data[mode].map(row => row[4]).filter(Boolean))];
     fields.make.labels[0].querySelector('span').textContent = mode === 'cranes' ? 'Марка или шасси' : 'Марка';
     fields.value.labels[0].querySelector('span').textContent = mode === 'cranes' ? 'Грузоподъёмность' : 'Двигатель';
+    for (const field of [fields.make, fields.value]) {
+      field.setAttribute('aria-label', field.labels[0].querySelector('span').textContent);
+    }
     fields.make.replaceChildren(...options(makes[mode], 'Все'));
     fields.value.replaceChildren(...(mode === 'cars' ?
       options(Object.keys(engineNames), 'Любой', key => engineNames[key]) :
@@ -164,6 +178,17 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
     fields.sort.hidden = controls.hidden;
     note.hidden = true;
     if (!mode) return false;
+    const scope = getScope();
+    if (mode === 'cranes' && scope === 'personal') {
+      controls.hidden = true;
+      fields.sort.hidden = true;
+      const change = document.createElement('a');
+      change.href = '#for-business';
+      change.className = 'property-change-audience';
+      change.textContent = 'Искать для бизнеса и ИП';
+      status.replaceChildren('Автокраны в каталоге доступны для бизнеса и ИП. ', change);
+      return true;
+    }
     if (!data) {
       load();
       status.textContent = loadError ? 'Подбор временно недоступен. Попробуйте общий поиск или выберите вид имущества ниже.' :
@@ -179,6 +204,11 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
     displayChips(parsed);
     reset.hidden = !input.value.trim() && !make && !value && state.sort === 'relevant';
     note.hidden = !value;
+    if (fixedMode && !input.value.trim() && !make && !value && state.sort === 'relevant') {
+      fields.sort.hidden = true;
+      status.textContent = '';
+      return true;
+    }
     note.textContent = mode === 'cars' ? 'Только версии с указанным типом двигателя.' :
       'Только разделы и модели с указанной грузоподъёмностью.';
 
@@ -207,7 +237,6 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
     for (const [url, title, kind, , itemValue, , dual] of visible.slice(start)) {
       const anchor = document.createElement('a');
       anchor.href = '/avangard-home-preview' + url;
-      const scope = location.hash === '#for-business' ? 'business' : location.hash === '#for-self' ? 'personal' : '';
       if (scope && dual) {
         const href = new URL(anchor.href);
         href.searchParams.set('scope', scope);
@@ -233,6 +262,9 @@ window.createPropertySelection = function (panel, input, box, status, more, refr
     active: () => Boolean(parse(input.value).mode),
     snapshot: () => ({...state}),
     restore: saved => { if (saved) state = {...empty, ...saved}; },
-    ready: () => Boolean(data || loadError)
+    ready: () => Boolean(data || loadError || (parse(input.value).mode === 'cranes' && getScope() === 'personal')),
+    load,
+    audienceReady: () => Boolean(data || loadError),
+    allows: (url, scope) => !scope || !restricted.has(url) || restricted.get(url) === scope
   };
 };
