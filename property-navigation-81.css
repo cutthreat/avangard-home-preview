@@ -1,0 +1,40 @@
+/* The archive disclosure owns its chevron and gives the label a flexible column. */
+body.v81 #main .estate109-examples > .lp81-disclosure > summary {
+  grid-template-columns: var(--av-action-size) minmax(0, 1fr);
+  column-gap: var(--av-action-gap);
+}
+body.v81 #main .estate109-examples > .lp81-disclosure > summary::before {
+  grid-area: 1 / 1;
+  margin-inline-end: 0;
+}
+body.v81 #main .estate109-examples > .lp81-disclosure > summary > span {
+  grid-area: 1 / 2;
+  min-inline-size: 0;
+}
+body.v81 #main .estate109-examples > .lp81-disclosure > summary::after {
+  content: none;
+}
+
+/* Links in the catalogue introduction use the same icon and label tracks. */
+body.v81 #main .mc-links > .property-entry-link {
+  display: inline-grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  text-align: start;
+}
+body.v81 #main .mc-links > .property-entry-link::before {
+  width: 24px;
+  height: 20px;
+  --tone: #e53a24;
+}
+.v81 .property-entry-link[data-signal="brand-byd"] {
+  --mark: url(marques-81/byd.png);
+}
+.v81 .property-entry-link[data-signal="brand-shacman"] {
+  --mark: url(marques-81/shacman.png);
+}
+.v81 .property-entry-link[data-signal="property-sale"] {
+  --mark: url(assets/al81/web/price-tag.svg);
+}
