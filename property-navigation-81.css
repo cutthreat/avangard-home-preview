@@ -70,3 +70,112 @@ body.v81 #main .land-list .property-count-summary .property-count-label {
   grid-area: label;
   min-inline-size: 0;
 }
+
+/* Entry to the categories and controls inside long, already expanded groups. */
+body.v81 #main #property-search,
+body.v81 #main #property-categories,
+body.v81 #main #property-categories summary {
+  scroll-margin-block-start: clamp(80px, 18vw, 138px);
+}
+body.v81 #main .property-categories-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+body.v81 #main .property-categories-heading {
+  margin-block-end: 8px;
+}
+body.v81 #main .property-categories-heading h2 {
+  flex: 1 1 175px;
+  margin: 0;
+}
+body.v81 #main :is(.property-browse,.property-categories-heading) a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: .875rem;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+body.v81 #main .property-browse {
+  margin-block: 6px 0;
+}
+body.v81 #main .property-browse a {
+  text-decoration: underline;
+}
+body.v81 #main #property-search {
+  margin-block-start: 8px;
+}
+body.v81 #main #property-search .property-search-more,
+body.v81 #main .property-group-collapse {
+  min-block-size: 44px;
+  margin-block: 6px;
+  text-align: start;
+}
+body.v81 #main #property-categories details[open] > .property-count-summary {
+  background: #f8f5f3;
+}
+body.v81 #main .property-group-filter {
+  margin-block-start: 8px;
+  padding: 8px 10px;
+  background: #f6f6f4;
+  border-radius: 8px;
+  max-inline-size: 38rem;
+}
+body.v81 #main .property-group-filter-label {
+  display: block;
+  margin-block-end: 4px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+body.v81 #main .property-group-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+body.v81 #main .property-group-query {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  color: var(--ink, #171817);
+  background: #fff;
+  border: 1px solid #858580;
+  border-radius: 6px;
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+body.v81 #main .property-group-query::-webkit-search-cancel-button {
+  display: none;
+}
+body.v81 #main :is(.property-group-reset,.property-group-collapse,.property-search-more) {
+  border: 0;
+  padding: 0 3px;
+  min-block-size: 44px;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.v81 #main #property-categories .property-group-status {
+  margin: 6px 0 0;
+  font-size: .875rem;
+}
+body.v81 #main #property-categories .property-group-status:empty,
+body.v81 #main #property-categories .land-grid a[hidden],
+body.v81 #main :is(.property-group-reset,.property-search-more)[hidden] {
+  display: none !important;
+}
+body.v81 #main :is(#property-search,#property-categories) :is(button,input,a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

@@ -102,6 +102,10 @@ function av21Choice(anchor,brand) {
 }
 av21Choice.byPath={"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-alltrack-v-lizing/":["Golf Alltrack","Пример 2020 г.","Полный привод","Клиренс выше",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-gtd-v-lizing/":["Golf GTD","Пример 2020 г.","Дизель","200 л. с.",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-gti-v-lizing/":["Golf GTI","Пример 2020 г.","Бензин","245 л. с.",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-r-v-lizing/":["Golf R","Пример 2020 г.","Полный привод","320 л. с.",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-sportsvan-v-lizing/":["Golf Sportsvan","Пример 2017 г.","Задний ряд","Сдвиг до 18 см",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-v-lizing/":["Golf","","Расчёт без выбора версии","",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/avtokran-sany-stc250t5-v-lizing/":["SANY STC250T5","Макс. груз","25 т","Стрела","41 м"],"/home/lizing-dlya-chastnyh-lits-i-biznesa/avtokran-sany-stc300t5-v-lizing/":["SANY STC300T5","Макс. груз","30 т","Стрела","43 м"]};
 const status=q.nextElementSibling,box=status.nextElementSibling;
+const propertySearch=q.closest('#property-search');
+const searchMore=propertySearch?.querySelector('[data-property-more]');
+const pageSize=8;
+let pageLimit=pageSize;
 const brandModels=q.hasAttribute('data-brand-models')
   ? new Set([...document.querySelectorAll('main .vm-series a[id^="model-"][href],main:not(:has(.vm-series)) .land-list a[id^="model-"][href]')].map(a=>new URL(a.href).pathname.replace(/.*?(?=\/home\/)/,'')))
   : null;
@@ -111,6 +115,18 @@ const customer=document.querySelector('main [data-catalogue-choice] select[name=
 const clean=s=>s.toLowerCase().replace(/[éë]|e[\u0301\u0308]/g,'e').replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
 // Ищем короткие названия по границе слова. «Дача» и «выдача» ведут к разным товарам.
 // Treat the specification letter as part of the BMW model code, never as a match in the make.
+function propertyEntry(query) {
+  const value=clean(query).replace(/ в лизинг$/,'');
+  const base='/home/lizing-dlya-chastnyh-lits-i-biznesa/';
+  if(/^(?:электромобил(?:ь|и|я|ей)|электрический автомобиль|электрические автомобили)$/.test(value))
+    return base+'legkovye-avtomobili-v-lizing/elektromobil/';
+  if(/^(?:квартир[ауы] (?:в )?ленинск(?:ий|ом)(?: район(?:е)?)?|ленинск(?:ий|ом)(?: район(?:е)?)? квартир[ауы])$/.test(value))
+    return base+'kvartiry-v-lizing-v-leninskom-rai-one/';
+  const digits=/^(?:квартир[ауы] )?([123]) (?:х )?комнат(?:а|ы|н(?:ая|ые|ую))?(?: квартир[ауы])?$/.exec(value);
+  const words=/^(?:квартир[ауы] )?(одно|двух|трех) ?комнатн(?:ая|ые|ую)(?: квартир[ауы])?$/.exec(value);
+  const number=digits?.[1] ?? ({одно:1,двух:2,трех:3})[words?.[1]];
+  if(number) return base+'kvartiry-v-lizing/'+number+'-komnatnye-kvartiry-v-lizing/';
+}
 const familyAliases = {"дискавери спорт": "discovery sport", "паджеро спорт": "pajero sport", "гранд чероки": "grand cherokee", "дискавери": "discovery", "гольф гти": "golf gti", "гольф гтд": "golf gtd", "форестер": "forester", "гольф гт": "golf gt", "паджеро": "pajero", "гольф р": "golf r", "тигуан": "tiguan", "пассат": "passat", "чероки": "cherokee", "гольф": "golf"};
 const modelBrands = {"фольксваген": "volkswagen", "фольцваген": "volkswagen", "vw": "volkswagen", "мицубиси": "mitsubishi", "митсубиси": "mitsubishi", "джип": "jeep", "ленд ровер": "land rover", "лэнд ровер": "land rover", "субару": "subaru"};
 const exactModelNames = {"поло": "polo", "поло седан": "polo sedan", "поло sedan": "polo sedan", "polo седан": "polo sedan", "пассат сша": "passat usa", "лавида": "lavida", "лавида xr": "lavida xr", "транспортер": "transporter", "роуг спорт": "rogue sport", "рог спорт": "rogue sport", "роуг": "rogue", "фьюжн сша": "fusion usa", "фьюжн": "fusion", "версо": "verso", "ниссан ноут": "nissan note"};
@@ -422,9 +438,13 @@ if(allModels){
    link.scrollIntoView({block:'center',behavior:'instant'});
  });
 }
-function show(){
- modelResults(false);
- box.replaceChildren();
+function show(append=false){
+ const start=append ? box.childElementCount : 0;
+ if(searchMore)searchMore.hidden=true;
+ if(!append){
+   modelResults(false);
+   box.replaceChildren();
+ }
  const pax=q.hasAttribute('data-pax-search');
  const tonnes=(pax||brandModels) ? null : readCapacity(q.value);
  if(!pax && !brandModels && (tonnes?.invalid || (!tonnes && /\d[\s.,–—-]*(?:тонн(?:а|ы|у)?|тн|т)(?=$|[\s).,;:/])/i.test(q.value) && /(?:^|[\s(])[-.,\d]/.test(q.value)))){
@@ -436,7 +456,10 @@ function show(){
  const paxQuery=clean(q.value).replace(/(6750) +(де|дп|de|dp)(?= |$)/g,'$1$2');
  const words=brandModels ? query.split(' ').filter(Boolean) : pax?paxQuery.split(' ').filter(w=>w.length>1).map(w=>/[0-9]/.test(w)?w:terms(w)[0]):terms(tonnes?tonnes.rest:query);
  if(!words.length && !tonnes){status.textContent='';return}
- if(!window.landings81)return;
+ if(!window.landings81){
+   if(propertySearch)status.textContent='Загружаем поиск…';
+   return;
+ }
  modelResults(true);
  // Separate short makes such as МАЗ from КамАЗ. Preserve partial model searches.
  const jacModels = brandModels && q.closest('[data-make="JAC"]');
@@ -445,7 +468,10 @@ function show(){
  const jacSeries = jacModels && query==='n';
  const jac35 = jacModels && /^(?:jac )?n ?35$/.test(query);
  const pairs=brandModels && q.closest('[data-make="SERES"]') && /^(?:seres )?5$/.test(query) ? ['seres 5'] : specificModels(query);
+ const intent=propertySearch && propertyEntry(q.value);
+ const exactIntent=intent && window.landings81.some(([url])=>url===intent);
  let hits=window.landings81.filter(([url,title,kind,aliases])=>{
+   if(exactIntent)return url===intent;
    if(brandModels && !brandModels.has(url))return false;
    if(pairs && !pax)return pairs.includes(clean(title).replace(/ в лизинг$/,''));
    if(sportbackS && !/(?:^| )e tron s sportback(?: |$)/.test(clean(title)))return false;
@@ -509,7 +535,17 @@ function show(){
    modelView?.get(url)?.dataset.modelFamily==='opel-combo');
  box.classList.toggle('vm-filter-pair',!!pair);
  if(pair)hits.sort((a,b)=>Number(modelView.get(a[0]).dataset.familyOrder)-Number(modelView.get(b[0]).dataset.familyOrder));
- const visible=allModels ? hits : hits.slice(0,8);
+ const visible=allModels ? hits : hits.slice(0,searchMore ? pageLimit : pageSize);
+ if(searchMore){
+   if(!rangeOnly && !tonnes){
+     status.textContent=hits.length===1 ? 'Найден один вариант' :
+       hits.length ? 'Показано '+visible.length+' из '+hits.length :
+       'Ничего не найдено. Уточните запрос или выберите вид имущества.';
+   }
+   const remaining=hits.length-visible.length;
+   searchMore.hidden=remaining<=0;
+   if(remaining>0)searchMore.textContent='Показать ещё '+Math.min(pageSize,remaining);
+ }
  const hint=q.closest('[data-compare-note]')?.querySelector('.vm-market');
  const familyRows=visible.length>0 && visible.every(([url])=>Object.hasOwn(av21Choice.byPath,url));
  if(hint){
@@ -521,7 +557,7 @@ function show(){
  // Only an explicit selection applies. The neutral catalogue also shows personal categories.
  const scope=audience ? (location.hash==='#for-business'?'business':location.hash==='#for-self'?'personal':'') :
   customer?.value==='Юридическое лицо или ИП' ? 'business' : customer?.value==='Физическое лицо' ? 'personal' : '';
- for(const [url,title,icon,,dual] of visible){
+ for(const [url,title,icon,,dual] of visible.slice(start)){
  const a=document.createElement('a');a.href=url.startsWith("/")?"/avangard-home-preview"+url:url;
  if(scope && dual===1 && a.origin===location.origin){
    const dest=new URL(a.href);
@@ -603,7 +639,7 @@ document.addEventListener('click',event=>{
  const list=link.matches(gridSelector);
  if(!list && !box.contains(link))return;
  if(link.pathname===location.pathname && link.search===location.search)return;
- remember({query:q.value,href:link.getAttribute('href'),list,open:expanded(),
+ remember({query:q.value,href:link.getAttribute('href'),list,open:expanded(),pageLimit,
            y:link.getBoundingClientRect().top,atTop:window.scrollY<1,hash:location.hash});
 });
 function restoreFocus(){
@@ -639,6 +675,7 @@ window.addEventListener('pageshow',()=>{
  remember(null);
  if(Array.isArray(item.open))groups.forEach((group,i)=>{group.open=item.open.includes(i)});
  pending=item;
+ pageLimit=searchMore && Number.isInteger(item.pageLimit) ? Math.max(pageSize,item.pageLimit) : pageSize;
  q.value=item.query;
  if(!item.query.trim())restoreFocus();
  else if(window.landings81){show();if(item.list)restoreFocus()}
@@ -652,5 +689,11 @@ if(document.querySelector('.catalogue-audience')){
  window.addEventListener('hashchange',()=>{if(q.value.trim() && window.landings81)show()});
 }
 q.addEventListener('focus',init);
-q.addEventListener('input',()=>{cancelRestore();init();show()});
+q.addEventListener('input',()=>{cancelRestore();pageLimit=pageSize;init();show()});
+searchMore?.addEventListener('click',()=>{
+ const firstNew=box.childElementCount;
+ pageLimit+=pageSize;
+ show(true);
+ box.children[firstNew]?.focus();
+});
 })();
