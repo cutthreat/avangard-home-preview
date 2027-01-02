@@ -101,11 +101,18 @@ function av21Choice(anchor,brand) {
   return true;
 }
 av21Choice.byPath={"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-alltrack-v-lizing/":["Golf Alltrack","Пример 2020 г.","Полный привод","Клиренс выше",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-gtd-v-lizing/":["Golf GTD","Пример 2020 г.","Дизель","200 л. с.",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-gti-v-lizing/":["Golf GTI","Пример 2020 г.","Бензин","245 л. с.",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-r-v-lizing/":["Golf R","Пример 2020 г.","Полный привод","320 л. с.",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-sportsvan-v-lizing/":["Golf Sportsvan","Пример 2017 г.","Задний ряд","Сдвиг до 18 см",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/legkovye-avtomobili-v-lizing/avtomobili-volkswagen-v-lizing/volkswagen-golf-v-lizing/":["Golf","","Расчёт без выбора версии","",""],"/home/lizing-dlya-chastnyh-lits-i-biznesa/avtokran-sany-stc250t5-v-lizing/":["SANY STC250T5","Макс. груз","25 т","Стрела","41 м"],"/home/lizing-dlya-chastnyh-lits-i-biznesa/avtokran-sany-stc300t5-v-lizing/":["SANY STC300T5","Макс. груз","30 т","Стрела","43 м"]};
-const status=q.nextElementSibling,box=status.nextElementSibling;
 const propertySearch=q.closest('#property-search');
+const status=propertySearch?.querySelector('[data-property-status]') || q.nextElementSibling;
+const box=propertySearch?.querySelector('#property-search-results') || status.nextElementSibling;
 const searchMore=propertySearch?.querySelector('[data-property-more]');
 const pageSize=8;
 let pageLimit=pageSize;
+const selectionPanel=propertySearch?.querySelector('[data-property-selection]');
+const selection=selectionPanel && window.createPropertySelection?.(selectionPanel,q,box,status,searchMore,reset=>{
+ if(reset){cancelRestore();pageLimit=pageSize;}
+ if(!selection.active() && q.value.trim() && !window.landings81)init();
+ show();
+});
 const brandModels=q.hasAttribute('data-brand-models')
   ? new Set([...document.querySelectorAll('main .vm-series a[id^="model-"][href],main:not(:has(.vm-series)) .land-list a[id^="model-"][href]')].map(a=>new URL(a.href).pathname.replace(/.*?(?=\/home\/)/,'')))
   : null;
@@ -445,6 +452,10 @@ function show(append=false){
    modelResults(false);
    box.replaceChildren();
  }
+ if(selection?.render(pageLimit,start)){
+   if(selection.ready() && !pending?.list)restoreFocus();
+   return;
+ }
  const pax=q.hasAttribute('data-pax-search');
  const tonnes=(pax||brandModels) ? null : readCapacity(q.value);
  if(!pax && !brandModels && (tonnes?.invalid || (!tonnes && /\d[\s.,–—-]*(?:тонн(?:а|ы|у)?|тн|т)(?=$|[\s).,;:/])/i.test(q.value) && /(?:^|[\s(])[-.,\d]/.test(q.value)))){
@@ -613,8 +624,11 @@ function show(append=false){
 let loaded=false;
 function init(){
  if(loaded)return;loaded=true;
- const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=f36610e918ed';script.onload=()=>{show();if(pending?.list)restoreFocus()};
- script.onerror=()=>{loaded=false;if(pending?.list)restoreFocus();status.textContent='Выберите направление в списке ниже.'};
+ const script=document.createElement('script');script.src='/avangard-home-preview/landings-index.js?v=f36610e918ed';script.onload=()=>{
+   if(!selection?.active() || pending?.list)show();
+   if(pending?.list)restoreFocus();
+ };
+ script.onerror=()=>{loaded=false;if(pending?.list)restoreFocus();if(!selection?.active())status.textContent='Выберите направление в списке ниже.'};
  document.head.append(script)
 }
 // Only the current catalogue entry owns the return position, never an application.
@@ -639,7 +653,7 @@ document.addEventListener('click',event=>{
  const list=link.matches(gridSelector);
  if(!list && !box.contains(link))return;
  if(link.pathname===location.pathname && link.search===location.search)return;
- remember({query:q.value,href:link.getAttribute('href'),list,open:expanded(),pageLimit,
+ remember({query:q.value,href:link.getAttribute('href'),list,open:expanded(),pageLimit,selection:selection?.active()?selection.snapshot():null,
            y:link.getBoundingClientRect().top,atTop:window.scrollY<1,hash:location.hash});
 });
 function restoreFocus(){
@@ -671,13 +685,15 @@ function restoreFocus(){
 window.addEventListener('pageshow',()=>{
  const item=history.state?.[stateKey];
  if(!item || item.hash!==location.hash || typeof item.query!=='string' ||
-    (!item.list && !item.query.trim()) || !Number.isFinite(item.y))return;
+    (!item.list && !item.query.trim() && !item.selection) || !Number.isFinite(item.y))return;
  remember(null);
  if(Array.isArray(item.open))groups.forEach((group,i)=>{group.open=item.open.includes(i)});
  pending=item;
  pageLimit=searchMore && Number.isInteger(item.pageLimit) ? Math.max(pageSize,item.pageLimit) : pageSize;
  q.value=item.query;
- if(!item.query.trim())restoreFocus();
+ selection?.restore(item.selection);
+ if(selection?.active()){show();if(item.list)restoreFocus()}
+ else if(!item.query.trim())restoreFocus();
  else if(window.landings81){show();if(item.list)restoreFocus()}
  else init();
 });
@@ -686,10 +702,10 @@ for(const type of ['pointerdown','keydown','wheel','pagehide','hashchange'])
  window.addEventListener(type,cancelRestore,{passive:true});
 customer?.addEventListener('change',()=>{if(q.value.trim() && window.landings81)show()});
 if(document.querySelector('.catalogue-audience')){
- window.addEventListener('hashchange',()=>{if(q.value.trim() && window.landings81)show()});
+ window.addEventListener('hashchange',()=>{if(selection?.active() || (q.value.trim() && window.landings81))show()});
 }
 q.addEventListener('focus',init);
-q.addEventListener('input',()=>{cancelRestore();pageLimit=pageSize;init();show()});
+q.addEventListener('input',()=>{cancelRestore();pageLimit=pageSize;if(!selection?.active())init();show()});
 searchMore?.addEventListener('click',()=>{
  const firstNew=box.childElementCount;
  pageLimit+=pageSize;

@@ -179,3 +179,147 @@ body.v81 #main :is(#property-search,#property-categories) :is(button,input,a):fo
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* Search scopes, filters and results on the property catalogue entry. */
+body.v81 #main #property-search [hidden] {
+  display: none !important;
+}
+body.v81 #main .property-selection-modes,
+body.v81 #main .property-selection-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-block-start: 8px;
+}
+body.v81 #main #property-search :is(.property-selection-modes, .property-selection-chips) button,
+body.v81 #main #property-search :is(.property-selection-fields, .property-selection-summary) select {
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 6px 10px;
+  border: 1px solid #898783;
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+body.v81 #main #property-search :is(.property-selection-modes [aria-pressed="true"],[data-remove-filter]) {
+  border-color: #ae2816;
+  background: #fff0eb;
+  color: #872516;
+  font-weight: 600;
+}
+body.v81 #main #property-search [data-selection-reset] {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.v81 #main .property-selection-fields {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin-block-start: 12px;
+}
+body.v81 #main #property-search .property-selection-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: .8125rem;
+}
+body.v81 #main #property-search .property-selection-fields select {
+  inline-size: 100%;
+  font-size: 1rem;
+}
+body.v81 #main #property-search .property-selection-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 6px;
+  margin-block-start: 6px;
+}
+body.v81 #main #property-search .property-selection-summary:has([role="status"]:empty) {
+  margin-block-start: 0;
+}
+body.v81 #main #property-search [data-property-status] {
+  margin: 0;
+  font-size: .875rem;
+}
+body.v81 #main #property-search .property-selection-note {
+  margin: 4px 0 0;
+  font-size: .8125rem;
+  color: #555;
+}
+body.v81 #main #property-search .property-selection-result {
+  grid-template-columns: minmax(0,1fr);
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  border-block-end: 1px solid #ddd;
+  text-decoration: none;
+  scroll-margin-block: 78px 70px;
+}
+body.v81 #main #property-search .property-selection-result:focus-visible {
+  outline-offset: -2px;
+}
+body.v81 #main #property-search .property-selection-result > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.v81 #main #property-search .property-selection-meta {
+  color: #555;
+  font-size: .8125rem;
+}
+body.v81 #main #property-search .property-selection-modes button:focus-visible,
+body.v81 #main #property-search :is(.property-selection-fields, .property-selection-summary) select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+body.v81 #main .mc-page:has(> .property-makes) {
+  padding-block-end: 0;
+}
+body.v81 #main .mc-page > .property-makes {
+  margin-block-end: 0;
+}
+body.v81 #main .mc-page > .property-sale-links {
+  margin-block-start: 8px;
+  border-block-start: 1px solid #ddd;
+  padding-block-start: 7px;
+}
+body.v81 #main .property-sale-links > .route-alternative[data-signal="property-sale"] {
+  margin-block-start: 0;
+}
+body.v81 #main .land > #property-categories {
+  margin-block-start: 0;
+}
+body.v81 #main .property-categories-heading {
+  align-items: start;
+}
+
+body.v81 #main .mc-page:has(> .property-makes) + .land:has(> #property-categories) {
+  padding-block-start: 32px;
+}
+
+@media (max-width: 640px) {
+  body.v81 #main #property-search :is(.property-selection-modes, .property-selection-chips) button {
+    padding-inline: 6px;
+  }
+  body.v81 #main #property-search .property-selection-summary select {
+    padding-inline: 6px;
+    font-size: .8125rem;
+  }
+  body.v81 #main .mc-page > .property-sale-links {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+  }
+  body.v81 #main .property-makes > .mc-links {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    row-gap: 4px;
+  }
+  body.v81 #main .mc-page:has(> .property-makes) + .land:has(> #property-categories) {
+    padding-block-start: 24px;
+  }
+}

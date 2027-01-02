@@ -122,7 +122,7 @@
   }
   function upgrade(el) {
     if (!hasChoiceStyle()) return;
-    if (!el || el.multiple || el.matches('#lc-general-subject,#lc-asset,#tk81-number')) return;
+    if (!el || el.multiple || el.matches('#lc-general-subject,#lc-asset,#tk81-number,[data-native-select]')) return;
     const bound = bindings.get(el);
     if (bound) return bound();
     const calculator = el.id === 'lc-currencies';
