@@ -38,3 +38,6 @@ body.v81 #main .mc-links > .property-entry-link::before {
 .v81 .property-entry-link[data-signal="property-sale"] {
   --mark: url(assets/al81/web/price-tag.svg);
 }
+.v81 .property-entry-link[data-signal="catalogue-cars"] {
+  --mark: url(assets/al81/web/catalogue-cars.svg);
+}
