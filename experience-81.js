@@ -160,6 +160,9 @@
     .map(link => [link, link.getAttribute('href')]);
   const businessOnly = nav.closest('main').querySelectorAll('[data-catalogue-business]');
   const roleHashes = new Set(['#for-business', '#leasing-offers', '#v81-offers-heading']);
+  const customer = nav.closest('main').querySelector('[data-catalogue-choice] select[name="audience"]');
+  const clientNames = {personal: 'Физическое лицо', business: 'Юридическое лицо или ИП'};
+  let previousScope;
 
   function audience() {
     if (roleHashes.has(location.hash)) return 'business';
@@ -172,6 +175,17 @@
   function update() {
     const scope = audience();
     nav.dataset.audience = scope;
+    if (customer && scope && scope !== previousScope) {
+      const params = new URLSearchParams(location.search);
+      const explicitClient = params.has('av-calc') && ['physical', 'legal'].includes(params.get('client'));
+      const label = clientNames[scope];
+      if ((previousScope !== undefined || !explicitClient) && customer.value !== label &&
+          [...customer.options].some(option => option.value === label)) {
+        customer.value = label;
+        customer.dispatchEvent(new Event('change', {bubbles: true}));
+      }
+    }
+    previousScope = scope;
     if (personal) personal.hidden = scope === 'business';
     if (business) business.hidden = scope === 'personal';
     businessOnly.forEach(link => { link.hidden = scope === 'personal'; });
